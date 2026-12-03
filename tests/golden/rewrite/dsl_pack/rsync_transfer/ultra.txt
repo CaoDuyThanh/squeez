@@ -1,0 +1,2 @@
+sent 1,234,567 bytes  received 4,096 bytes  247,332.60 bytes/sec
+total size is 9,012,345  speedup is 7.28

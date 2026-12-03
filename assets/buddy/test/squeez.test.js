@@ -23,7 +23,6 @@ function writeSession(startTs, tokensSaved, overheadTokens) {
       total_tokens: 0,
       tokens_saved: tokensSaved,
       total_calls: 1,
-      compact_warned: false,
       state_warned: false,
       start_ts: startTs,
       overhead_tokens: overheadTokens,

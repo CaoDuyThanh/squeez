@@ -1,0 +1,40 @@
+info: syncing channel updates for 'stable-x86_64-unknown-linux-gnu'
+info: latest update on 2026-11-12, rust version 1.100.0 (0ef1bc386 2026-11-09)
+info: downloading component 'cargo'
+info: downloading component 'clippy'
+info: downloading component 'rust-docs'
+info: downloading component 'rust-std'
+info: downloading component 'rustc'
+info: downloading component 'rustfmt'
+info: installing component 'cargo'
+info: installing component 'clippy'
+info: installing component 'rust-docs'
+info: installing component 'rust-std'
+info: installing component 'rustc'
+info: installing component 'rustfmt'
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded libc v0.2.183
+   Compiling libc v0.2.183
+   Compiling squeez v1.50.0 (/media/thanh/data/Projects/squeez)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.03s
+     Running unittests src/lib.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target/debug/build/squeez/81f17bc8a18646e0/out/squeez-81f17bc8a18646e0)
+
+running 14 tests
+test filter_dsl::tests::find_for_command_none_when_no_match ... ok
+test filter_dsl::tests::find_for_command_prefers_longest_match ... ok
+test filter_dsl::tests::filters_with_no_tests_excluded_from_reports ... ok
+test filter_dsl::tests::glob_match_modes ... ok
+test filter_dsl::tests::ignores_directives_before_any_section ... ok
+test filter_dsl::tests::match_line_unless_guard_prevents_swallowing_errors ... ok
+test filter_dsl::tests::max_lines_caps_and_annotates ... ok
+test filter_dsl::tests::inline_tests_pass_and_fail_reported ... ok
+test filter_dsl::tests::on_empty_substitutes_when_pipeline_empties_input ... ok
+test filter_dsl::tests::parses_replace_and_match_line_with_unless ... ok
+test filter_dsl::tests::parses_section_header_and_stages ... ok
+test filter_dsl::tests::pipeline_strips_ansi_then_filters_then_heads ... ok
+test filter_dsl::tests::truncate_line_at_drops_marker_and_tail ... ok
+test filter_dsl::tests::unknown_directive_skipped_not_fatal ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 718 filtered out; finished in 0.00s
+

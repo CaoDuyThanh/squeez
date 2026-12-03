@@ -1,0 +1,22 @@
+Progress: resolved 1, reused 0, downloaded 0, added 0
+ WARN  deprecated request@2.88.2: request has been deprecated, see https://github.com/request/request/issues/3142
+
+   ╭──────────────────────────────────────────╮
+   │                                          │
+   │   Update available! 10.8.0 → 12.23.0.    │
+   │   Changelog: https://pnpm.io/v/12.23.0   │
+   │     To update, run: pnpm self-update     │
+   │                                          │
+   ╰──────────────────────────────────────────╯
+
+Progress: resolved 47, reused 0, downloaded 39, added 0
+ WARN  2 deprecated subdependencies found: har-validator@5.1.5, uuid@3.4.0
+Packages: +48
+++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 48, reused 0, downloaded 48, added 48, done
+
+dependencies:
++ lodash 4.18.1
++ request 2.88.2 deprecated
+
+Done in 4.4s using pnpm v10.8.0

@@ -1,0 +1,13 @@
+error: 6 | warn: 2 in 2 files | fixable: 4
+dir: /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/lint/npmproj/eslintproj/src/
+no-undef x1  b.js:3
+  'missingHelper' is not defined
+no-unused-vars x1  a.js:3
+  'unused' is assigned a value but never used
+prefer-const x2  a.js:4, a.js:7
+  'config' is never reassigned. Use 'const' instead
+  'value' is never reassigned. Use 'const' instead
+semi x2  a.js:4, a.js:7
+  Missing semicolon
+no-console x2  a.js:5, b.js:2
+  Unexpected console statement

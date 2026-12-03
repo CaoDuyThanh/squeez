@@ -38,7 +38,7 @@ fn prisma_generate_compress(lines: Vec<String>) -> Vec<String> {
         })
         .collect();
     if result.is_empty() {
-        vec!["[squeez: prisma generate — no output captured]".to_string()]
+        Vec::new()
     } else {
         result
     }

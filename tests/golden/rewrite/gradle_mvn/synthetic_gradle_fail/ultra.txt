@@ -1,0 +1,13 @@
+/work/app/src/main/java/app/App.java:5 error: ';' expected
+> Task :app:compileJava FAILED
+FAILURE: Build failed with an exception.
+BUILD FAILED in 2s
+Execution failed for task ':app:compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+
+2 actionable tasks: 1 executed, 1 up-to-date

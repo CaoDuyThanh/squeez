@@ -1,4 +1,4 @@
-use squeez::context::cache::{raw_read_hint, SessionContext};
+use squeez::context::cache::SessionContext;
 use std::path::PathBuf;
 
 fn tmp_dir(label: &str) -> PathBuf {
@@ -17,8 +17,7 @@ fn tmp_dir(label: &str) -> PathBuf {
 #[test]
 fn save_load_round_trip() {
     let dir = tmp_dir("rt");
-    let mut c = SessionContext::default();
-    c.session_file = "2026-04-07-12.jsonl".to_string();
+    let mut c = SessionContext { session_file: "2026-04-07-12.jsonl".to_string(), ..SessionContext::default() };
     c.next_call_n();
     c.record_call("git status", 0xcafe_babe, 200, 1);
     c.note_files(&["src/main.rs".to_string(), "Cargo.toml".to_string()]);
@@ -69,31 +68,3 @@ fn note_files_caps_at_max() {
     assert!(c.seen_files.len() <= 256);
 }
 
-#[test]
-fn raw_read_hint_for_seen_file() {
-    let mut c = SessionContext::default();
-    c.next_call_n();
-    c.note_files(&["src/main.rs".to_string()]);
-    let h = raw_read_hint(&c, "cat src/main.rs");
-    assert!(h.is_some());
-    let s = h.unwrap();
-    assert!(s.contains("src/main.rs"));
-    assert!(s.contains("squeez hint"));
-}
-
-#[test]
-fn raw_read_hint_skips_non_read_commands() {
-    let mut c = SessionContext::default();
-    c.next_call_n();
-    c.note_files(&["src/main.rs".to_string()]);
-    assert!(raw_read_hint(&c, "git status").is_none());
-    assert!(raw_read_hint(&c, "ls -la").is_none());
-}
-
-#[test]
-fn raw_read_hint_skips_unseen_file() {
-    let mut c = SessionContext::default();
-    c.next_call_n();
-    c.note_files(&["src/main.rs".to_string()]);
-    assert!(raw_read_hint(&c, "cat src/lib.rs").is_none());
-}

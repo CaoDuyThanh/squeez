@@ -14,13 +14,12 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::commands::focus;
-use crate::commands::persona;
 use crate::config::Config;
 use crate::memory::Summary;
 use crate::session::home_dir;
 
-use super::{memory_file, memory_size, HostAdapter, HostCaps};
+use super::memory_file::{self, strip_squeez_block};
+use super::{build_memory_block, HostAdapter, HostCaps};
 
 const PLUGIN_FILENAME: &str = "squeez.js";
 
@@ -69,7 +68,7 @@ pub fn state_dir() -> PathBuf {
 
 /// Move `legacy` to `target` when only the legacy store exists. When both do,
 /// carry over just a `config.ini` the new store lacks: a missing config is not
-/// neutral (the defaults turn `auto_compress_md` on). Best effort — a failed
+/// neutral (the defaults differ from the user's settings). Best effort — a failed
 /// move leaves the legacy store where it was.
 fn migrate(legacy: &Path, target: &Path) {
     if !legacy.is_dir() {
@@ -164,38 +163,7 @@ impl HostAdapter for OpenCodeAdapter {
         let file = memory_file::open(&path)?;
         let existing = file.existing().to_string();
 
-        let mut block = String::from("<!-- squeez:start -->\n");
-        if let Some(banner) =
-            memory_size::size_warning(&existing, "AGENTS.md", cfg.memory_file_warn_tokens)
-        {
-            block.push_str(&banner);
-        }
-        block.push_str("## squeez — session context\n");
-        let budget_k = cfg.compact_threshold_tokens * 5 / 4 / 1000;
-        block.push_str(&format!(
-            "Context budget: ~{}K tokens | Compression: {} | Memory: ON | Persona: {}{}\n",
-            budget_k,
-            cfg.compression_status_label(),
-            persona::as_str(cfg.persona),
-            focus::banner_suffix(cfg.focus)
-        ));
-        for s in summaries {
-            block.push_str(&format!("- {}\n", s.display_line()));
-        }
-        if summaries.is_empty() {
-            block.push_str("- No prior sessions recorded yet.\n");
-        }
-        let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
-        if !persona_text.is_empty() {
-            block.push('\n');
-            block.push_str(persona_text);
-        }
-        let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
-        if !focus_text.is_empty() {
-            block.push('\n');
-            block.push_str(focus_text);
-        }
-        block.push_str("<!-- squeez:end -->\n");
+        let block = build_memory_block(cfg, summaries, "AGENTS.md", &existing, "");
 
         let cleaned = strip_squeez_block(&existing);
         let contents = format!("{}\n{}", block, cleaned.trim_start());
@@ -204,30 +172,9 @@ impl HostAdapter for OpenCodeAdapter {
     }
 }
 
-fn strip_squeez_block(s: &str) -> String {
-    if !s.contains("<!-- squeez:start -->") {
-        return s.to_string();
-    }
-    let start = s.find("<!-- squeez:start -->").unwrap_or(0);
-    let end = s
-        .find("<!-- squeez:end -->")
-        .map(|i| i + "<!-- squeez:end -->".len() + 1)
-        .unwrap_or(start);
-    format!("{}{}", &s[..start], &s[end.min(s.len())..])
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn strip_squeez_block_removes_inline_block() {
-        let s = "# other rules\n<!-- squeez:start -->\nfoo\n<!-- squeez:end -->\n## remainder\n";
-        let out = strip_squeez_block(s);
-        assert!(!out.contains("<!-- squeez:start -->"));
-        assert!(out.contains("# other rules"));
-        assert!(out.contains("## remainder"));
-    }
 
     fn tmp(tag: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
@@ -244,7 +191,7 @@ mod tests {
         let root = tmp("move");
         let legacy = root.join("config/opencode/squeez");
         std::fs::create_dir_all(legacy.join("memory")).unwrap();
-        std::fs::write(legacy.join("config.ini"), "auto_compress_md = false\n").unwrap();
+        std::fs::write(legacy.join("config.ini"), "persona = off\n").unwrap();
         std::fs::write(legacy.join("memory/summaries.jsonl"), "{}\n").unwrap();
         let target = root.join("state/squeez/opencode");
 
@@ -253,13 +200,13 @@ mod tests {
         assert!(!legacy.exists(), "nothing may keep writing into the watched tree");
         assert_eq!(
             std::fs::read_to_string(target.join("config.ini")).unwrap(),
-            "auto_compress_md = false\n"
+            "persona = off\n"
         );
         assert!(target.join("memory/summaries.jsonl").exists());
     }
 
-    /// The defaults turn `auto_compress_md` on, so a new store that lacks the
-    /// user's config must not silently start from them.
+    /// The defaults differ from the user's settings, so a new store that lacks
+    /// the user's config must not silently start from them.
     #[test]
     fn migrate_carries_config_into_an_existing_store_that_lacks_one() {
         let root = tmp("config");
@@ -295,11 +242,5 @@ mod tests {
         let target = root.join("target");
         migrate(&root.join("absent"), &target);
         assert!(!target.exists());
-    }
-
-    #[test]
-    fn strip_squeez_block_preserves_file_without_block() {
-        let s = "# just regular content\n";
-        assert_eq!(strip_squeez_block(s), s);
     }
 }

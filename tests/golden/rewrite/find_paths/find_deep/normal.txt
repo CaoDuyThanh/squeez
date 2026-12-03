@@ -1,0 +1,87 @@
+.
+./
+  Cargo.toml
+  bench
+  bin
+  uninstall.sh
+  target
+  tests
+  Cargo.lock
+  build.sh
+  .gitignore
+  hooks
+  .gitattributes
+  .omc
+  .git
+  src
+./bench/
+  capture.sh
+  run.sh
+  fixtures
+./bench/fixtures/
+  git_status.txt
+  git_log_200.txt
+  find_deep.txt
+./bin/
+  squeez
+./tests/
+  test_generic.rs
+  test_git.rs
+  test_runtime.rs
+  test_truncation.rs
+  test_package_mgr.rs
+  test_grouping.rs
+  test_database.rs
+  test_dedup.rs
+  test_docker.rs
+  test_test_runner.rs
+  test_wrap_integration.rs
+  test_config.rs
+  test_smart_filter.rs
+  test_cloud.rs
+  test_build.rs
+  test_fs.rs
+  test_typescript.rs
+  test_network.rs
+./hooks/
+  pretooluse.sh
+./.omc/
+  state
+  project-memory.json
+./.omc/state/
+  agent-replay-585d5946-dc01-48a9-b6c0-32a9fd5e0d68.jsonl
+  checkpoints
+  last-tool-error.json
+  idle-notif-cooldown.json
+  subagent-tracking.json
+./.omc/state/checkpoints/
+  checkpoint-2026-03-23T04-10-01-336Z.json
+./src/
+  config.rs
+  strategies
+  lib.rs
+  main.rs
+  commands
+  filter.rs
+./src/strategies/
+  smart_filter.rs
+  grouping.rs
+  mod.rs
+  truncation.rs
+  dedup.rs
+./src/commands/
+  package_mgr.rs
+  runtime.rs
+  docker.rs
+  filter_stdin.rs
+  typescript.rs
+  generic.rs
+  database.rs
+  cloud.rs
+  build.rs
+  git.rs
+  mod.rs
+  wrap.rs
+  fs.rs
+  network.rs
+  test_runner.rs

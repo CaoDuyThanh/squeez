@@ -1,0 +1,119 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+Nextest run ID 7dacfeb7-aea4-4329-a4c3-272866fa3e96 with nextest profile: default
+Starting 10 tests across 2 binaries (1 test skipped)
+ok: 5 | fail: 5 | skipped: 1 | 0.006s
+ok: 5
+nt tests
+  add_0_0_0 0.005s
+  add_1_2_3 0.006s
+  add_neg 0.006s
+  passes 0.006s
+nt::it
+  integ_ok 0.006s
+failed: 5
+nt tests
+  add_0_0_1 0.006s
+  fails_assert_eq 0.005s
+  panics_index 0.005s
+  prints_then_fails 0.006s
+nt::it
+  integ_fail 0.006s
+Cancelling due to test failure: 8 tests still running
+error: test run failed
+FAIL [   0.005s] ( 2/10) nt tests::panics_index
+  stdout ───
+
+    running 1 test
+    test tests::panics_index ... FAILED
+
+    failures:
+
+    failures:
+        tests::panics_index
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::panics_index' (1107994) panicked at src/lib.rs:6:5:
+    index out of bounds: the len is 0 but the index is 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.005s] ( 3/10) nt tests::fails_assert_eq
+  stdout ───
+
+    running 1 test
+    test tests::fails_assert_eq ... FAILED
+
+    failures:
+
+    failures:
+        tests::fails_assert_eq
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::fails_assert_eq' (1107995) panicked at src/lib.rs:20:9:
+    assertion `left == right` failed: two plus two
+      left: 4
+     right: 5
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.006s] ( 4/10) nt tests::add_0_0_1
+  stdout ───
+
+    running 1 test
+    test tests::add_0_0_1 ... FAILED
+
+    failures:
+
+    failures:
+        tests::add_0_0_1
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::add_0_0_1' (1107996) panicked at src/lib.rs:50:5:
+    assertion `left == right` failed
+      left: 0
+     right: 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.006s] ( 7/10) nt tests::prints_then_fails
+  stdout ───
+
+    running 1 test
+    debug line from the test
+    test tests::prints_then_fails ... FAILED
+
+    failures:
+
+    failures:
+        tests::prints_then_fails
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::prints_then_fails' (1107999) panicked at src/lib.rs:32:9:
+    assertion failed: add(1, 2) == 4
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.006s] (10/10) nt::it integ_fail
+  stdout ───
+
+    running 1 test
+    test integ_fail ... FAILED
+
+    failures:
+
+    failures:
+        integ_fail
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'integ_fail' (1108001) panicked at tests/it.rs:10:5:
+    assertion `left == right` failed: integration sum
+      left: 5
+     right: 6
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

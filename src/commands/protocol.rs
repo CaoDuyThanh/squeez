@@ -12,14 +12,12 @@
 pub const SQUEEZ_PROTOCOL: &str = "\
 squeez protocol (read once per session):
 
-1. `# squeez [...]` header — compression intensity, token delta, elapsed time.
-2. `[squeez: identical to <hash> at bash#N]` — exact output match from call N.
-   Do not re-run.
-3. `[squeez: ~P% similar to <hash> at bash#N]` — near-match (Jaccard ≥0.85).
-   Same content unless diff needed.
-4. `squeez:summary` — dense summaries for huge outputs. Original at
+1. `# squeez [...]` header — one line: token IN→OUT and line count. Its
+   `| squeez_retrieve key=\"K\"` tail means the original is stashed (MCP
+   `squeez_retrieve`, or Bash `squeez retrieve K`). No header = raw output.
+2. `squeez:summary` — dense summaries for huge outputs. Original at
    `~/.claude/squeez/sessions/{date}.jsonl`. Errors + last 20 lines verbatim.
-5. MCP tools (use before re-running):
+3. MCP tools (use before re-running):
    Context: `squeez_recent_calls` `squeez_seen_files` `squeez_seen_errors`
    `squeez_seen_error_details` `squeez_context_pressure`
    Session: `squeez_session_summary` `squeez_session_detail` `squeez_session_stats`
@@ -28,29 +26,26 @@ squeez protocol (read once per session):
    `squeez_protocol`
    Retrieve: `squeez_retrieve` (expand a stashed key, optional start_line/count
    slice) `squeez_stash_search` (find a stashed key by meaning, no exact key needed)
-6. Context critical (≥75% budget or ≤10 calls left): write `.claude/session_state.md`
-   (## Current Objective / ## Files Read / ## Decisions / ## Next Steps) then
-   `/clear` or `/compact [focus]`. State file ~2K tokens vs 10K+ for compaction.
-7. Browser verify: screenshots cost ~20-90K tokens each and cannot be
+6. Browser verify: screenshots cost ~20-90K tokens each and cannot be
    compressed. Prefer read_page/DOM text; never navigate+screenshot a URL
    already loaded unless pixels changed.
-8. Do not self-pipe test/build output (`npm test | tail`). Run plain —
-   squeez condenses failures-only; piping starves its structured reporters.
+7. Do not self-pipe test/build output (`npm test | tail`). Run plain —
+   squeez condenses failures-only; piping through tail or head only drops lines it already chose.
 ";
 
 /// Specification of the structured markers squeez may inject into output.
 pub const SQUEEZ_MARKERS_SPEC: &str = "\
 markers:
 
-* `# squeez [cmd] IN→OUT (-N%) Tms [adaptive: Lite|Full|Ultra]` — Header.
-* `[squeez: identical to <hash> at bash#N]` — Exact redundancy hit.
-* `[squeez: ~P% similar to <hash> at bash#N]` — Fuzzy match (Jaccard ≥0.85).
+* `# squeez [cmd] IN→OUT tok (N lines) | squeez_retrieve key=\"K\"` — Header.
+  The key tail is present only when the original is stashed.
 * `squeez:summary cmd=<short>` — Dense summary (total_lines, unique_files,
   errors, test_summary, tail_preserved=N + verbatim last N lines).
-* `# squeez hint: <path> (Read tool, call #N)` — File already loaded.
-* `[squeez: sig-mode N signatures from K lines]` — AST extraction. Use sed.
-* `# squeez: <file> ~T tokens — memory file over 1KB limit` — Size warning.
+* `# read a body: sed -n A,Bp <path>` — Signature-only view; read bodies with sed.
 * `{\"squeez\":\"summary\",...}` — JSON envelope (cmd, total, files, errors).
+* Success collapse (`ok git push (…)`) and `<file>: N matches` lines are content.
+* Anything else squeez-authored is not tool output: advisories live in the
+  statusline, `squeez status` and `squeez doctor`.
 ";
 
 /// Combined payload returned by the MCP `squeez_protocol` tool and by
@@ -122,22 +117,21 @@ mod tests {
 
     #[test]
     fn payload_documents_us001_sig_mode_marker() {
-        // US-001: sig-mode marker documents AST signature extraction.
+        // US-001: the signature-only view documents its sed hint.
         let p = full_payload();
         assert!(
-            p.contains("sig-mode"),
-            "payload missing sig-mode marker from US-001"
+            p.contains("# read a body: sed -n A,Bp"),
+            "payload missing the sig-mode sed hint from US-001"
         );
     }
 
     #[test]
     fn payload_documents_us002_memory_file_warning() {
-        // US-002: memory-file size warning marker.
-        // Marker contains a glyph and file path reference.
+        // US-002: the memory-file size warning is not a tool-output marker any more.
         let p = full_payload();
         assert!(
-            p.contains("memory file") && p.contains("1KB"),
-            "payload missing memory-file warning marker from US-002"
+            !p.contains("memory file over"),
+            "removed size warning must not be documented as a tool-output marker"
         );
     }
 

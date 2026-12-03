@@ -1,0 +1,6 @@
+installed | 5 added
+cached: requests-2.34.2-py3-none-any.whl (73 kB), charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB), idna-3.20-py3-none-any.whl (69 kB), urllib3-2.8.0-py3-none-any.whl (135 kB), certifi-2026.11.20-py3-none-any.whl (127 kB)
+added: certifi-2026.11.20, charset_normalizer-3.5.3, idna-3.20, requests-2.34.2, urllib3-2.8.0
+Looking in indexes: https://pypi.org/simple, https://<redacted-credential>@packagecloud.io/carrirodeli-dev/kaibo/pypi/simple
+[notice] A new release of pip is available: 25.3 -> 26.3
+[notice] To update, run: /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/install/pyvenv/bin/python3 -m pip install --upgrade pip

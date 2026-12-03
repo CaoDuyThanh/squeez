@@ -7,17 +7,13 @@ pub fn apply(lines: Vec<String>, limit: usize, keep: Keep) -> Vec<String> {
     if lines.len() <= limit {
         return lines;
     }
-    let dropped = lines.len() - limit;
-    let notice = format!("[... {} lines truncated]", dropped);
     match keep {
         Keep::Head => {
-            let mut r: Vec<String> = lines.into_iter().take(limit).collect();
-            r.push(notice);
-            r
+            lines.into_iter().take(limit).collect()
         }
         Keep::Tail => {
             let start = lines.len() - limit;
-            let mut r = vec![notice];
+            let mut r = Vec::with_capacity(limit);
             r.extend(lines.into_iter().skip(start));
             r
         }
@@ -63,12 +59,8 @@ pub fn apply_relevant(lines: Vec<String>, limit: usize, cmd: &str) -> Vec<String
     keep.truncate(limit);
     keep.sort_unstable();
 
-    let dropped = total - keep.len();
-    let mut out = Vec::with_capacity(keep.len() + 1);
-    out.push(format!(
-        "[squeez: kept {} of {} lines by relevance — {} elided, squeez_retrieve for full]",
-        keep.len(), total, dropped
-    ));
+    // No notice line: the `# squeez` header's key is the only sign of cut output.
+    let mut out = Vec::with_capacity(keep.len());
     for i in keep {
         out.push(lines[i].clone());
     }
@@ -140,7 +132,7 @@ mod tests {
             want.sort_unstable();
             let want: Vec<String> = want.into_iter().map(|i| lines[i].clone()).collect();
             let got = apply_relevant(lines.clone(), limit, "grep TODO");
-            assert_eq!(&got[1..], &want[..], "limit {limit}");
+            assert_eq!(&got[..], &want[..], "limit {limit}");
         }
     }
 
@@ -157,9 +149,9 @@ mod tests {
         let body = out.join("\n");
         assert!(body.contains("database connection refused"), "error line must survive: {body}");
         assert!(body.contains("panic: index out of bounds"), "panic line must survive: {body}");
-        // marker + 10 kept lines
-        assert_eq!(out.len(), 11);
-        assert!(out[0].contains("kept 10 of 50"));
+        // 10 kept lines, no notice
+        assert_eq!(out.len(), 10);
+        assert!(!out.iter().any(|l| l.contains("[squeez")), "no notice in tool output");
     }
 
     #[test]

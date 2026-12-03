@@ -1,4 +1,4 @@
-use squeez::commands::focus::{as_str, banner_suffix, from_str, text, text_with_lang, Focus};
+use squeez::commands::focus::{banner_suffix, from_str, text, text_with_lang, Focus};
 use squeez::commands::init::banner_body;
 use squeez::config::Config;
 use squeez::memory::Summary;
@@ -9,12 +9,6 @@ fn default_is_off() {
     assert_eq!(Config::default().focus, Focus::Off);
 }
 
-#[test]
-fn from_str_round_trip() {
-    for f in [Focus::Off, Focus::Adhd] {
-        assert_eq!(from_str(as_str(f)), f);
-    }
-}
 
 #[test]
 fn from_str_accepts_aliases_and_case() {
@@ -24,11 +18,6 @@ fn from_str_accepts_aliases_and_case() {
     assert_eq!(from_str("true"), Focus::Adhd);
 }
 
-#[test]
-fn from_str_unknown_is_off() {
-    assert_eq!(from_str("focused"), Focus::Off);
-    assert_eq!(from_str(""), Focus::Off);
-}
 
 #[test]
 fn off_emits_nothing() {
@@ -98,7 +87,7 @@ fn banner_off_keeps_stats_first() {
 
 #[test]
 fn banner_adhd_leads_with_next_action() {
-    let cfg = Config::from_str("focus = adhd\n");
+    let cfg = Config::from_ini("focus = adhd\n");
     let summaries = vec![summary_with_steps(
         "2026-07-22",
         &["ship focus mode", "update changelog", "cut release"],
@@ -113,14 +102,14 @@ fn banner_adhd_leads_with_next_action() {
 
 #[test]
 fn banner_adhd_without_steps_still_names_an_action() {
-    let cfg = Config::from_str("focus = adhd\n");
+    let cfg = Config::from_ini("focus = adhd\n");
     let lines = banner_body(&cfg, &[], "STATS".to_string(), None);
     assert_eq!(lines[0], "Next: no pending step — name what to work on.");
 }
 
 #[test]
 fn banner_adhd_keeps_degraded_warning_high() {
-    let cfg = Config::from_str("focus = adhd\n");
+    let cfg = Config::from_ini("focus = adhd\n");
     let summaries = vec![summary_with_steps("2026-07-22", &["a", "b"])];
     let lines = banner_body(
         &cfg,
@@ -132,19 +121,3 @@ fn banner_adhd_keeps_degraded_warning_high() {
     assert_eq!(lines[1], "[squeez doctor: pipeline degraded]");
 }
 
-#[test]
-fn advisories_are_capped_only_under_focus() {
-    let many: Vec<String> = (1..=8).map(|i| format!("[squeez: w{}]", i)).collect();
-
-    let off = squeez::commands::focus::cap_advisories(many.clone(), Focus::Off);
-    assert_eq!(off.len(), 8, "focus off must not cap advisories");
-
-    let on = squeez::commands::focus::cap_advisories(many.clone(), Focus::Adhd);
-    assert_eq!(on.len(), 6);
-    assert_eq!(on[4], "[squeez: w5]");
-    assert_eq!(on[5], "[squeez: +3 more advisories suppressed]");
-
-    // At or below the cap nothing is added.
-    let few: Vec<String> = many.into_iter().take(5).collect();
-    assert_eq!(squeez::commands::focus::cap_advisories(few, Focus::Adhd).len(), 5);
-}

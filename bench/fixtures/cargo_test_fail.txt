@@ -1,0 +1,35 @@
+   Compiling ct v0.1.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/ct)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target-ct/debug/deps/ct-2c7fb5b913fd71cd)
+
+running 6 tests
+test tests::text::slow ... ignored
+test tests::math::adds ... ok
+test tests::math::adds_negative ... ok
+test tests::math::adds_wrong ... FAILED
+test tests::text::trims ... ok
+test tests::text::boom ... FAILED
+
+failures:
+
+---- tests::math::adds_wrong stdout ----
+
+thread 'tests::math::adds_wrong' (1010309) panicked at src/lib.rs:9:35:
+assertion `left == right` failed: two plus two
+  left: 4
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::text::boom stdout ----
+
+thread 'tests::text::boom' (1010310) panicked at src/lib.rs:14:64:
+index out of bounds: the len is 0 but the index is 3
+
+
+failures:
+    tests::math::adds_wrong
+    tests::text::boom
+
+test result: FAILED. 3 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

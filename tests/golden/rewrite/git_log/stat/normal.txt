@@ -1,0 +1,23 @@
+author Dev Ker <dev@example.com> | tz +0700
+81f0d7e5b60b7ab4777832c8e1aff85a55795adb 2026-11-27 17:23:38
+  tweak b
+
+ b.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+76afdbe6bd2dc071bd7058b9cedb107836005b96 2026-11-27 17:23:38
+  add x to a
+
+  Longer body line one.
+  Body line two, with detail.
+
+ a.txt | 1 +
+ 1 file changed, 1 insertion(+)
+
+783c81d4d5a9630f6af663bd46787cce7a187ed9 2026-11-27 17:23:38
+  init files
+
+ a.txt   |   3 +++
+ b.txt   |   2 ++
+ bin.dat | Bin 0 -> 8 bytes
+ 3 files changed, 5 insertions(+)

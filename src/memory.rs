@@ -89,16 +89,6 @@ pub fn effective_ts(line: &str) -> u64 {
 }
 
 impl Summary {
-    /// Mark this summary as superseded at the given timestamp. Idempotent.
-    pub fn invalidate(&mut self, at: u64) {
-        self.valid_to = at;
-    }
-
-    /// True iff `t` is within the summary's validity window.
-    pub fn is_valid_at(&self, t: u64) -> bool {
-        t >= self.valid_from && (self.valid_to == 0 || t < self.valid_to)
-    }
-
     pub fn to_jsonl_line(&self) -> String {
         let valid_from = if self.valid_from == 0 {
             self.ts
@@ -566,7 +556,7 @@ pub fn session_detail(sessions_dir: &Path, date: &str) -> String {
     if out.len() > 2048 {
         let head: String = out.chars().take(1800).collect();
         let tail_src: String = out.chars().rev().take(200).collect::<String>().chars().rev().collect();
-        format!("{}\n[squeez: truncated]\n{}", head, tail_src)
+        format!("{}\n{}", head, tail_src)
     } else {
         out
     }
@@ -628,19 +618,9 @@ mod tests {
     }
 
     #[test]
-    fn invalidate_sets_valid_to() {
-        let mut x = s(100, 0);
-        assert!(x.is_valid_at(150));
-        x.invalidate(200);
-        assert!(x.is_valid_at(199));
-        assert!(!x.is_valid_at(200));
-        assert!(!x.is_valid_at(300));
-    }
-
-    #[test]
     fn jsonl_round_trip_with_temporal_columns() {
         let mut x = s(1000, 0);
-        x.invalidate(2000);
+        x.valid_to = 2000;
         let line = x.to_jsonl_line();
         let back = Summary::from_jsonl_line(&line).unwrap();
         assert_eq!(back.ts, 1000);

@@ -33,9 +33,8 @@ fn cfg_default() -> Config {
 }
 
 fn cfg_disabled() -> Config {
-    let mut c = Config::default();
-    c.memory_file_warn_tokens = 0;
-    c
+    
+    Config { memory_file_warn_tokens: 0, ..Config::default() }
 }
 
 // ── ClaudeCodeAdapter ──────────────────────────────────────────────────────
@@ -57,16 +56,14 @@ fn claude_code_warns_when_file_exceeds_threshold() {
     let a = ClaudeCodeAdapter;
     a.inject_memory(&cfg_default(), &[]).expect("inject_memory");
 
+    // The size banner is no longer written into the instruction block: tool
+    // output and the file it writes carry no advisory text. It is reported at
+    // session start and by `squeez doctor` instead.
     let body = std::fs::read_to_string(&claude_md).unwrap();
-    assert!(
-        body.contains("tokens"),
-        "expected size-warning banner in CLAUDE.md, got: {}",
-        &body[..body.len().min(300)]
-    );
-    assert!(
-        body.contains("CLAUDE.md"),
-        "banner should name the file"
-    );
+    let banner = squeez::hosts::memory_size::size_warning(&"a".repeat(4004), "CLAUDE.md", 1000)
+        .expect("the size check itself still fires");
+    assert!(!body.contains(&banner), "banner must not be written into the block:\n{body}");
+    assert!(body.contains("squeez_retrieve"), "block still written: {body}");
 
     std::env::remove_var("HOME");
 }

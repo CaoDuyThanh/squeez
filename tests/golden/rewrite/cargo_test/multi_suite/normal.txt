@@ -1,0 +1,35 @@
+build: ct v0.1.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/ct) | test [unoptimized + debuginfo] | 0.12s
+suite: unittests src/lib.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target-ct/debug/deps/ct-2c7fb5b913fd71cd)
+ok: 5
+tests::math
+  adds
+  adds_negative
+  adds_wrong
+tests::text
+  boom
+  trims
+failed: 0
+ignored: 1
+tests::text
+  slow
+finished 0.00s
+suite: tests/it.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target-ct/debug/deps/it-e313c8304b8fbf3e)
+ok: 1
+adds_in_integration
+failed: 1
+adds_wrong_in_integration
+---- adds_wrong_in_integration ----
+thread 'adds_wrong_in_integration' (1023279) panicked at tests/it.rs:10:5:
+assertion `left == right` failed: integration sum
+  left: 5
+ right: 6
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+finished 0.00s
+suite: Doc-tests ct
+ok: 0
+failed: 0
+finished 0.00s
+total: ok 6 | fail: 1 | ignored: 1 | 0.00s
+error: test failed, to rerun pass `--test it`
+error: 1 target failed:
+    `--test it`

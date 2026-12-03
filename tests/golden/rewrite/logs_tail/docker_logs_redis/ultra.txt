@@ -1,0 +1,31 @@
+L14: 1:C 27 Nov 2026 11:18:43.499 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+1:M 27 Nov 2026 11:18:44.339 * Ready to accept connections tcp
+1:signal-handler (1795778377) Received SIGTERM scheduling shutdown...
+1:M 27 Nov 2026 11:19:37.815 * User requested shutdown...
+1:M 27 Nov 2026 11:19:37.815 * Calling fsync() on the AOF file.
+1:M 27 Nov 2026 11:19:37.863 * Saving the final RDB snapshot before exiting.
+1:M 27 Nov 2026 11:19:46.528 * DB saved on disk
+1:M 27 Nov 2026 11:19:46.528 # Redis is now ready to exit, bye bye...
+1:C 01 Dec 2026 02:13:16.705 # WARNING Memory overcommit must be enabled! Without it, a background save or replication may fail under low memory condition. Being disabled, it can also cause failures without low memory condition, see https://github.com/jemalloc/jemalloc/issues/1328. To fix this issue add 'vm.overcommit_memory = 1' to /etc/sysctl.conf and then reboot or run the command 'sysctl vm.overcommit_memory=1' for this to take effect.
+1:C 01 Dec 2026 02:13:16.705 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+1:C 01 Dec 2026 02:13:16.705 * Redis version=7.4.3, bits=64, commit=00000000, modified=0, pid=1, just started
+1:C 01 Dec 2026 02:13:16.705 * Configuration loaded
+1:M 01 Dec 2026 02:13:16.709 * monotonic clock: POSIX clock_gettime
+1:M 01 Dec 2026 02:13:16.716 * Running mode=standalone, port=6379.
+1:M 01 Dec 2026 02:13:16.716 * Server initialized
+1:M 01 Dec 2026 02:13:16.723 * Reading RDB base file on AOF loading...
+1:M 01 Dec 2026 02:13:16.723 * Loading RDB produced by version 7.4.3
+1:M 01 Dec 2026 02:13:16.723 * RDB age 41721747 seconds
+1:M 01 Dec 2026 02:13:16.723 * RDB memory usage when created 4.12 Mb
+1:M 01 Dec 2026 02:13:16.723 * RDB is base AOF
+1:M 01 Dec 2026 02:13:16.785 * Done loading RDB, keys loaded: 2282, keys expired: 0.
+1:M 01 Dec 2026 02:13:16.786 * DB loaded from base file appendonly.aof.2.base.rdb: 0.065 seconds
+1:M 01 Dec 2026 02:13:18.644 * DB loaded from incr file appendonly.aof.2.incr.aof: 1.858 seconds
+1:M 01 Dec 2026 02:13:18.644 * DB loaded from append only file: 1.926 seconds
+1:M 01 Dec 2026 02:13:18.644 * Opening AOF incr file appendonly.aof.2.incr.aof on server start
+1:M 01 Dec 2026 02:13:18.644 * Ready to accept connections tcp
+1:M 01 Dec 2026 02:14:17.071 * 10000 changes in 60 seconds. Saving...
+1:M 01 Dec 2026 02:14:17.071 * Background saving started by pid 21
+21:C 01 Dec 2026 02:14:17.087 * DB saved on disk
+21:C 01 Dec 2026 02:14:17.088 * Fork CoW for RDB: current 0 MB, peak 0 MB, average 0 MB
+1:M 01 Dec 2026 02:14:17.173 * Background saving terminated with success

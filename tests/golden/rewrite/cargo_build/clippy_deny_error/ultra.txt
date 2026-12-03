@@ -1,0 +1,3 @@
+error: 2 | warn: 0
+error src/main.rs:2:9 unused variable: `unused`: help: if this is intentional, prefix it with an underscore: `_unused`
+error src/main.rs:3:5 unneeded `return` statement

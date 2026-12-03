@@ -135,15 +135,9 @@ pub fn retrieve_checked(id: &str) -> RetrieveOutcome {
     retrieve_checked_in(&blobs_dir(), id)
 }
 
-/// Number of stashed blobs and their total size in bytes (`.idx` sidecars
-/// excluded). Used by `squeez doctor` to make blob-store growth observable.
-pub fn stats() -> (usize, u64) {
-    stats_in(&blobs_dir())
-}
-
-/// Like `stats()`, but under an explicit `squeez_dir` rather than the global
-/// `SQUEEZ_DIR`-derived one — lets `squeez doctor` stay testable with an
-/// injected directory the way its other checks already are.
+/// Number of stashed blobs and their total size in bytes under an explicit
+/// `squeez_dir` (`.idx` sidecars excluded). Used by `squeez doctor` to make
+/// blob-store growth observable; the injected directory keeps it testable.
 pub fn stats_under(squeez_dir: &Path) -> (usize, u64) {
     stats_in(&squeez_dir.join("blobs"))
 }
@@ -162,31 +156,69 @@ pub fn search(query: &str, n: usize) -> Vec<crate::context::stash_index::SearchH
     crate::context::stash_index::search_in(&blobs_dir(), query, n)
 }
 
-/// Top distinctive terms for a stashed blob's sidecar index, if it has one.
-pub fn terms_for(id: &str, n: usize) -> Vec<String> {
-    crate::context::stash_index::terms_for_in(&blobs_dir(), id, n)
+// ── Shared retrieval surface: the MCP tools and the `squeez retrieve` /
+// `squeez stash-search` CLI all go through these, so the logic exists once.
+
+/// Fetch a stashed original and credit the handler that cut it on the first
+/// retrieve (`HandlerStats::record_retrieve`, via origins.tsv).
+pub fn fetch_credited(id: &str) -> RetrieveOutcome {
+    fetch_credited_in(&blobs_dir(), &crate::session::sessions_dir(), id)
 }
 
-/// The ids of the most recently stored blobs (newest first), up to `n`. Used
-/// by the post-compact summary to point the model at outputs it can re-expand.
-pub fn recent_ids(n: usize) -> Vec<String> {
-    let Ok(entries) = std::fs::read_dir(blobs_dir()) else {
-        return Vec::new();
-    };
-    let mut ids: Vec<(std::time::SystemTime, String)> = entries
-        .flatten()
-        .filter_map(|e| {
-            let name = e.file_name().into_string().ok()?;
-            if !is_valid_id(&name) {
-                return None;
-            }
-            let mtime = e.metadata().ok()?.modified().ok()?;
-            Some((mtime, name))
-        })
-        .collect();
-    ids.sort_by(|a, b| b.0.cmp(&a.0));
-    ids.into_iter().take(n).map(|(_, id)| id).collect()
+/// `fetch_credited` with explicit directories: `blobs` holds the stash and
+/// origins, `sessions` holds the handler stats.
+pub fn fetch_credited_in(blobs: &Path, sessions: &Path, id: &str) -> RetrieveOutcome {
+    let found = retrieve_checked_in(blobs, id);
+    if matches!(found, RetrieveOutcome::Found(_)) {
+        if let Some(handler) = take_first_retrieve_in(blobs, id) {
+            let mut stats = crate::economy::handler_stats::HandlerStats::load(sessions);
+            stats.record_retrieve(&handler);
+            stats.save(sessions);
+        }
+        // Auto mode: a retrieve of a pending Ultra output is a harmful outcome
+        // for its command key. A Normal output has no pending entry: ignored.
+        crate::economy::auto_mode::mark_retrieved_in(sessions, id);
+    }
+    found
 }
+
+/// 1-indexed line slice of `text`: `start_line` (default 1) through
+/// `start_line + count - 1` (default: rest of the text). Out-of-range
+/// bounds clamp rather than panic.
+pub fn slice_lines(text: &str, start_line: Option<usize>, count: Option<usize>) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    let start_idx = start_line.unwrap_or(1).max(1).saturating_sub(1).min(lines.len());
+    let end_idx = match count {
+        Some(c) => start_idx.saturating_add(c).min(lines.len()),
+        None => lines.len(),
+    };
+    lines[start_idx..end_idx].join("\n")
+}
+
+/// One line per search hit: `key (score N.NN): preview`.
+pub fn format_hits(hits: &[crate::context::stash_index::SearchHit]) -> String {
+    let mut out = String::new();
+    for h in hits {
+        out.push_str(&format!("{} (score {:.2}): {}\n", h.key, h.score, h.preview));
+    }
+    out
+}
+
+/// True for a `squeez retrieve …` or `squeez stash-search …` command segment,
+/// whichever path the binary was invoked by. Their output is the original, so
+/// they are never compressed (bypass list, see `Config::is_bypassed`).
+pub fn is_squeez_retrieval(segment: &str) -> bool {
+    let mut words = segment.split_whitespace();
+    let Some(bin) = words.next() else {
+        return false;
+    };
+    let bin = bin.trim_matches(|c| c == '"' || c == '\'');
+    let base = bin.rsplit(['/', '\\']).next().unwrap_or(bin);
+    matches!(base, "squeez" | "squeez.exe")
+        && matches!(words.next(), Some("retrieve") | Some("stash-search"))
+}
+
+
 
 // ── Dir-injected cores (so tests don't race on the global SQUEEZ_DIR env) ────
 
@@ -284,6 +316,53 @@ mod tests {
         assert_eq!(take_first_retrieve_in(&dir, id), None, "paging is one regret");
         assert_eq!(take_first_retrieve_in(&dir, "bad-id"), None);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// The CLI and the MCP tool both fetch through `fetch_credited_in`, so a
+    /// retrieve credits the origin handler exactly once, whichever front end asked.
+    #[test]
+    fn fetch_credited_credits_origin_once_through_the_shared_path() {
+        use crate::economy::handler_stats::HandlerStats;
+        let base = std::env::temp_dir().join(format!("squeez-credit-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (blobs, sessions) = (base.join("blobs"), base.join("sessions"));
+        std::fs::create_dir_all(&blobs).unwrap();
+        std::fs::create_dir_all(&sessions).unwrap();
+        let mut stats = HandlerStats::default();
+        stats.record("pytest", 10, 5);
+        stats.save(&sessions);
+        let id = store_in(&blobs, "line one\nline two\n").unwrap();
+        record_origin_in(&blobs, &id, "pytest");
+
+        match fetch_credited_in(&blobs, &sessions, &id) {
+            RetrieveOutcome::Found(s) => assert_eq!(s, "line one\nline two\n"),
+            _ => panic!("expected the stored original"),
+        }
+        let i = HandlerStats::load(&sessions).names.iter().position(|n| n == "pytest").unwrap();
+        assert_eq!(HandlerStats::load(&sessions).retrieves[i], 1);
+
+        // Paging through the same output is one regret, not many.
+        let _ = fetch_credited_in(&blobs, &sessions, &id);
+        assert_eq!(HandlerStats::load(&sessions).retrieves[i], 1);
+
+        // A missing key credits nothing and is not Found.
+        assert!(matches!(
+            fetch_credited_in(&blobs, &sessions, "0000000000000000"),
+            RetrieveOutcome::NotFound
+        ));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn squeez_retrieval_commands_are_recognised_wherever_the_binary_lives() {
+        assert!(is_squeez_retrieval("squeez retrieve abc123"));
+        assert!(is_squeez_retrieval("  squeez stash-search pytest failure"));
+        assert!(is_squeez_retrieval("/home/u/.claude/squeez/bin/squeez retrieve abc"));
+        assert!(is_squeez_retrieval("\"/opt/squeez\" retrieve abc"));
+        assert!(!is_squeez_retrieval("squeez compress-md README.md"));
+        assert!(!is_squeez_retrieval("squeez-helper retrieve abc"));
+        assert!(!is_squeez_retrieval("cat retrieve"));
+        assert!(!is_squeez_retrieval(""));
     }
 
     use super::*;

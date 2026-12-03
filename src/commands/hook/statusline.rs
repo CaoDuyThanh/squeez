@@ -47,6 +47,16 @@ pub fn render(squeez_dir: &Path) -> Option<String> {
     if efficiency_bp > 0 {
         parts.push(format!("| Eff: {:.1}%", efficiency_bp as f64 / 100.0));
     }
+    // Advisories recorded this session: shown here, never in tool output.
+    let start = int_field(session.as_ref(), "start_ts").max(0) as u64;
+    let recorded = crate::economy::advisories::this_session(
+        &crate::economy::advisories::read_all(&sessions),
+        start,
+    )
+    .len();
+    if let Some(segment) = crate::economy::advisories::statusline_segment(recorded) {
+        parts.push(segment);
+    }
     Some(parts.join(" "))
 }
 
@@ -118,6 +128,25 @@ mod tests {
             render(&d).unwrap(),
             "squeez | -5tk 125% | 87 calls | 2 agents | Eff: 61.2%"
         );
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn advisories_recorded_this_session_add_a_segment() {
+        let d = dir("advisories");
+        std::fs::write(
+            d.join("sessions/current.json"),
+            r#"{"tokens_saved":5,"total_calls":3,"start_ts":1000}"#,
+        )
+        .unwrap();
+        let sessions = d.join("sessions");
+        // Before this session's start: not counted.
+        crate::economy::advisories::record(&sessions, "nudge", "old", 900);
+        assert_eq!(render(&d).unwrap(), "squeez | -5tk | 3 calls");
+        // Recorded in this session: counted.
+        crate::economy::advisories::record(&sessions, "burst", "burst", 1100);
+        crate::economy::advisories::record(&sessions, "nudge", "hint", 1200);
+        assert_eq!(render(&d).unwrap(), "squeez | -5tk | 3 calls | ! 2 advisories");
         let _ = std::fs::remove_dir_all(&d);
     }
 

@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::path::PathBuf;
 
 fn tmp_dir(label: &str) -> PathBuf {
@@ -13,13 +14,12 @@ fn tmp_dir(label: &str) -> PathBuf {
     d
 }
 
-fn seed_session(dir: &PathBuf, filename: &str) {
+fn seed_session(dir: &Path, filename: &str) {
     let s = squeez::session::CurrentSession {
         session_file: filename.to_string(),
         total_tokens: 0,
         tokens_saved: 0,
         total_calls: 0,
-        compact_warned: false,
         state_warned: false,
         start_ts: 1_000,
         overhead_tokens: 0,

@@ -1,6 +1,7 @@
 //! Vendored pato-buddy: materialization, hook registration, statusLine
 //! protection, buddy=off stripping, uninstall.
 
+use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -52,11 +53,11 @@ fn python3_available() -> bool {
         .unwrap_or(false)
 }
 
-fn settings_str(home: &PathBuf) -> String {
+fn settings_str(home: &Path) -> String {
     std::fs::read_to_string(home.join(".claude/settings.json")).unwrap_or_default()
 }
 
-fn write_config(home: &PathBuf, body: &str) {
+fn write_config(home: &Path, body: &str) {
     let dir = home.join(".claude/squeez");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("config.ini"), body).unwrap();

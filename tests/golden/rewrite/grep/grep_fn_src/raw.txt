@@ -1,0 +1,400 @@
+src/economy/agent_tracker.rs:15:pub fn is_agent_tool(tool_name: &str) -> bool {
+src/economy/agent_tracker.rs:35:pub fn spawn_cost(ctx: &SessionContext, cfg: &Config) -> u64 {
+src/economy/agent_tracker.rs:47:pub fn agent_cost_warning(ctx: &SessionContext, cfg: &Config) -> Option<String> {
+src/economy/agent_tracker.rs:81:pub fn burst_warning(ctx: &SessionContext, cfg: &Config) -> Option<String> {
+src/economy/agent_tracker.rs:108:pub fn format_agent_costs(ctx: &SessionContext) -> String {
+src/economy/agent_tracker.rs:133:    fn is_agent_tool_positive() {
+src/economy/agent_tracker.rs:141:    fn is_agent_tool_negative() {
+src/economy/agent_tracker.rs:149:    fn warning_below_threshold_returns_none() {
+src/economy/agent_tracker.rs:156:    fn warning_above_threshold() {
+src/economy/agent_tracker.rs:168:    fn format_costs_empty() {
+src/economy/agent_tracker.rs:175:    fn format_costs_with_entries() {
+src/economy/budget_advisor.rs:17:pub fn advise(
+src/economy/budget_advisor.rs:46:pub fn advise_once(sessions_dir: &std::path::Path, handler: &str, cfg: &Config) -> Option<String> {
+src/economy/budget_advisor.rs:71:    fn speaks_only_when_full_and_expensive() {
+src/economy/budget_advisor.rs:85:    fn once_per_handler_per_session() {
+src/economy/burn_rate.rs:23:pub fn median_call_tokens(ctx: &SessionContext) -> Option<u64> {
+src/economy/burn_rate.rs:37:pub fn calls_remaining(ctx: &SessionContext, cfg: &Config) -> Option<u64> {
+src/economy/burn_rate.rs:59:pub fn pressure_warning(ctx: &SessionContext, cfg: &Config) -> Option<String> {
+src/economy/burn_rate.rs:69:pub fn format_pressure_header(remaining: u64) -> String {
+src/economy/burn_rate.rs:79:    fn returns_none_with_few_entries() {
+src/economy/burn_rate.rs:89:    fn predicts_with_three_entries() {
+src/economy/burn_rate.rs:102:    fn accounts_for_used_tokens() {
+src/economy/burn_rate.rs:115:    fn returns_zero_when_budget_exhausted() {
+src/economy/burn_rate.rs:126:    fn pressure_warning_when_low() {
+src/economy/burn_rate.rs:140:    fn no_warning_when_plenty_of_budget() {
+src/economy/burn_rate.rs:151:    fn format_header() {
+src/economy/burn_rate.rs:156:    fn median_is_stable_against_outliers() {
+src/economy/burn_rate.rs:173:    fn real_context_overrides_squeez_counters() {
+src/economy/burn_rate.rs:187:    fn grep_tokens_count_toward_used() {
+src/economy/burn_rate.rs:198:    fn all_zero_window_returns_none() {
+src/economy/preservation.rs:47:    pub fn total(&self) -> usize {
+src/economy/preservation.rs:56:pub fn extract_anchors(text: &str) -> Anchors {
+src/economy/preservation.rs:64:fn scan_line(line: &str, anchors: &mut Anchors) {
+src/economy/preservation.rs:231:fn peel_line_ref(tok: &str) -> (&str, bool) {
+src/economy/preservation.rs:249:fn has_extension_like(tok: &str) -> bool {
+src/economy/preservation.rs:275:pub fn info_preservation(baseline: &str, compressed: &str) -> f64 {
+src/economy/preservation.rs:291:pub fn is_compression_risk(reduction_pct: f64, preservation: f64) -> bool {
+src/economy/preservation.rs:300:    fn extracts_rust_error_anchors() {
+src/economy/preservation.rs:309:    fn extracts_typescript_paren_position() {
+src/economy/preservation.rs:318:    fn extracts_test_verdicts() {
+src/economy/preservation.rs:326:    fn full_preservation_when_identical() {
+src/economy/preservation.rs:333:    fn zero_preservation_when_stripped() {
+src/economy/preservation.rs:341:    fn partial_preservation_for_partial_compression() {
+src/economy/preservation.rs:350:    fn no_anchors_means_trivially_preserved() {
+src/economy/preservation.rs:358:    fn risk_flag_triggers_only_on_high_reduction_and_low_preservation() {
+src/economy/preservation.rs:366:    fn rejects_urls_and_versions() {
+src/economy/calibrate.rs:10:pub fn detect_lang() -> String {
+src/economy/calibrate.rs:36:fn parse_apple_languages(s: &str) -> Option<String> {
+src/economy/calibrate.rs:48:fn parse_posix_locale(s: &str) -> String {
+src/economy/calibrate.rs:55:fn normalize_lang(s: &str) -> String {
+src/economy/calibrate.rs:65:fn write_lang_to_config(config_path: &str, lang: &str) {
+src/economy/calibrate.rs:90:    fn aggressive() -> Self {
+src/economy/calibrate.rs:101:    fn balanced() -> Self {
+src/economy/calibrate.rs:112:    fn conservative() -> Self {
+src/economy/calibrate.rs:138:pub fn select_profile(analysis: &BenchmarkAnalysis) -> CalibrationProfile {
+src/economy/calibrate.rs:152:fn profile_pairs(profile: &CalibrationProfile) -> Vec<(&'static str, String)> {
+src/economy/calibrate.rs:170:pub fn profile_to_config(profile: &CalibrationProfile) -> String {
+src/economy/calibrate.rs:179:fn assigns_key(line: &str, key: &str) -> bool {
+src/economy/calibrate.rs:193:fn merge_into_existing(existing: &str, profile: &CalibrationProfile) -> String {
+src/economy/calibrate.rs:218:pub fn write_config(profile: &CalibrationProfile) -> Result<String, String> {
+src/economy/calibrate.rs:246:pub fn run(args: &[String]) -> i32 {
+src/economy/calibrate.rs:306:fn quick_analysis() -> BenchmarkAnalysis {
+src/economy/calibrate.rs:335:fn generate_test_output() -> String {
+src/economy/calibrate.rs:359:    fn merge_preserves_user_keys_and_updates_calibrated() {
+src/economy/calibrate.rs:387:    fn aggressive_profile_selection() {
+src/economy/calibrate.rs:399:    fn balanced_profile_selection() {
+src/economy/calibrate.rs:410:    fn conservative_profile_selection() {
+src/economy/calibrate.rs:422:    fn config_generation() {
+src/economy/calibrate.rs:431:    fn balanced_config_omits_zero_budgets() {
+src/economy/nudge.rs:12:use crate::context::hash::fnv1a_64;
+src/economy/nudge.rs:17:pub fn evaluate(
+src/economy/nudge.rs:34:        let fp = fnv1a_64(normalized.as_bytes());
+src/economy/nudge.rs:127:pub fn note_quota_errors(
+src/economy/nudge.rs:143:    let fp = fnv1a_64(normalized.as_bytes());
+src/economy/nudge.rs:160:fn first_token(cmd: &str) -> Option<&str> {
+src/economy/nudge.rs:168:fn is_expensive(name: &str) -> bool {
+src/economy/nudge.rs:198:    fn ctx() -> SessionContext {
+src/economy/nudge.rs:202:    fn cfg() -> Config {
+src/economy/nudge.rs:207:    fn no_nudge_below_threshold() {
+src/economy/nudge.rs:218:    fn error_threshold_emits_once() {
+src/economy/nudge.rs:233:    fn file_mod_threshold_counts_writes_only() {
+src/economy/nudge.rs:256:    fn cmd_repeat_threshold_only_for_expensive_commands() {
+src/economy/nudge.rs:277:    fn nudge_disabled_short_circuits() {
+src/economy/nudge.rs:295:    fn path_prefix_stripped_in_cmd_name() {
+src/economy/nudge.rs:303:    fn quota_error_warns_at_threshold_once() {
+src/economy/nudge.rs:321:    fn quota_warning_collapses_variant_messages() {
+src/economy/nudge.rs:331:    fn non_quota_content_never_warns() {
+src/economy/nudge.rs:341:    fn quota_disabled_via_zero_threshold() {
+src/economy/nudge.rs:352:    fn error_fingerprint_collapses_paths_and_digits() {
+src/economy/auto_mode.rs:70:    pub fn from_config(cfg: &Config) -> Self {
+src/economy/auto_mode.rs:88:    pub fn p_ultra(&self, key: &str) -> f64 {
+src/economy/auto_mode.rs:98:    fn entry(&mut self, key: &str) -> Option<&mut KeyState> {
+src/economy/auto_mode.rs:118:pub fn choose(p_ultra: f64, rand01: f64) -> Mode {
+src/economy/auto_mode.rs:128:pub fn learn(p: f64, useful: bool, l: Learning) -> f64 {
+src/economy/auto_mode.rs:135:pub fn key_for(cmd: &str) -> String {
+src/economy/auto_mode.rs:163:fn basename(word: &str) -> String {
+src/economy/auto_mode.rs:169:pub fn tick(st: &mut AutoState, l: Learning) {
+src/economy/auto_mode.rs:185:pub fn record_stash(st: &mut AutoState, key: &str, id: &str) {
+src/economy/auto_mode.rs:200:pub fn mark_retrieved(st: &mut AutoState, id: &str, l: Learning) -> Option<String> {
+src/economy/auto_mode.rs:210:pub fn unit_from_seed(seed: u64) -> f64 {
+src/economy/auto_mode.rs:221:pub fn next_rand() -> f64 {
+src/economy/auto_mode.rs:230:fn load(dir: &Path) -> AutoState {
+src/economy/auto_mode.rs:268:fn save(dir: &Path, st: &AutoState) {
+src/economy/auto_mode.rs:290:pub fn begin_call(dir: &Path, cmd: &str, cfg: &Config, rand01: f64) -> Chosen {
+src/economy/auto_mode.rs:310:pub fn record_stash_in(dir: &Path, key: &str, id: &str) {
+src/economy/auto_mode.rs:319:pub fn mark_retrieved_in(dir: &Path, id: &str) -> Option<String> {
+src/economy/auto_mode.rs:328:pub fn summary_lines(dir: &Path) -> Vec<String> {
+src/economy/auto_mode.rs:346:    fn l() -> Learning {
+src/economy/auto_mode.rs:354:    fn tmp(tag: &str) -> std::path::PathBuf {
+src/economy/auto_mode.rs:365:    fn choose_at_the_boundaries() {
+src/economy/auto_mode.rs:377:    fn choose_follows_its_probability_on_a_seeded_stream() {
+src/economy/auto_mode.rs:388:    fn a_fresh_command_is_normal_99_percent_of_the_time() {
+src/economy/auto_mode.rs:398:    fn useful_raises_and_harmful_decays_faster() {
+src/economy/auto_mode.rs:410:    fn learning_stays_within_its_bounds() {
+src/economy/auto_mode.rs:423:    fn keys_are_per_subcommand_for_subcommand_tools() {
+src/economy/auto_mode.rs:432:    fn keys_are_per_program_otherwise() {
+src/economy/auto_mode.rs:438:    fn an_ultra_outcome_resolves_useful_after_the_window() {
+src/economy/auto_mode.rs:452:    fn a_retrieve_inside_the_window_is_harmful() {
+src/economy/auto_mode.rs:468:    fn a_normal_output_retrieve_changes_nothing() {
+src/economy/auto_mode.rs:476:    fn normal_calls_never_change_p() {
+src/economy/auto_mode.rs:491:    fn context_usage_is_not_an_input() {
+src/economy/auto_mode.rs:505:    fn state_round_trips_through_the_file() {
+src/economy/auto_mode.rs:530:    fn a_damaged_file_loads_fresh_and_never_panics() {
+src/economy/auto_mode.rs:540:    fn summary_lists_busiest_keys_first() {
+src/economy/enterprise.rs:35:    pub fn slug(self) -> &'static str {
+src/economy/enterprise.rs:45:    pub fn is_enterprise(self) -> bool {
+src/economy/enterprise.rs:55:pub fn detect() -> EnterpriseMode {
+src/economy/enterprise.rs:60:pub fn detect_from<S: AsRef<str>>(env: &[(S, S)]) -> EnterpriseMode {
+src/economy/enterprise.rs:104:    pub fn input_usd_per_mtok(self) -> f64 {
+src/economy/enterprise.rs:118:pub fn estimate_usd(saved_input_tokens: u64, model: PricingModel) -> f64 {
+src/economy/enterprise.rs:123:pub fn init_banner_line(mode: EnterpriseMode, prior_session_saved_usd: f64) -> String {
+src/economy/enterprise.rs:145:    fn env(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+src/economy/enterprise.rs:153:    fn detects_bedrock_via_use_flag() {
+src/economy/enterprise.rs:159:    fn detects_bedrock_via_region_var() {
+src/economy/enterprise.rs:165:    fn detects_vertex_via_use_flag() {
+src/economy/enterprise.rs:171:    fn detects_vertex_via_project_id() {
+src/economy/enterprise.rs:177:    fn detects_otel_via_endpoint() {
+src/economy/enterprise.rs:183:    fn bedrock_beats_otel_when_both_set() {
+src/economy/enterprise.rs:192:    fn empty_env_means_no_enterprise() {
+src/economy/enterprise.rs:198:    fn falsy_use_flag_is_not_enterprise() {
+src/economy/enterprise.rs:206:    fn pricing_math_matches_published_rates() {
+src/economy/enterprise.rs:216:    fn init_banner_changes_with_prior_savings() {
+src/economy/budget.rs:10:pub fn budget_params(tool_name: &str, cfg: &Config) -> Option<String> {
+src/economy/budget.rs:24:pub fn run(args: &[String]) -> i32 {
+src/economy/budget.rs:44:    fn read_budget_enabled_by_default() {
+src/economy/budget.rs:52:    fn read_budget_disabled_when_zero() {
+src/economy/budget.rs:58:    fn read_budget_enabled() {
+src/economy/budget.rs:65:    fn grep_budget_enabled() {
+src/economy/budget.rs:72:    fn unknown_tool_returns_none() {
+src/economy/efficiency.rs:28:pub fn compute(
+src/economy/efficiency.rs:70:pub fn format_efficiency(score: &EfficiencyScore) -> String {
+src/economy/efficiency.rs:89:    fn perfect_compression() {
+src/economy/efficiency.rs:95:    fn no_compression() {
+src/economy/efficiency.rs:101:    fn half_agent_overhead() {
+src/economy/efficiency.rs:107:    fn zero_calls() {
+src/economy/efficiency.rs:114:    fn overall_is_weighted_average() {
+src/economy/efficiency.rs:125:    fn format_output() {
+src/economy/advisories.rs:28:pub fn log_path(sessions_dir: &Path) -> PathBuf {
+src/economy/advisories.rs:34:pub fn encode(a: &Advisory) -> String {
+src/economy/advisories.rs:44:pub fn decode(line: &str) -> Option<Advisory> {
+src/economy/advisories.rs:59:pub fn classify(text: &str) -> &'static str {
+src/economy/advisories.rs:79:pub fn record(sessions_dir: &Path, kind: &str, text: &str, now: u64) {
+src/economy/advisories.rs:115:pub fn read_all(sessions_dir: &Path) -> Vec<Advisory> {
+src/economy/advisories.rs:125:pub fn this_session(entries: &[Advisory], session_start: u64) -> Vec<&Advisory> {
+src/economy/advisories.rs:131:pub fn statusline_segment(count: usize) -> Option<String> {
+src/economy/advisories.rs:136:pub fn age(now: u64, ts: u64) -> String {
+src/economy/advisories.rs:147:pub fn status_report(entries: &[&Advisory], now: u64, limit: usize) -> String {
+src/economy/advisories.rs:159:pub fn doctor_line(entries: &[&Advisory]) -> String {
+src/economy/advisories.rs:181:pub fn economy(ctx: &SessionContext, cfg: &Config) -> Vec<(&'static str, String)> {
+src/economy/advisories.rs:197:pub fn cache_idle_text(idle_secs: u64, threshold_secs: u64) -> Option<String> {
+src/economy/advisories.rs:208:pub fn cache_ratio_text(cache_read: u64, io: u64) -> Option<String> {
+src/economy/advisories.rs:223:pub fn subagent_size_text(content_tokens: usize, warn_tokens: usize) -> Option<String> {
+src/economy/advisories.rs:237:    fn entry(ts: u64, kind: &str, text: &str) -> Advisory {
+src/economy/advisories.rs:245:    fn dir(name: &str) -> PathBuf {
+src/economy/advisories.rs:253:    fn encode_decode_round_trips_quotes_newlines_and_unicode() {
+src/economy/advisories.rs:259:    fn decode_rejects_malformed_lines() {
+src/economy/advisories.rs:267:    fn classify_maps_each_observer_warning_and_defaults_to_other() {
+src/economy/advisories.rs:279:    fn record_appends_and_skips_a_repeat_of_the_newest_same_kind() {
+src/economy/advisories.rs:293:    fn record_keeps_only_the_newest_entries_past_the_cap() {
+src/economy/advisories.rs:305:    fn this_session_counts_from_the_session_start_and_zero_means_all() {
+src/economy/advisories.rs:313:    fn statusline_segment_is_silent_when_nothing_is_recorded() {
+src/economy/advisories.rs:319:    fn status_report_lists_newest_first_and_respects_the_limit() {
+src/economy/advisories.rs:333:    fn age_picks_the_coarsest_unit_that_fits() {
+src/economy/advisories.rs:341:    fn doctor_line_counts_by_kind() {
+src/economy/advisories.rs:352:    fn cache_idle_needs_the_threshold_and_a_nonzero_setting() {
+src/economy/advisories.rs:359:    fn cache_ratio_needs_size_and_a_fifty_times_ratio() {
+src/economy/advisories.rs:368:    fn subagent_size_needs_a_nonzero_threshold_and_an_excess() {
+src/economy/handler_stats.rs:45:    pub fn load(sessions_dir: &Path) -> Self {
+src/economy/handler_stats.rs:73:    pub fn save(&self, sessions_dir: &Path) {
+src/economy/handler_stats.rs:110:    pub fn record(&mut self, name: &str, in_tk: u64, out_tk: u64) {
+src/economy/handler_stats.rs:139:    pub fn record_retrieve(&mut self, name: &str) {
+src/economy/handler_stats.rs:147:    pub fn retrieve_rate(&self, name: &str) -> Option<f64> {
+src/economy/handler_stats.rs:155:    pub fn rows(&self) -> Vec<HandlerRow> {
+src/economy/handler_stats.rs:183:pub fn format_table(stats: &HandlerStats) -> String {
+src/economy/handler_stats.rs:227:fn truncate(s: &str, max: usize) -> String {
+src/economy/handler_stats.rs:239:    fn tmp() -> std::path::PathBuf {
+src/economy/handler_stats.rs:250:    fn record_inserts_new_handler() {
+src/economy/handler_stats.rs:260:    fn record_accumulates_existing_handler() {
+src/economy/handler_stats.rs:270:    fn rows_sorted_by_calls_desc() {
+src/economy/handler_stats.rs:285:    fn savings_bp_computed_correctly() {
+src/economy/handler_stats.rs:298:    fn round_trip_persistence() {
+src/economy/handler_stats.rs:316:    fn load_missing_file_is_empty() {
+src/economy/handler_stats.rs:325:    fn cap_at_max_handlers_keeps_the_newest_name() {
+src/economy/handler_stats.rs:336:    fn full_table_evicts_the_least_called_name() {
+src/economy/handler_stats.rs:354:    fn format_table_calls_out_under_and_over_performers() {
+src/economy/handler_stats.rs:378:    fn retrieves_persist_pad_and_rate() {
+src/economy/handler_stats.rs:403:    fn empty_stats_format_message() {
+src/context/sensitive.rs:26:pub fn is_sensitive(text: &str) -> Option<&'static str> {
+src/context/sensitive.rs:75:pub fn path_denylist_match(text: &str) -> Option<&'static str> {
+src/context/sensitive.rs:81:fn is_alnum(c: u8) -> bool {
+src/context/sensitive.rs:85:fn is_upper_alnum(c: u8) -> bool {
+src/context/sensitive.rs:90:fn find_from(hay: &[u8], needle: &[u8], from: usize) -> Option<usize> {
+src/context/sensitive.rs:102:fn run_len(b: &[u8], start: usize, charset: impl Fn(u8) -> bool) -> usize {
+src/context/sensitive.rs:112:fn has_token_after(s: &str, prefix: &[u8], min_len: usize, charset: impl Fn(u8) -> bool) -> bool {
+src/context/sensitive.rs:131:fn has_private_key_block(s: &str) -> bool {
+src/context/sensitive.rs:140:fn has_aws_access_key(s: &str) -> bool {
+src/context/sensitive.rs:158:fn has_github_token(s: &str) -> bool {
+src/context/sensitive.rs:165:fn has_slack_token(s: &str) -> bool {
+src/context/sensitive.rs:175:fn has_api_secret_key(s: &str) -> bool {
+src/context/sensitive.rs:191:fn has_bearer_token(s: &str) -> bool {
+src/context/sensitive.rs:218:fn has_aws_secret_line(s: &str) -> bool {
+src/context/sensitive.rs:222:fn has_assignment_after(s: &str, key: &str) -> bool {
+src/context/sensitive.rs:251:fn has_dotenv_bulk_secrets(s: &str) -> bool {
+src/context/sensitive.rs:280:    fn detects_private_key_block() {
+src/context/sensitive.rs:286:    fn detects_aws_access_key() {
+src/context/sensitive.rs:291:    fn ignores_akia_prefix_too_short() {
+src/context/sensitive.rs:296:    fn detects_github_pat_classic() {
+src/context/sensitive.rs:304:    fn detects_github_pat_fine_grained() {
+src/context/sensitive.rs:312:    fn detects_slack_bot_token() {
+src/context/sensitive.rs:325:    fn detects_openai_style_key() {
+src/context/sensitive.rs:333:    fn ignores_prose_ending_in_sk_dash() {
+src/context/sensitive.rs:338:    fn detects_bearer_token() {
+src/context/sensitive.rs:346:    fn detects_aws_secret_line() {
+src/context/sensitive.rs:354:    fn detects_dotenv_bulk_secrets() {
+src/context/sensitive.rs:360:    fn ignores_single_dotenv_secret_line() {
+src/context/sensitive.rs:367:    fn ignores_clean_env_dump() {
+src/context/sensitive.rs:373:    fn ignores_ordinary_prose() {
+src/context/sensitive.rs:379:    fn scan_cap_ignores_secrets_past_64kb() {
+src/context/sensitive.rs:388:    fn path_denylist_flags_dotenv_cat() {
+src/context/sensitive.rs:393:    fn path_denylist_flags_ssh_key_paths() {
+src/context/sensitive.rs:400:    fn path_denylist_still_matches_dotenv_example() {
+src/context/sensitive.rs:407:    fn path_denylist_ignores_unrelated_commands() {
+src/context/stash_index.rs:34:pub fn distinctive_terms(text: &str, k: usize) -> Vec<String> {
+src/context/stash_index.rs:71:pub fn build_index(content: &str) -> IndexEntry {
+src/context/stash_index.rs:84:fn serialize(entry: &IndexEntry) -> String {
+src/context/stash_index.rs:94:fn deserialize(s: &str) -> IndexEntry {
+src/context/stash_index.rs:105:fn index_path(dir: &Path, id: &str) -> PathBuf {
+src/context/stash_index.rs:111:pub fn write_index_in(dir: &Path, id: &str, content: &str) {
+src/context/stash_index.rs:118:pub fn remove_index_in(dir: &Path, id: &str) {
+src/context/stash_index.rs:132:pub fn search_in(dir: &Path, query: &str, n: usize) -> Vec<SearchHit> {
+src/context/stash_index.rs:171:    fn tmp(tag: &str) -> PathBuf {
+src/context/stash_index.rs:183:    fn stopwords_and_noise_excluded() {
+src/context/stash_index.rs:191:    fn ranks_by_frequency() {
+src/context/stash_index.rs:201:    fn index_round_trips() {
+src/context/stash_index.rs:211:    fn search_finds_term_overlap() {
+src/context/stash_index.rs:223:    fn search_ranks_more_relevant_higher() {
+src/context/stash_index.rs:235:    fn search_returns_empty_for_unrelated_query() {
+src/context/stash_index.rs:244:    fn remove_index_deletes_sidecar() {
+src/context/hash.rs:2:// Reference: http://www.isthe.com/chongo/tech/comp/fnv/
+src/context/hash.rs:7:pub fn fnv1a_64(bytes: &[u8]) -> u64 {
+src/context/hash.rs:8:    fnv1a_extend(FNV_OFFSET, bytes)
+src/context/hash.rs:13:fn fnv1a_extend(mut h: u64, bytes: &[u8]) -> u64 {
+src/context/hash.rs:22:pub fn short_hex(h: u64) -> String {
+src/context/hash.rs:38:pub fn shingle_minhash(text: &str) -> Vec<u64> {
+src/context/hash.rs:50:        let h = [a, " ", b, " ", c].iter().fold(FNV_OFFSET, |h, part| fnv1a_extend(h, part.as_bytes()));
+src/context/hash.rs:65:pub fn jaccard(a: &[u64], b: &[u64]) -> f32 {
+src/context/hash.rs:96:    fn empty_input_is_offset_basis() {
+src/context/hash.rs:97:        assert_eq!(fnv1a_64(b""), FNV_OFFSET);
+src/context/hash.rs:101:    fn known_vector() {
+src/context/hash.rs:103:        assert_eq!(fnv1a_64(b"a"), 0xaf63_dc4c_8601_ec8c);
+src/context/hash.rs:107:    fn different_inputs_differ() {
+src/context/hash.rs:108:        assert_ne!(fnv1a_64(b"foo"), fnv1a_64(b"bar"));
+src/context/hash.rs:112:    fn short_hex_length() {
+src/context/hash.rs:113:        let h = fnv1a_64(b"squeez");
+src/context/hash.rs:119:    fn shingle_minhash_short_text_is_empty() {
+src/context/hash.rs:126:    fn shingle_minhash_is_whitespace_invariant() {
+src/context/hash.rs:135:    fn shingle_minhash_is_sorted_and_capped() {
+src/context/hash.rs:146:    fn reference_minhash(text: &str) -> Vec<u64> {
+src/context/hash.rs:153:            .map(|w| fnv1a_64(format!("{} {} {}", w[0], w[1], w[2]).as_bytes()))
+src/context/hash.rs:162:    fn shingle_minhash_matches_reference() {
+src/context/hash.rs:171:    fn jaccard_identical_is_one() {
+src/context/hash.rs:177:    fn jaccard_disjoint_is_zero() {
+src/context/hash.rs:184:    fn jaccard_one_token_changed_is_high() {
+src/context/factsheet.rs:29:fn is_delim(c: char) -> bool {
+src/context/factsheet.rs:41:fn is_trim(c: char) -> bool {
+src/context/factsheet.rs:46:fn is_uuid(tok: &str) -> bool {
+src/context/factsheet.rs:72:fn is_hex_id(tok: &str) -> bool {
+src/context/factsheet.rs:90:fn is_ticket(tok: &str) -> bool {
+src/context/factsheet.rs:103:fn is_version(tok: &str) -> bool {
+src/context/factsheet.rs:118:fn classify(tok: &str) -> Option<u8> {
+src/context/factsheet.rs:144:pub fn extract(text: &str) -> Vec<String> {
+src/context/factsheet.rs:232:    fn extracts_git_sha() {
+src/context/factsheet.rs:238:    fn extracts_uuid() {
+src/context/factsheet.rs:244:    fn extracts_version_and_ticket_and_large_int() {
+src/context/factsheet.rs:256:    fn hex_requires_a_digit() {
+src/context/factsheet.rs:263:    fn dedups_exact_duplicates() {
+src/context/factsheet.rs:269:    fn substring_collapse_keeps_most_specific() {
+src/context/factsheet.rs:276:    fn deterministic_across_runs() {
+src/context/factsheet.rs:283:    fn caps_at_max_facts() {
+src/context/factsheet.rs:292:    fn caps_joined_length() {
+src/context/factsheet.rs:305:    fn trims_surrounding_punctuation() {
+src/context/factsheet.rs:313:    fn all_digit_token_is_large_int_not_hex() {
+src/context/factsheet.rs:324:    fn rejects_small_numbers_and_plain_words() {
+src/context/factsheet.rs:331:    fn bulk_versions_are_noise_but_opaque_ids_survive() {
+src/context/factsheet.rs:343:    fn empty_input_empty_vec() {
+src/context/factsheet.rs:349:    fn scan_capped_at_256kib() {
+src/context/transcript.rs:35:pub fn last_context_tokens(path: &Path) -> Option<u64> {
+src/context/transcript.rs:42:pub fn last_context_cache_ratio(path: &Path) -> Option<(u64, u64)> {
+src/context/transcript.rs:46:fn tail_read(path: &Path) -> Option<String> {
+src/context/transcript.rs:56:fn head_read(path: &Path) -> Option<String> {
+src/context/transcript.rs:66:pub fn last_context_tokens_in(text: &str) -> Option<u64> {
+src/context/transcript.rs:110:    pub fn total(&self) -> u64 {
+src/context/transcript.rs:125:pub fn measure_agent_usage(path: &Path) -> Option<AgentUsage> {
+src/context/transcript.rs:130:pub fn measure_agent_usage_in(text: &str) -> Option<AgentUsage> {
+src/context/transcript.rs:158:pub fn last_cache_ratio_in(text: &str) -> Option<(u64, u64)> {
+src/context/transcript.rs:189:pub fn window_for_model(model: &str) -> u64 {
+src/context/transcript.rs:215:pub fn window_from_identity_in(text: &str) -> Option<u64> {
+src/context/transcript.rs:248:pub fn infer_window(model_window: u64, observed_ctx: u64) -> u64 {
+src/context/transcript.rs:263:pub fn detect_window_in(text: &str) -> Option<u64> {
+src/context/transcript.rs:279:pub fn detect_model_in(text: &str) -> Option<String> {
+src/context/transcript.rs:288:pub fn detect_model(path: &Path) -> Option<String> {
+src/context/transcript.rs:299:pub fn detect_window(path: &Path) -> Option<u64> {
+src/context/transcript.rs:316:fn extract_str(line: &str, key: &str) -> Option<String> {
+src/context/transcript.rs:327:fn extract_u64(line: &str, key: &str) -> Option<u64> {
+src/context/transcript.rs:342:    fn extracts_last_assistant_usage() {
+src/context/transcript.rs:354:    fn skips_sidechain_records() {
+src/context/transcript.rs:361:    fn input_tokens_does_not_match_cache_keys() {
+src/context/transcript.rs:369:    fn no_assistant_usage_returns_none() {
+src/context/transcript.rs:383:    fn missing_file_returns_none() {
+src/context/transcript.rs:391:    fn infer_window_promotes_on_observed_ceiling() {
+src/context/transcript.rs:404:    fn detect_model_skips_sidechains_and_takes_latest() {
+src/context/transcript.rs:413:    fn window_for_model_detects_1m_and_default() {
+src/context/transcript.rs:420:    fn window_for_model_treats_fable_family_as_native_1m() {
+src/context/transcript.rs:429:    fn window_for_model_reads_marketing_name_marker() {
+src/context/transcript.rs:440:    fn identity_record_proves_1m_where_message_model_cannot() {
+src/context/transcript.rs:453:    fn identity_scan_takes_the_newest_record() {
+src/context/transcript.rs:460:    fn identity_scan_ignores_quoted_transcript_json() {
+src/context/transcript.rs:469:    fn detect_window_reads_model_from_last_assistant() {
+src/context/transcript.rs:477:    fn detect_window_skips_sidechain_and_handles_missing() {
+src/context/transcript.rs:486:    fn cache_ratio_extracts_cache_read_and_io() {
+src/context/transcript.rs:494:    fn cache_ratio_skips_sidechain() {
+src/context/transcript.rs:502:    fn cache_ratio_returns_none_when_no_data() {
+src/context/transcript.rs:507:    fn reads_tail_of_real_file() {
+src/context/single_file.rs:30:pub fn viewed_path(cmd: &str) -> Option<String> {
+src/context/single_file.rs:63:pub fn view(lines: &[String], path: &str) -> Option<Vec<String>> {
+src/context/single_file.rs:112:fn language(path: &str) -> Lang {
+src/context/single_file.rs:128:fn is_outline_line(line: &str, lang: Lang) -> bool {
+src/context/single_file.rs:140:                "fn ", "pub fn ", "pub(crate) fn ", "async fn ", "pub async fn ", "struct ",
+src/context/single_file.rs:171:    fn v(lines: &[&str]) -> Vec<String> {
+src/context/single_file.rs:176:    fn changelog(lines: usize) -> Vec<String> {
+src/context/single_file.rs:193:    fn a_large_changelog_becomes_head_outline_and_tail() {
+src/context/single_file.rs:212:    fn outline_is_capped_and_says_how_many_it_left_out() {
+src/context/single_file.rs:221:    fn a_code_file_yields_its_top_level_signatures_only() {
+src/context/single_file.rs:227:            "pub fn compress(input: &str) -> String {",
+src/context/single_file.rs:235:        assert!(out.iter().any(|l| l.ends_with("pub fn compress(input: &str) -> String {")));
+src/context/single_file.rs:240:    fn a_file_under_the_threshold_is_untouched() {
+src/context/single_file.rs:248:    fn unknown_extension_keeps_head_and_tail_with_no_outline() {
+src/context/single_file.rs:256:    fn viewed_path_finds_one_file_and_refuses_the_rest() {
+src/context/mod.rs:19:pub fn pre_pass(
+src/context/intensity.rs:13:    pub fn as_str(self) -> &'static str {
+src/context/intensity.rs:23:pub fn for_mode(cfg: &Config) -> Intensity {
+src/context/intensity.rs:39:pub fn budget(cfg: &Config) -> u64 {
+src/context/intensity.rs:48:pub fn budget_for(cfg: &Config, real_ctx_window: u64) -> u64 {
+src/context/intensity.rs:80:pub fn window_is_assumed(cfg: &Config, real_ctx_window: u64) -> bool {
+src/context/intensity.rs:101:pub fn scale(cfg: &Config, level: Intensity) -> Config {
+src/context/intensity.rs:117:fn scale_usize(v: usize, num: u64, den: u64, floor: usize) -> usize {
+src/context/intensity.rs:126:    fn cfg() -> Config {
+src/context/intensity.rs:131:    fn default_mode_is_normal() {
+src/context/intensity.rs:136:    fn ultra_mode_selects_ultra() {
+src/context/intensity.rs:143:    fn scale_normal_is_identity() {
+src/context/intensity.rs:152:    fn scale_ultra_shrinks_caps_to_thirty_percent() {
+src/context/intensity.rs:160:    fn floors_enforced() {
+src/context/intensity.rs:172:    fn pinned_window_is_never_assumed() {
+src/context/intensity.rs:180:    fn observed_long_window_is_proven_not_assumed() {
+src/context/intensity.rs:187:    fn default_200k_window_is_assumed() {
+src/context/intensity.rs:196:    fn default_budget_floors_at_modern_window() {
+src/context/intensity.rs:204:    fn window_override_replaces_budget_formula() {
+src/context/cache.rs:4:use crate::context::hash::{fnv1a_64, short_hex};
+src/context/cache.rs:28:    pub fn as_char(&self) -> char {
+src/context/cache.rs:37:    pub fn from_char(c: char) -> Self {
+src/context/cache.rs:193:    fn default() -> Self {
+src/context/cache.rs:264:    pub(crate) fn acquire(sessions_dir: &Path) -> Self {
+src/context/cache.rs:269:    pub(crate) fn acquire_within(sessions_dir: &Path, wait_ms: u64) -> Self {
+src/context/cache.rs:301:    fn is_stale(path: &Path) -> bool {
+src/context/cache.rs:314:    fn drop(&mut self) {
+src/context/cache.rs:327:fn heal_backslash_runs(raw: &str) -> std::borrow::Cow<'_, str> {
+src/context/cache.rs:366:pub fn sanitize_key(id: &str) -> String {
+src/context/cache.rs:374:pub fn set_session_key(id: &str) {
+src/context/cache.rs:382:pub fn session_key() -> Option<String> {
+src/context/cache.rs:393:pub fn context_path_for(sessions_dir: &Path, key: Option<&str>) -> std::path::PathBuf {
+src/context/cache.rs:402:pub fn latest_context_path(sessions_dir: &Path) -> std::path::PathBuf {
+src/context/cache.rs:422:pub fn prune_session_contexts(sessions_dir: &Path, max_age_secs: u64) -> usize {
+src/context/cache.rs:441:fn read_context_file(path: &Path) -> Option<SessionContext> {
+src/context/cache.rs:453:    pub fn load(sessions_dir: &Path) -> Self {
+src/context/cache.rs:459:    pub fn load_current_or_latest(sessions_dir: &Path) -> Self {
+src/context/cache.rs:470:    pub fn load_keyed(sessions_dir: &Path, key: Option<&str>) -> Self {
+src/context/cache.rs:491:    pub fn init_tunables_from_config(&mut self, cfg: &Config) {
+src/context/cache.rs:509:    pub fn update<F: FnOnce(&mut SessionContext)>(sessions_dir: &Path, f: F) {
+src/context/cache.rs:517:    pub fn update_within<F: FnOnce(&mut SessionContext)>(sessions_dir: &Path, wait_ms: u64, f: F) {
+src/context/cache.rs:534:    pub fn begin_session(&mut self, session_file: &str) {

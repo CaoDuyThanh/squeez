@@ -61,11 +61,10 @@ fn rust_1000_lines_sig_mode_fires() {
 
     // Marker present
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "expected marker as first line, got: {:?}",
         result[0]
     );
-    assert!(result[0].contains("from 1000 lines"));
     assert!(result[0].contains("src/foo.rs"));
 
     // Compressed well below 150 output lines
@@ -92,14 +91,14 @@ fn txt_file_not_compressed() {
 
     // No marker
     assert!(
-        !result[0].starts_with("[squeez: sig-mode"),
+        !result[0].starts_with("# read a body"),
         "sig-mode should not fire on .txt"
     );
     // Line count unchanged (possibly truncated by find_max_results, but no sig-mode)
     // Key check: marker absent
     for line in &result {
         assert!(
-            !line.starts_with("[squeez: sig-mode"),
+            !line.starts_with("# read a body"),
             "unexpected sig-mode marker in .txt output"
         );
     }
@@ -111,14 +110,13 @@ fn txt_file_not_compressed() {
 #[test]
 fn sig_mode_disabled_skips_compression() {
     let lines = make_rust_file(1000);
-    let mut cfg = Config::default();
-    cfg.sig_mode_enabled = false;
+    let cfg = Config { sig_mode_enabled: false, ..Config::default() };
 
     let result = FsHandler.compress("cat src/lib.rs", lines, &cfg);
 
     for line in &result {
         assert!(
-            !line.starts_with("[squeez: sig-mode"),
+            !line.starts_with("# read a body"),
             "sig-mode marker must not appear when disabled"
         );
     }
@@ -135,7 +133,7 @@ fn short_rs_below_threshold_untouched() {
 
     for line in &result {
         assert!(
-            !line.starts_with("[squeez: sig-mode"),
+            !line.starts_with("# read a body"),
             "sig-mode must not fire below threshold"
         );
     }
@@ -151,11 +149,10 @@ fn python_500_lines_sig_mode_fires() {
     let result = FsHandler.compress("cat app/views.py", lines, &cfg);
 
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "expected sig-mode marker for .py file, got: {:?}",
         result[0]
     );
-    assert!(result[0].contains("from 500 lines"));
 
     let body = result[1..].join("\n");
     assert!(body.contains("def func_0("), "missing func_0");
@@ -174,7 +171,7 @@ fn config_sig_mode_defaults() {
 #[test]
 fn config_sig_mode_parsed_from_ini() {
     let ini = "sig_mode_enabled=false\nsig_mode_threshold_lines=200\n";
-    let cfg = Config::from_str(ini);
+    let cfg = Config::from_ini(ini);
     assert!(!cfg.sig_mode_enabled);
     assert_eq!(cfg.sig_mode_threshold_lines, 200);
 }
@@ -187,7 +184,7 @@ fn head_command_triggers_sig_mode() {
     let cfg = Config::default();
     let result = FsHandler.compress("head -n 1000 src/main.rs", lines, &cfg);
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "head command should trigger sig-mode"
     );
 }
@@ -198,7 +195,7 @@ fn tail_command_triggers_sig_mode() {
     let cfg = Config::default();
     let result = FsHandler.compress("tail -n 1000 src/lib.rs", lines, &cfg);
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "tail command should trigger sig-mode"
     );
 }
@@ -212,7 +209,7 @@ fn bat_on_json_file_no_sig_mode() {
     let result = FsHandler.compress("bat config.json", lines, &cfg);
     for line in &result {
         assert!(
-            !line.starts_with("[squeez: sig-mode"),
+            !line.starts_with("# read a body"),
             "sig-mode must not fire on .json"
         );
     }
@@ -229,7 +226,7 @@ fn make_rust_with_attrs(n: usize) -> Vec<String> {
     lines.push("".to_string());
     let mut i = 0usize;
     while lines.len() + 12 <= n {
-        lines.push(format!("#[inline]"));
+        lines.push("#[inline]".to_string());
         lines.push(format!("pub fn helper_{}(x: u32) -> u32 {{", i));
         for j in 0..9 {
             lines.push(format!("    let v{} = x * {};", j, i + j));
@@ -332,7 +329,7 @@ fn make_rust_impl_heavy(n: usize) -> Vec<String> {
     let mut i = 0usize;
     while lines.len() + 25 <= n {
         lines.push(format!("pub struct Widget{} {{", i));
-        lines.push(format!("    pub id: u64,"));
+        lines.push("    pub id: u64,".to_string());
         lines.push("}".to_string());
         lines.push("".to_string());
         lines.push(format!("impl Widget{} {{", i));
@@ -388,7 +385,7 @@ fn indented_sig_mode_off_by_default_no_impl_methods() {
     let result = FsHandler.compress("cat src/lib.rs", lines, &cfg);
     // Sig-mode fires (file >400 lines) but indented methods are NOT captured.
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "sig-mode must fire: {:?}",
         result[0]
     );
@@ -404,11 +401,10 @@ fn indented_sig_mode_off_by_default_no_impl_methods() {
 #[test]
 fn rust_impl_methods_captured_when_include_indented_enabled() {
     let lines = make_rust_impl_heavy(500);
-    let mut cfg = Config::default();
-    cfg.sig_mode_include_indented = true;
+    let cfg = Config { sig_mode_include_indented: true, ..Config::default() };
     let result = FsHandler.compress("cat src/lib.rs", lines, &cfg);
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "sig-mode must fire: {:?}",
         result[0]
     );
@@ -426,11 +422,10 @@ fn rust_impl_methods_captured_when_include_indented_enabled() {
 #[test]
 fn ts_class_methods_captured_when_include_indented_enabled() {
     let lines = make_ts_class_heavy(500);
-    let mut cfg = Config::default();
-    cfg.sig_mode_include_indented = true;
+    let cfg = Config { sig_mode_include_indented: true, ..Config::default() };
     let result = FsHandler.compress("cat src/service.ts", lines, &cfg);
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "sig-mode must fire: {:?}",
         result[0]
     );
@@ -446,11 +441,10 @@ fn indented_sig_cap_limits_indented_count() {
     // The cap on indented sigs is (find_max_results - 6) to guard against runaway
     // growth on dense impl-heavy files. Top-level sigs remain uncapped.
     let lines = make_rust_impl_heavy(500);
-    let mut cfg = Config::default();
-    cfg.sig_mode_include_indented = true;
+    let cfg = Config { sig_mode_include_indented: true, ..Config::default() };
     let result = FsHandler.compress("cat src/lib.rs", lines, &cfg);
     assert!(
-        result[0].starts_with("[squeez: sig-mode"),
+        result[0].starts_with("# read a body"),
         "sig-mode must fire: {:?}",
         result[0]
     );

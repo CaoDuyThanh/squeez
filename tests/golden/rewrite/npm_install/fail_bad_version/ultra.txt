@@ -1,0 +1,6 @@
+fail: install
+ERROR lodash@99.0.0 (ETARGET)
+  notarget No matching version found for lodash@99.0.0.
+  notarget In most cases you or one of your dependencies are requesting
+  notarget a package version that doesn't exist.
+  A complete log of this run can be found in: /home/thanh/.npm/_logs/2026-11-27T08_14_59_652Z-debug-0.log

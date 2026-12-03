@@ -1,0 +1,7 @@
+new.txt  +1 -0
+new file mode 100644
+index 0000000..92d5444
+--- /dev/null
++++ b/new.txt
+@@ -0,0 +1 @@
++fresh

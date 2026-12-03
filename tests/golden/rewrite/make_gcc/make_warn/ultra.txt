@@ -1,0 +1,3 @@
+ok: built | warnings: 2
+warn -Wunused-parameter x1 (warn.c:3:23)
+warn -Wunused-variable x1 (warn.c:8:9)

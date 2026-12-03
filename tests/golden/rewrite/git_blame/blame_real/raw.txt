@@ -1,0 +1,359 @@
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300   1) use crate::commands::Handler;
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300   2) use crate::commands::{
+482ba9d6 (claudioemmanuel   2026-04-07 02:35:05 -0300   3)     build::BuildHandler, cloud::CloudHandler, data_tool::DataToolHandler,
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700   4)     database::DatabaseHandler, docker::DockerHandler, fs::FsHandler, git::GitHandler, network::NetworkHandler, next_build::NextBuildHandler,
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200   5)     package_mgr::PackageMgrHandler, playwright::PlaywrightHandler, runtime::RuntimeHandler,
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700   6)     text_proc::TextProcHandler, wrangler::WranglerHandler,
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300   7) };
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300   8) use crate::config::Config;
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300   9) 
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300  10) pub fn compress(cmd: &str, lines: Vec<String>, config: &Config) -> Vec<String> {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  11)     // Every result passes one guard (docs/command-formats.md section 1): never
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  12)     // empty for a non-blank input, never larger than the input. Ultra is kept
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  13)     // only when it is no larger than the Normal rendering of the same command.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  14)     let normal = guard(render(cmd, &lines, config, crate::rewrite::Level::Normal), &lines);
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  15)     if config.mode != crate::config::Mode::Ultra {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  16)         return normal;
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  17)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  18)     let ultra = guard(render(cmd, &lines, config, crate::rewrite::Level::Ultra), &lines);
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  19)     if bytes(&ultra) <= bytes(&normal) {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  20)         ultra
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  21)     } else {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  22)         normal
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  23)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  24) }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  25) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  26) /// One rendering at `level`. A family renders when one matches. Otherwise Normal
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  27) /// is the lossless pass, and Ultra is the DSL pack, the legacy handler, or the
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  28) /// generic renderer (docs/command-formats.md section 4).
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  29) fn render(cmd: &str, lines: &[String], config: &Config, level: crate::rewrite::Level) -> Vec<String> {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  30)     // The family is named by the program that produced the output, as `dispatch_name`
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  31)     // names it: `cd pkg && ps aux` is a `ps` listing.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  32)     if let Some(out) = crate::rewrite::render_command(skip_state_prefix(effective_segment(cmd)), lines, level) {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  33)         return out;
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  34)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  35)     if level == crate::rewrite::Level::Normal {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  36)         // Normal mode is lossless: no handler, reporter or filter rule runs.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  37)         return crate::strategies::normal::apply(lines.to_vec());
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  38)     }
+7fac7053 (claudioemmanuel   2026-07-13 14:32:29 -0300  39)     // E8: a user-declared filter-DSL rule (.squeez/filters.ini or
+7fac7053 (claudioemmanuel   2026-07-13 14:32:29 -0300  40)     // ~/.claude/squeez/filters.ini) for this exact command takes priority
+7fac7053 (claudioemmanuel   2026-07-13 14:32:29 -0300  41)     // over the built-in dispatch table -- that's the whole point of
+7fac7053 (claudioemmanuel   2026-07-13 14:32:29 -0300  42)     // letting a user hand-tune the long tail `discover` surfaces.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  43)     if let Some(def) = crate::filter_dsl::find_for_command(cmd, config.builtin_filters) {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  44)         return crate::filter_dsl::apply(&def, lines.to_vec());
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  45)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  46)     match detect(cmd) {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  47)         (Some(handler), _) => handler.compress(cmd, lines.to_vec(), config),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  48)         // No handler: the generic renderer of docs/command-formats.md section 4.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  49)         (None, _) => crate::rewrite::generic::render(lines, crate::rewrite::Level::Ultra),
+7fac7053 (claudioemmanuel   2026-07-13 14:32:29 -0300  50)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  51) }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  52) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  53) /// The guard every result passes: a non-blank input never gives a blank output,
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  54) /// and no output is larger than its input. The input is shipped when either fails.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  55) fn guard(out: Vec<String>, raw: &[String]) -> Vec<String> {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  56)     let has_text = raw.iter().any(|l| !l.trim().is_empty());
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  57)     let blank = out.iter().all(|l| l.trim().is_empty());
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  58)     if (has_text && blank) || bytes(&out) > bytes(raw) {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  59)         return raw.to_vec();
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  60)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  61)     out
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  62) }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  63) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  64) fn bytes(lines: &[String]) -> usize {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  65)     lines.iter().map(|l| l.len() + 1).sum()
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300  66) }
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300  67) 
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300  68) /// The dispatch-table handler name for `cmd` (e.g. "git", "generic").
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700  69) /// Exposed for `discover` (E8) to flag commands routed to the generic renderer as
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300  70) /// candidates for a custom filter-DSL rule, without needing a downcast on
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300  71) /// the trait object `detect` otherwise returns.
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300  72) pub fn handler_name(cmd: &str) -> &'static str {
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300  73)     detect(cmd).1
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300  74) }
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300  75) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  76) /// Tools whose output entirely replaces that of everything upstream of them
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  77) /// in a pipeline, so they — not the first token — decide the handler.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  78) /// Deliberately a closed set: `cargo build | tee log` still belongs to the
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  79) /// build handler, and only a tool that *transforms* the stream qualifies.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  80) const PIPELINE_FINAL_SAFE: &[&str] = &[
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  81)     "grep", "rg", "awk", "sed", "jq", "yq", "sort", "uniq", "head", "tail", "wc", "cut",
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  82) ];
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  83) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  84) /// The segment of `cmd` that actually produced the captured output: the last
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  85) /// stage of a pipeline when that stage is in `PIPELINE_FINAL_SAFE`, otherwise
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  86) /// the whole command. `cargo build 2>&1 | grep error` emits grep matches, not
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  87) /// a cargo build log, and routing it to `package_mgr` wastes the text_proc
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  88) /// handler that fits it.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  89) fn effective_segment(cmd: &str) -> &str {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  90)     // `a || b` is an or-else chain, not a pipeline: which side produced the
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  91)     // output depends on an exit code we don't have here. Leave it alone.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  92)     if cmd.contains("||") {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  93)         return cmd;
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  94)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  95)     let last = cmd.rsplit('|').next().unwrap_or(cmd).trim();
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  96)     if last.is_empty() || last == cmd.trim() {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  97)         return cmd;
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  98)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300  99)     if PIPELINE_FINAL_SAFE.contains(&extract_name(last).as_str()) {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 100)         last
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 101)     } else {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 102)         cmd
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 103)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 104) }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 105) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 106) fn detect(cmd: &str) -> (Option<Box<dyn Handler>>, &'static str) {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 107)     let cmd = effective_segment(cmd);
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 108)     let name = extract_name(cmd);
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 109)     match name.as_str() {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 110)         // Blame, cherry, rev-list and stash show: the status-style handler mangles their
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 111)         // lines (T-287), so they take the generic renderer in Ultra.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 112)         "git" if crate::commands::git::generic_in_ultra(cmd) => (None, "generic"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 113)         "git" => (Some(Box::new(GitHandler)), "git"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 114)         "docker" | "docker-compose" | "podman" => (Some(Box::new(DockerHandler)), "docker"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 115)         "npm" | "pnpm" | "yarn" => (Some(Box::new(PackageMgrHandler)), "package_mgr"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 116)         // Test runners (jest, vitest, pytest, nextest, go test, cargo test) and the
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 117)         // typecheck/lint tools are rewriter families now (T-265, T-266): they never
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 118)         // reach this table. `bun test` is not covered by a family yet: generic.
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 119)         "bun" => {
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 120)             let rest = cmd.split_whitespace().skip(1);
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 121)             if rest.clone().any(|a| a == "test")
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 122)                 || rest.clone().any(|a| a == "vitest" || a == "jest" || a == "playwright")
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 123)             {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 124)                 (None, "generic")
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300 125)             } else {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 126)                 (Some(Box::new(PackageMgrHandler)), "package_mgr")
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300 127)             }
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 128)         }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 129)         "cargo" => (Some(Box::new(PackageMgrHandler)), "package_mgr"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 130)         "go" => (None, "generic"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 131)         "playwright" => (Some(Box::new(PlaywrightHandler)), "playwright"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 132)         "make" | "cmake" | "gradle" | "mvn" | "xcodebuild" => (Some(Box::new(BuildHandler)), "build"),
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 133)         "next" => {
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 134)             if cmd.contains("build") || cmd.contains("dev") || cmd.contains("start") {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 135)                 (Some(Box::new(NextBuildHandler)), "next_build")
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 136)             } else {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 137)                 (None, "generic")
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 138)             }
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 139)         }
+4b4b9f4f (Dominik Cichon    2026-04-18 05:27:52 +0200 140)         "vite" | "turbo" => {
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300 141)             if cmd.contains("build") {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 142)                 (Some(Box::new(BuildHandler)), "build")
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300 143)             } else {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 144)                 (None, "generic")
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300 145)             }
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 146)         }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 147)         "wrangler" => (Some(Box::new(WranglerHandler)), "wrangler"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 148)         "kubectl" | "gh" | "aws" | "gcloud" | "az" => (Some(Box::new(CloudHandler)), "cloud"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 149)         "psql" | "prisma" | "mysql" | "drizzle-kit" => (Some(Box::new(DatabaseHandler)), "database"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 150)         "curl" | "wget" | "http" => (Some(Box::new(NetworkHandler)), "network"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 151)         "node" | "python" | "python3" | "ruby" => (Some(Box::new(RuntimeHandler)), "runtime"),
+35076b2b (claudioemmanuel   2026-04-18 22:05:44 -0300 152)         "find" | "ls" | "du" | "ps" | "env" | "lsof" | "netstat"
+f2119355 (claudioemmanuel   2026-05-05 18:52:14 -0300 153)         | "cat" | "head" | "tail" | "less" | "more" | "bat"
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 154)         | "bfs" => (Some(Box::new(FsHandler)), "fs"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 155)         "ugrep" => (Some(Box::new(TextProcHandler)), "text_proc"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 156)         "monitor" => (None, "generic"),
+482ba9d6 (claudioemmanuel   2026-04-07 02:35:05 -0300 157)         // JSON/YAML/IaC tools
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 158)         "jq" | "yq" | "helm" | "pulumi" => {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 159)             (Some(Box::new(DataToolHandler)), "data_tool")
+dd861950 (claudioemmanuel   2026-07-13 14:23:57 -0300 160)         }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 161)         // Terraform and OpenTofu: plan and apply are a family; every other
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 162)         // subcommand is the generic renderer (T-272).
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 163)         "terraform" | "tofu" => (None, "generic"),
+482ba9d6 (claudioemmanuel   2026-04-07 02:35:05 -0300 164)         // Text-processing tools: grep match output
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 165)         "grep" | "rg" | "awk" | "sed" => (Some(Box::new(TextProcHandler)), "text_proc"),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 166)         _ => (None, "generic"),
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 167)     }
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 168) }
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 169) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 170) /// The dispatch name of `cmd`: the first real program token, with runner
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 171) /// wrappers, `VAR=value` prefixes and any leading path stripped.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 172) ///
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 173) /// Wrappers are peeled in a loop rather than one pass, because they stack in
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 174) /// practice (`sudo npx vitest`, `time pnpm exec tsc`). A wrapper carrying its
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 175) /// own flags (`sudo -u alice cmd`) is left alone deliberately: guessing which
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 176) /// flags take a value is how you end up dispatching on `alice`.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 177) pub(crate) fn extract_name(cmd: &str) -> String {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 178)     const WRAPPERS: &[&str] =
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 179)         &["npx ", "bunx ", "pnpm exec ", "yarn exec ", "sudo ", "time ", "command ", "nice ", "env "];
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 180)     let mut s = skip_state_prefix(cmd);
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 181)     loop {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 182)         let before = s;
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 183)         // `VAR=value cmd …` — strip every leading assignment.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 184)         while let Some(part) = s.split_whitespace().next() {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 185)             if part.contains('=') && !part.starts_with('-') {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 186)                 s = s[part.len()..].trim_start();
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 187)             } else {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 188)                 break;
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 189)             }
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300 190)         }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 191)         for w in WRAPPERS {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 192)             if let Some(rest) = s.strip_prefix(*w) {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 193)                 s = rest.trim_start();
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 194)                 break;
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 195)             }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 196)         }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 197)         if s == before {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 198)             break;
+122b17c5 (claudioemmanuel   2026-03-23 07:52:50 -0300 199)         }
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 200)     }
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 201)     // `(cd pkg && make)`: the closer is glued to the last word.
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 202)     let first = s
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 203)         .split_whitespace()
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 204)         .next()
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 205)         .unwrap_or("")
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 206)         .trim_end_matches([')', '}', ';']);
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 207)     first.rsplit('/').next().unwrap_or(first).to_lowercase()
+ee26ad12 (claudioemmanuel   2026-03-23 00:55:44 -0300 208) }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 209) 
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 210) /// The name `cmd` is dispatched and accounted under: the program of the
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 211) /// segment that produced the output (see [`effective_segment`]).
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 212) pub fn dispatch_name(cmd: &str) -> String {
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 213)     extract_name(effective_segment(cmd))
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 214) }
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 215) 
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 216) /// Shell builtins that only set state for the command after them. Agents
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 217) /// start commands with these constantly (`cd pkg && cargo test`,
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 218) /// `export CI=1; npm test`), and none of them is what produced the output.
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 219) const STATE_BUILTINS: &[&str] =
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 220)     &["cd", "export", "set", "unset", "source", ".", "pushd", "popd", "alias"];
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 221) 
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 222) /// `cmd` without its leading state-setting segments and subshell openers:
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 223) /// `(cd pkg && cargo test)` starts, for naming purposes, at `cargo`. A command
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 224) /// that is nothing but such a segment (`cd pkg`) is returned trimmed.
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 225) fn skip_state_prefix(cmd: &str) -> &str {
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 226)     let open = |c: char| c == '(' || c == '{' || c.is_whitespace();
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 227)     let mut s = cmd.trim_start_matches(open).trim_end();
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 228)     loop {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 229)         // A state statement is a builtin, or a statement made only of
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 230)         // `NAME=value` words (`S=/x/y && …`, `A=1; …`). Only a whole statement
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 231)         // is skipped: `A=1 cargo test && echo done` is still a cargo command,
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 232)         // and the assignment prefix is peeled by `extract_name`.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 233)         let (statement, rest) = split_statement(s);
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 234)         let words: Vec<&str> = statement.split_whitespace().collect();
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 235)         let state_only = words.first().is_some_and(|w| STATE_BUILTINS.contains(w))
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 236)             || words.iter().all(|w| is_assignment(w));
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 237)         match rest {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 238)             Some(rest) if state_only => s = rest.trim_start_matches(open),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 239)             _ => return s,
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 240)         }
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 241)     }
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 242) }
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 243) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 244) /// `cmd` split at its first `&&` or `;`: the statement, and what follows it.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 245) fn split_statement(s: &str) -> (&str, Option<&str>) {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 246)     let cut = ["&&", ";"]
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 247)         .iter()
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 248)         .filter_map(|sep| s.find(sep).map(|i| (i, sep.len())))
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 249)         .min_by_key(|(i, _)| *i);
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 250)     match cut {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 251)         Some((i, len)) => (&s[..i], Some(&s[i + len..])),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 252)         None => (s, None),
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 253)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 254) }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 255) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 256) /// A shell assignment word: an identifier, `=`, then the value.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 257) fn is_assignment(word: &str) -> bool {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 258)     let Some((name, _)) = word.split_once('=') else {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 259)         return false;
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 260)     };
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 261)     let mut chars = name.chars();
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 262)     matches!(chars.next(), Some(c) if c.is_ascii_alphabetic() || c == '_')
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 263)         && chars.all(|c| c.is_ascii_alphanumeric() || c == '_')
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 264) }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 265) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 266) #[cfg(test)]
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 267) mod tests {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 268)     use super::{effective_segment, extract_name, handler_name};
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 269) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 270)     #[test]
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 271)     fn wrappers_peel_until_stable() {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 272)         assert_eq!(extract_name("sudo npx vitest run"), "vitest");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 273)         assert_eq!(extract_name("time pnpm exec tsc --noEmit"), "tsc");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 274)         assert_eq!(extract_name("env NODE_ENV=test jest"), "jest");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 275)         assert_eq!(extract_name("TF_LOG=debug terraform plan"), "terraform");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 276)         assert_eq!(extract_name("/usr/local/bin/cargo test"), "cargo");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 277)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 278) 
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 279)     /// #285: `cd`, `export` and `VAR=1` are not programs — the handler table
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 280)     /// filled with them while the commands they prefixed went unaccounted.
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 281)     #[test]
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 282)     fn state_builtins_and_subshell_openers_are_skipped() {
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 283)         assert_eq!(extract_name("cd pkg && cargo test"), "cargo");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 284)         assert_eq!(extract_name("export CI=1; npm test"), "npm");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 285)         assert_eq!(extract_name("(cd pkg && make)"), "make");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 286)         assert_eq!(extract_name("{ cd a; cd b; git status; }"), "git");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 287)         assert_eq!(extract_name("X0=1 echo handler 0"), "echo");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 288)         // Nothing but state: still named after what ran.
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 289)         assert_eq!(extract_name("cd pkg"), "cd");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 290)         assert_eq!(extract_name("export CI=1"), "export");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 291)         // `cargo test` is a rewriter family (T-265): the handler table is not consulted.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 292)         assert!(crate::rewrite::for_command("cd pkg && cargo test").is_some());
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 293)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 294) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 295)     /// T-257: a statement of only `NAME=value` words before the command is
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 296)     /// state, like `cd`. `[S=/tmp/…]` was the header name for this command.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 297)     #[test]
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 298)     fn assignment_statements_before_the_command_are_skipped() {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 299)         assert_eq!(extract_name("S=/x/y && CARGO_TARGET_DIR=$S/t cargo +stable test"), "cargo");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 300)         assert_eq!(extract_name("A=1 B=2 cmd"), "cmd");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 301)         assert_eq!(extract_name("A=1; cmd"), "cmd");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 302)         assert_eq!(extract_name("cd d && A=1 cmd"), "cmd");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 303)         assert_eq!(extract_name("(S=1 && make)"), "make");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 304)         // Only a whole assignment statement is skipped: here the assignment
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 305)         // belongs to `cargo`, and `echo` runs after it.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 306)         assert_eq!(extract_name("A=1 cargo test && echo done"), "cargo");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 307)         // A word with `=` that is not a `NAME=value` assignment is a program.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 308)         assert_eq!(extract_name("--x=1 && cmd"), "--x=1");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 309)     }
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 310) 
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 311)     /// dispatch_name and handler_name both name the effective segment's program,
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 312)     /// so the header, the stats key and the handler table agree (T-257).
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 313)     #[test]
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 314)     fn dispatch_and_handler_agree_after_an_assignment_statement() {
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 315)         let cmd = "S=/x/y && CARGO_TARGET_DIR=$S/t cargo +stable test";
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 316)         assert_eq!(super::dispatch_name(cmd), "cargo");
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 317)         // `cargo test` is a rewriter family (T-265): the handler table is not consulted.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 318)         assert!(crate::rewrite::for_command(cmd).is_some());
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 319)         assert_eq!(super::dispatch_name("A=1; cmd"), "cmd");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 320)     }
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 321) 
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 322)     #[test]
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 323)     fn dispatch_name_follows_the_effective_segment() {
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 324)         assert_eq!(super::dispatch_name("cd pkg && cargo build 2>&1 | grep error"), "grep");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 325)         assert_eq!(super::dispatch_name("cargo build | tee build.log"), "cargo");
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 326)     }
+d4c7132a (claudioemmanuel   2026-10-28 18:28:08 -0300 327) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 328)     #[test]
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 329)     fn wrapper_with_own_flags_is_left_alone() {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 330)         // Documented limitation: we do not guess which wrapper flags take a
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 331)         // value, so this dispatches on the flag rather than mis-guessing.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 332)         assert_eq!(extract_name("sudo -u alice vitest"), "-u");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 333)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 334) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 335)     #[test]
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 336)     fn env_prefixed_terraform_reaches_the_terraform_branch() {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 337)         // Regression: data_tool re-derived the name itself and missed these.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 338)         // Plan is a family (T-272), matched past the env prefix; any other
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 339)         // terraform subcommand is the generic renderer.
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 340)         assert!(crate::rewrite::for_command("TF_LOG=debug terraform plan").is_some());
+00000000 (Not Committed Yet 2026-12-02 10:46:02 +0700 341)         assert_eq!(handler_name("TF_LOG=debug terraform version"), "generic");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 342)         assert_eq!(extract_name("npx terraform plan"), "terraform");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 343)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 344) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 345)     #[test]
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 346)     fn pipeline_dispatches_on_a_safe_final_stage() {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 347)         assert_eq!(handler_name("cargo build 2>&1 | grep error"), "text_proc");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 348)         assert_eq!(effective_segment("cargo build | grep error").trim(), "grep error");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 349)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 350) 
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 351)     #[test]
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 352)     fn pipeline_keeps_the_producer_when_the_tail_is_not_safe() {
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 353)         // `tee` does not transform the stream — the build handler still fits.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 354)         assert_eq!(handler_name("cargo build | tee build.log"), "package_mgr");
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 355)         // An or-else chain is not a pipeline: which side ran is unknown here.
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 356)         let or_else = "cargo build || grep error build.log";
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 357)         assert_eq!(effective_segment(or_else), or_else);
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 358)     }
+73cbd7bb (claudioemmanuel   2026-08-19 18:18:20 -0300 359) }

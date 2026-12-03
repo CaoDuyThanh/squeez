@@ -1,0 +1,4 @@
+ok: built | warnings: 3 | 0.09s
+warn unused_variables x1 (src/main.rs:2:9)
+warn clippy::needless_return x1 (src/main.rs:3:5)
+warn clippy::ptr_arg x1 (src/main.rs:1:13)

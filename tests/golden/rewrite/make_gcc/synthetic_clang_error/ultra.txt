@@ -1,0 +1,4 @@
+error: 1 | warn: 1
+foo.c:6:12 use of undeclared identifier 'totl'
+warn -Wunused-variable x1 (foo.c:4:9)
+make: *** [Makefile:3: foo.o] Error 1

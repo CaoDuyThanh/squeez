@@ -1,0 +1,4 @@
+     Locking 1 package to latest compatible version
+   Compiling helper v0.1.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/build/ok/helper)
+   Compiling okapp v0.3.1 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/build/ok)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s

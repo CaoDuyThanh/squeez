@@ -145,7 +145,7 @@ fn claude_code_install_upgrades_old_bash_only_matcher_in_place() {
 }
 
 #[test]
-fn claude_code_install_registers_subagent_stop_precompact_postcompact() {
+fn claude_code_install_registers_subagent_stop_and_no_compact_hooks() {
     with_home(|home| {
         std::fs::create_dir_all(home.join(".claude")).unwrap();
         let a = ClaudeCodeAdapter;
@@ -154,16 +154,101 @@ fn claude_code_install_registers_subagent_stop_precompact_postcompact() {
 
         let body = std::fs::read_to_string(home.join(".claude/settings.json")).unwrap();
         assert!(body.contains("SubagentStop"), "SubagentStop missing from settings.json:\n{body}");
-        assert!(body.contains("PreCompact"),   "PreCompact missing from settings.json:\n{body}");
-        assert!(body.contains("PostCompact"),  "PostCompact missing from settings.json:\n{body}");
         assert!(body.contains("subagent-stop.sh"), "subagent-stop.sh cmd missing:\n{body}");
-        assert!(body.contains("precompact.sh"),    "precompact.sh cmd missing:\n{body}");
-        assert!(body.contains("postcompact.sh"),   "postcompact.sh cmd missing:\n{body}");
+        // PreCompact/PostCompact hooks were retired: squeez registers neither.
+        assert!(!body.contains("PreCompact"), "retired PreCompact still registered:\n{body}");
+        assert!(!body.contains("PostCompact"), "retired PostCompact still registered:\n{body}");
+    });
+}
+
+/// Install over an older squeez that registered the retired PreCompact and
+/// PostCompact hooks. Squeez's own entries and scripts go; a user's hook under
+/// the same event stays; a second install changes nothing.
+#[test]
+fn install_removes_retired_compact_hooks_and_keeps_foreign_ones() {
+    with_home(|home| {
+        let claude = home.join(".claude");
+        std::fs::create_dir_all(&claude).unwrap();
+        let hooks = claude.join("squeez/hooks");
+        std::fs::create_dir_all(&hooks).unwrap();
+        std::fs::write(hooks.join("precompact.sh"), "# old script\n").unwrap();
+        std::fs::write(hooks.join("postcompact.sh"), "# old script\n").unwrap();
+        let squeez_pre = format!("bash \"{}/precompact.sh\"", hooks.display());
+        let squeez_post = format!("bash \"{}/postcompact.sh\"", hooks.display());
+        let fixture = format!(
+            r#"{{"hooks": {{
+                "PreCompact": [
+                    {{"hooks": [{{"type": "command", "command": {squeez_pre:?}}}]}},
+                    {{"hooks": [{{"type": "command", "command": "/usr/local/bin/my-audit.sh"}}]}}
+                ],
+                "PostCompact": [{{"hooks": [{{"type": "command", "command": {squeez_post:?}}}]}}]
+            }}}}"#
+        );
+        std::fs::write(claude.join("settings.json"), fixture).unwrap();
+
+        let a = ClaudeCodeAdapter;
+        a.install(&PathBuf::from("/usr/local/bin/squeez")).expect("install");
+        let once = std::fs::read_to_string(claude.join("settings.json")).unwrap();
+        assert!(once.contains("my-audit.sh"), "foreign hook dropped:\n{once}");
+        assert!(!once.contains("precompact.sh") && !once.contains("postcompact.sh"),
+            "squeez's retired entries left:\n{once}");
+        assert!(!once.contains("\"PostCompact\""), "emptied event key left behind:\n{once}");
+        assert!(!hooks.join("precompact.sh").exists(), "stale precompact.sh left");
+        assert!(!hooks.join("postcompact.sh").exists(), "stale postcompact.sh left");
+
+        a.install(&PathBuf::from("/usr/local/bin/squeez")).expect("second install");
+        let twice = std::fs::read_to_string(claude.join("settings.json")).unwrap();
+        assert_eq!(once, twice, "a second install must change nothing");
+    });
+}
+
+/// A foreign hook that shares a matcher group with a retired squeez entry
+/// survives: only the squeez command goes, the group and the other hooks stay.
+/// Stop is untouched, and a second install changes nothing.
+#[test]
+fn install_keeps_foreign_hook_sharing_a_retired_group() {
+    with_home(|home| {
+        let claude = home.join(".claude");
+        std::fs::create_dir_all(&claude).unwrap();
+        let fixture = r#"{"hooks": {
+            "PreCompact": [{"hooks": [
+                {"type": "command", "command": "bash \"/x/.claude/squeez/hooks/precompact.sh\""},
+                {"type": "command", "command": "/usr/local/bin/my-audit.sh"}
+            ]}],
+            "PostCompact": [{"hooks": [
+                {"type": "command", "command": "bash \"/x/.claude/squeez/hooks/postcompact.sh\""}
+            ]}],
+            "Stop": [{"hooks": [{"type": "command", "command": "echo foreign-stop"}]}]
+        }}"#;
+        std::fs::write(claude.join("settings.json"), fixture).unwrap();
+
+        let a = ClaudeCodeAdapter;
+        a.install(&PathBuf::from("/usr/local/bin/squeez")).expect("install");
+        let once = std::fs::read_to_string(claude.join("settings.json")).unwrap();
+        let parsed = squeez::json_util::parse_value(once.trim()).expect("settings.json parses");
+        let hooks = parsed.get("hooks").expect("hooks object");
+        assert!(!once.contains("precompact.sh") && !once.contains("postcompact.sh"),
+            "squeez's retired entries left:\n{once}");
+        assert!(hooks.get("PostCompact").is_none(), "emptied PostCompact key left:\n{once}");
+        let pre_cmds: Vec<&str> = hooks
+            .get("PreCompact")
+            .expect("PreCompact kept for the foreign hook")
+            .as_arr()
+            .iter()
+            .flat_map(|g| g.get("hooks").map(|h| h.as_arr()).unwrap_or(&[]).iter())
+            .map(|h| h.get_str("command"))
+            .collect();
+        assert_eq!(pre_cmds, vec!["/usr/local/bin/my-audit.sh"], "shared group not reduced to the foreign hook:\n{once}");
+        assert!(once.contains("echo foreign-stop"), "Stop hook changed:\n{once}");
+
+        a.install(&PathBuf::from("/usr/local/bin/squeez")).expect("second install");
+        let twice = std::fs::read_to_string(claude.join("settings.json")).unwrap();
+        assert_eq!(once, twice, "a second install must change nothing");
     });
 }
 
 #[test]
-fn claude_code_uninstall_removes_subagent_stop_precompact_postcompact() {
+fn claude_code_uninstall_removes_subagent_stop() {
     with_home(|home| {
         std::fs::create_dir_all(home.join(".claude")).unwrap();
         let a = ClaudeCodeAdapter;
@@ -174,8 +259,6 @@ fn claude_code_uninstall_removes_subagent_stop_precompact_postcompact() {
         if settings_path.exists() {
             let body = std::fs::read_to_string(&settings_path).unwrap();
             assert!(!body.contains("subagent-stop.sh"), "subagent-stop.sh left after uninstall:\n{body}");
-            assert!(!body.contains("precompact.sh"),    "precompact.sh left after uninstall:\n{body}");
-            assert!(!body.contains("postcompact.sh"),   "postcompact.sh left after uninstall:\n{body}");
         }
     });
 }
@@ -199,13 +282,11 @@ fn claude_code_install_writes_squeez_slash_command() {
     });
 }
 
-const SQUEEZ_EVENTS: [&str; 6] = [
+const SQUEEZ_EVENTS: [&str; 4] = [
     "PreToolUse",
     "SessionStart",
     "PostToolUse",
     "SubagentStop",
-    "PreCompact",
-    "PostCompact",
 ];
 
 /// Squeez-core entries in one event array. Buddy commands live under
@@ -252,7 +333,7 @@ fn claude_code_install_writes_hooks_into_hooks_object_not_top_level() {
 
         let (top, nested) = count_squeez(&home.join(".claude/settings.json"));
         assert_eq!(top, 0, "squeez entries must not live at top-level (Claude Code ignores them there)");
-        assert_eq!(nested, 6, "expected 6 squeez entries under settings.hooks.* — got {nested}");
+        assert_eq!(nested, 4, "expected 4 squeez entries under settings.hooks.* — got {nested}");
     });
 }
 
@@ -277,7 +358,7 @@ fn claude_code_install_migrates_legacy_top_level_hooks() {
 
         let (top, nested) = count_squeez(&settings_path);
         assert_eq!(top, 0, "legacy top-level entries should be gone after migration");
-        assert_eq!(nested, 6, "expected 6 nested squeez entries after migration");
+        assert_eq!(nested, 4, "expected 4 nested squeez entries after migration");
         let body = std::fs::read_to_string(&settings_path).unwrap();
         assert_eq!(
             body.matches("pretooluse.sh").count(), 1,
@@ -323,10 +404,8 @@ fn claude_code_install_is_idempotent_for_new_hooks() {
 
         let body = std::fs::read_to_string(home.join(".claude/settings.json")).unwrap();
         // Each new hook should appear exactly once
-        for script in &["subagent-stop.sh", "precompact.sh", "postcompact.sh"] {
-            let count = body.matches(script).count();
-            assert_eq!(count, 1, "{script} appears {count}× after double install (want 1):\n{body}");
-        }
+        let count = body.matches("subagent-stop.sh").count();
+        assert_eq!(count, 1, "subagent-stop.sh appears {count}× after double install (want 1):\n{body}");
     });
 }
 
@@ -334,7 +413,7 @@ fn claude_code_install_is_idempotent_for_new_hooks() {
 fn claude_code_injects_focus_block_after_persona() {
     with_home(|home| {
         let a = ClaudeCodeAdapter;
-        let cfg = squeez::config::Config::from_str("persona = ultra\nfocus = adhd\n");
+        let cfg = squeez::config::Config::from_ini("persona = ultra\nfocus = adhd\n");
         a.inject_memory(&cfg, &[]).unwrap();
         let body = std::fs::read_to_string(home.join(".claude/CLAUDE.md")).unwrap();
         assert!(body.contains("Persona: ultra | Focus: adhd"), "status line:\n{body}");
@@ -349,18 +428,32 @@ fn claude_code_injects_focus_block_after_persona() {
 fn claude_code_injects_focus_block_with_persona_off() {
     with_home(|home| {
         let a = ClaudeCodeAdapter;
-        let cfg = squeez::config::Config::from_str("persona = off\nfocus = adhd\n");
+        let cfg = squeez::config::Config::from_ini("persona = off\nfocus = adhd\n");
         a.inject_memory(&cfg, &[]).unwrap();
         let body = std::fs::read_to_string(home.join(".claude/CLAUDE.md")).unwrap();
         assert!(body.contains("squeez focus: adhd"), "focus lost when persona=off:\n{body}");
     });
 }
 
+/// With persona and focus off but squeez on, the block still carries the
+/// retrieval teaching line: a compressed output's key is useless without it.
 #[test]
-fn claude_code_writes_nothing_when_persona_and_focus_are_off() {
+fn claude_code_writes_the_teach_line_when_persona_and_focus_are_off() {
     with_home(|home| {
         let a = ClaudeCodeAdapter;
-        let cfg = squeez::config::Config::from_str("persona = off\nfocus = off\n");
+        let cfg = squeez::config::Config::from_ini("persona = off\nfocus = off\n");
+        a.inject_memory(&cfg, &[]).unwrap();
+        let body = std::fs::read_to_string(home.join(".claude/CLAUDE.md")).unwrap();
+        assert!(body.contains("MCP squeez_retrieve"), "teach line missing:\n{body}");
+        assert!(body.contains("retrieve K |"), "CLI fallback missing:\n{body}");
+    });
+}
+
+#[test]
+fn claude_code_writes_nothing_when_squeez_and_persona_and_focus_are_off() {
+    with_home(|home| {
+        let a = ClaudeCodeAdapter;
+        let cfg = squeez::config::Config::from_ini("enabled = false\npersona = off\nfocus = off\n");
         a.inject_memory(&cfg, &[]).unwrap();
         assert!(!home.join(".claude/CLAUDE.md").exists());
     });

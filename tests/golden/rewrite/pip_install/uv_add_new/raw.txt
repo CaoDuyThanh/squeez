@@ -1,0 +1,10 @@
+Using CPython 3.11.14
+Creating virtual environment at: .venv
+Resolved 11 packages in 289ms
+Prepared 5 packages in 248ms
+Installed 5 packages in 3ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + idna==3.20
+ + requests==2.34.2
+ + urllib3==2.8.0

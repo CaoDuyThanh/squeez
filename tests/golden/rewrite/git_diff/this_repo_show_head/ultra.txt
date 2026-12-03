@@ -1,0 +1,11 @@
+ca6fb39 fix(retrieve): absolute CLI path in the teach line; teach line whenever squeez is on
+src/commands/doctor.rs +82 -33
+src/commands/retrieve_cmd.rs +34 -10
+src/hosts/claude_code.rs +86 -31
+src/hosts/codex.rs +1 -1
+src/hosts/copilot.rs +1 -1
+src/hosts/gemini.rs +1 -1
+src/hosts/hermes.rs +1 -1
+src/hosts/opencode.rs +1 -1
+src/hosts/pi.rs +1 -1
+tests/test_hosts_claude_code.rs +15 -1

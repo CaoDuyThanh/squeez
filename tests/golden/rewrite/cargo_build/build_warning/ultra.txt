@@ -1,0 +1,2 @@
+ok: built | warnings: 1 | 0.59s
+warn unused_variables x1 (src/main.rs:2:9)

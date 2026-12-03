@@ -1,0 +1,4 @@
+branch: main (ahead 1 of origin/main)
+conflicted:
+UU a.txt
+no changes added to commit (use "git add" and/or "git commit -a")

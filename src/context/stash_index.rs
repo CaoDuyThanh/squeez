@@ -163,17 +163,6 @@ pub fn search_in(dir: &Path, query: &str, n: usize) -> Vec<SearchHit> {
     hits
 }
 
-/// Top-N distinctive terms for a stashed blob, read straight from its
-/// sidecar index (falls back to empty if the blob was never indexed).
-/// Used by the post-compact snapshot (E4) to hint what each retrievable
-/// key is about without re-reading the whole blob.
-pub fn terms_for_in(dir: &Path, id: &str, n: usize) -> Vec<String> {
-    let Ok(raw) = std::fs::read_to_string(index_path(dir, id)) else {
-        return Vec::new();
-    };
-    let entry = deserialize(&raw);
-    entry.terms.into_iter().take(n).collect()
-}
 
 #[cfg(test)]
 mod tests {
@@ -261,13 +250,4 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    #[test]
-    fn terms_for_reads_sidecar() {
-        let dir = tmp("terms-for");
-        write_index_in(&dir, "5555555555555555", "redundancy redundancy fuzzy match preservation threshold context");
-        let terms = terms_for_in(&dir, "5555555555555555", 3);
-        assert!(!terms.is_empty());
-        assert!(terms.contains(&"redundancy".to_string()));
-        let _ = std::fs::remove_dir_all(&dir);
-    }
 }

@@ -227,7 +227,9 @@ mod tests {
         ]
         .join("\n");
         let mut rows = BTreeMap::new();
-        analyse(&t, &Config::default(), &mut rows);
+        // The hook rewrites counted here are Ultra-only (Normal leaves results alone).
+        let cfg = Config { mode: crate::config::Mode::Ultra, ..Config::default() };
+        analyse(&t, &cfg, &mut rows);
         let bash = &rows["Bash"];
         assert_eq!((bash.results, bash.hooked), (2, 1));
         assert!(bash.gateway_savings > 0, "noisy cargo output compresses: {bash:?}");

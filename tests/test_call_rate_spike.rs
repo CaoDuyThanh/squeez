@@ -14,28 +14,23 @@ fn first_call_starts_window() {
 
 #[test]
 fn increments_within_window() {
-    let mut ctx = SessionContext::default();
-    ctx.calls_minute_ts = unix_now(); // window just started
-    ctx.calls_this_minute = 5;
+    // window just started
+    let mut ctx = SessionContext { calls_minute_ts: unix_now(), calls_this_minute: 5, ..SessionContext::default() };
     let rate = ctx.tick_call_rate();
     assert_eq!(rate, 6);
 }
 
 #[test]
 fn resets_after_60_seconds() {
-    let mut ctx = SessionContext::default();
     // Simulate window started 65s ago
-    ctx.calls_minute_ts = unix_now().saturating_sub(65);
-    ctx.calls_this_minute = 15;
+    let mut ctx = SessionContext { calls_minute_ts: unix_now().saturating_sub(65), calls_this_minute: 15, ..SessionContext::default() };
     let rate = ctx.tick_call_rate();
     assert_eq!(rate, 1, "window should reset after 60s");
 }
 
 #[test]
 fn json_roundtrip_preserves_call_rate_fields() {
-    let mut ctx = SessionContext::default();
-    ctx.calls_this_minute = 12;
-    ctx.calls_minute_ts = 1_700_000_000;
+    let ctx = SessionContext { calls_this_minute: 12, calls_minute_ts: 1_700_000_000, ..SessionContext::default() };
     let restored = SessionContext::from_json(&ctx.to_json());
     assert_eq!(restored.calls_this_minute, 12);
     assert_eq!(restored.calls_minute_ts, 1_700_000_000);

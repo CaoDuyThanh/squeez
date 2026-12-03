@@ -14,13 +14,12 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::commands::focus;
-use crate::commands::persona;
 use crate::config::Config;
 use crate::memory::Summary;
 use crate::session::home_dir;
 
-use super::{memory_file, memory_size, HostAdapter, HostCaps};
+use super::memory_file::{self, strip_squeez_block};
+use super::{build_memory_block, HostAdapter, HostCaps};
 
 const EXTENSION_SCRIPT: &str = include_str!("../../hooks/pi-extension.ts");
 
@@ -99,38 +98,7 @@ impl HostAdapter for PiAdapter {
         let existing = file.existing().to_string();
         let (frontmatter, body) = split_frontmatter(&existing);
 
-        let mut block = String::from("<!-- squeez:start -->\n");
-        if let Some(banner) =
-            memory_size::size_warning(&existing, "SKILL.md", cfg.memory_file_warn_tokens)
-        {
-            block.push_str(&banner);
-        }
-        block.push_str("## squeez — session context\n");
-        let budget_k = cfg.compact_threshold_tokens * 5 / 4 / 1000;
-        block.push_str(&format!(
-            "Context budget: ~{}K tokens | Compression: {} | Memory: ON | Persona: {}{}\n",
-            budget_k,
-            cfg.compression_status_label(),
-            persona::as_str(cfg.persona),
-            focus::banner_suffix(cfg.focus)
-        ));
-        for s in summaries {
-            block.push_str(&format!("- {}\n", s.display_line()));
-        }
-        if summaries.is_empty() {
-            block.push_str("- No prior sessions recorded yet.\n");
-        }
-        let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
-        if !persona_text.is_empty() {
-            block.push('\n');
-            block.push_str(persona_text);
-        }
-        let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
-        if !focus_text.is_empty() {
-            block.push('\n');
-            block.push_str(focus_text);
-        }
-        block.push_str("<!-- squeez:end -->\n");
+        let block = build_memory_block(cfg, summaries, "SKILL.md", &existing, "");
 
         let cleaned_body = strip_squeez_block(body);
         let new_body = format!("{}\n{}", block, cleaned_body.trim_start());
@@ -158,30 +126,9 @@ fn split_frontmatter(s: &str) -> (&str, &str) {
     }
 }
 
-fn strip_squeez_block(s: &str) -> String {
-    if !s.contains("<!-- squeez:start -->") {
-        return s.to_string();
-    }
-    let start = s.find("<!-- squeez:start -->").unwrap_or(0);
-    let end = s
-        .find("<!-- squeez:end -->")
-        .map(|i| i + "<!-- squeez:end -->".len() + 1)
-        .unwrap_or(start);
-    format!("{}{}", &s[..start], &s[end.min(s.len())..])
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn strip_squeez_block_inside_existing_skill_md() {
-        let s = "# context\n<!-- squeez:start -->\nfoo\n<!-- squeez:end -->\n## after\n";
-        let out = strip_squeez_block(s);
-        assert!(!out.contains("<!-- squeez:start -->"));
-        assert!(out.contains("# context"));
-        assert!(out.contains("## after"));
-    }
 
     #[test]
     fn split_frontmatter_extracts_yaml_block() {

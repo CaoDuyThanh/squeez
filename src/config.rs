@@ -1,15 +1,43 @@
 use crate::commands::focus::Focus;
 use crate::commands::persona::Persona;
 
+/// The compression level, chosen only by config (never by context usage).
+///
+/// `Normal` is lossless: it drops no information and never truncates or
+/// summarizes. `Ultra` is the lossy compressor (`docs/lossless-normal-mode.md`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Mode {
+    #[default]
+    Normal,
+    Ultra,
+    /// Each command key tries Ultra with a learned probability (see
+    /// `economy::auto_mode`). Resolved to Normal or Ultra per call.
+    Auto,
+}
+
+impl Mode {
+    /// Parse the `mode` config value. The old `lite` and `full` levels now
+    /// mean `normal`, so existing configs keep loading.
+    pub fn parse(v: &str) -> Mode {
+        match v.trim().to_ascii_lowercase().as_str() {
+            "ultra" => Mode::Ultra,
+            "auto" => Mode::Auto,
+            _ => Mode::Normal,
+        }
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Mode::Normal => "normal",
+            Mode::Ultra => "ultra",
+            Mode::Auto => "auto",
+        }
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
     pub enabled: bool,
-    /// Header visibility: "always" | "net" | "off". `net` (default) follows
-    /// the net-win gate (R4) — header suppressed when compression saved less
-    /// than `net_win_min_tokens`. `always` prints it unconditionally (gate
-    /// still governs savings accounting, just not header visibility). `off`
-    /// never prints it; follow-up markers/warnings still print.
-    pub show_header: String,
     pub max_lines: usize,
     pub dedup_min: usize,
     pub git_log_max_commits: usize,
@@ -20,23 +48,21 @@ pub struct Config {
     pub compact_threshold_tokens: u64,
     pub memory_retention_days: u32,
     // ── Context engine flags ────────────────────────────────────────────
+    /// Compression level (`normal` | `ultra`). The only input that picks it.
+    pub mode: Mode,
+    /// `mode = auto` learning: additive rise of P(ultra) after a useful Ultra
+    /// call, multiplicative decay after a harmful one, and the cap on P(ultra).
+    pub auto_step_up: f64,
+    pub auto_decay: f64,
+    pub auto_p_max: f64,
+    /// Deprecated: no effect on compression level since `mode` took over.
+    /// Still parsed so existing configs load.
     pub adaptive_intensity: bool,
-    pub context_cache_enabled: bool,
-    pub redundancy_cache_enabled: bool,
-    /// Session-long, path-keyed dedup of repeated `Read` output. Independent
-    /// of `redundancy_cache_enabled` only in the off direction: it requires
-    /// that flag too. Kill-switch for the store without a rebuild.
-    pub read_dedup_session_long: bool,
-    /// Re-read of a file whose earlier full read is still in context and that
-    /// changed in one small region: send the hunk, not the file (`read_diff`).
-    pub read_diff_enabled: bool,
-    pub summarize_threshold_lines: usize,
     // ── Output / memory-file flags ──────────────────────────────────────
     pub persona: Persona,
     /// Output *structure* axis, orthogonal to `persona` (which sets terseness):
     /// `adhd` shapes banner, advisories and the model's prose next-action-first.
     pub focus: Focus,
-    pub auto_compress_md: bool,
     pub lang: String,
     // ── Token economy (phase 7) ───────────────────────────────────────────
     /// Fraction of budget at which sub-agent cost triggers a warning (default 0.50).
@@ -46,16 +72,6 @@ pub struct Config {
     /// Estimated tokens per sub-agent spawn (default 200_000).
     pub agent_spawn_cost: u64,
 
-    /// Escalate compression when this call's output will be re-read many times.
-    /// See `context::intensity::amplification_level` for why this is keyed on
-    /// demonstrated longevity + remaining headroom rather than on "early calls".
-    pub amplification_aware: bool,
-    /// Calls the session must already have run before amplification escalates.
-    pub amplification_min_calls: u64,
-    /// Headroom (predicted calls before compaction) required to escalate.
-    pub amplification_min_remaining: u64,
-    /// Median tokens/call below which amplification is not worth fidelity.
-    pub amplification_min_call_tokens: u64,
     /// Max lines injected into Read tool_input (0 = disabled, default 0).
     pub read_max_lines: usize,
     /// Max results injected into Grep tool_input (0 = disabled, default 0).
@@ -63,10 +79,6 @@ pub struct Config {
     // ── Tunables (phase 5) ──────────────────────────────────────────────
     /// Max entries in the rolling call log (default 32).
     pub max_call_log: usize,
-    /// How many recent calls are eligible for redundancy lookup (default 16).
-    pub recent_window: u64,
-    /// Minimum Jaccard similarity for fuzzy redundancy match (default 0.85).
-    pub similarity_threshold: f32,
     /// Fraction of context budget at which Full graduates to Ultra (default 0.80).
     pub ultra_trigger_pct: f32,
     /// Default `n` for `squeez_prior_summaries` MCP tool (default 5).
@@ -87,9 +99,6 @@ pub struct Config {
     /// inside the squeez block. Set to 0 to disable. Default: 1000.
     pub memory_file_warn_tokens: usize,
     // ── Structured summary format (US-003) ──────────────────────────────────
-    /// Summary output shape: "prose" | "structured" | "auto".
-    /// "auto" selects Structured when Intensity == Ultra, Prose otherwise.
-    pub summary_format: String,
     // ── Agent prompt compression ─────────────────────────────────────────────
     /// Max token estimate for Agent/Task prompt before compression kicks in.
     /// 0 = disabled. Default: 2000.
@@ -115,13 +124,6 @@ pub struct Config {
     /// `squeez_handler_stats` can surface under/over-performers. Default: true.
     pub handler_stats_enabled: bool,
     // ── PostToolUse compression for Read/Edit/Write (gap fix) ────────────────
-    /// Override `summarize_threshold_lines` when the tool is Read. Currently
-    /// inert: `compress_output.rs` exempts Read from destructive summarization
-    /// entirely (source files are structured content, not log output — see
-    /// the `is_structured_payload` comment there). Kept for `should_apply_for_tool`
-    /// callers that do want a Read-specific override. Set to 0 to fall back to
-    /// the global `summarize_threshold_lines`.
-    pub read_summarize_threshold_lines: usize,
     /// Byte-size trigger for summarize, independent of line count. A single-line
     /// 50 KB JSON blob (e.g. `az`/`curl` output) has `lines.len() == 1` and slips
     /// past every line-based threshold. When total output bytes exceed this, the
@@ -169,10 +171,6 @@ pub struct Config {
     /// one-time advisory. 0 = disabled. Default 0.7.
     pub budget_advice_pct: f32,
     pub budget_advice_min_tokens: u64,
-    /// A handler whose stashed originals are retrieved at least this often per
-    /// call (after 5 calls) is compressed one intensity level lighter.
-    /// 0 = disabled. Default 0.2.
-    pub retrieve_soften_rate: f32,
     /// Occurrence count at which a repeated quota/plan-limit error (e.g.
     /// "rate limit", "upgrade your plan") triggers a stop-retrying warning.
     /// Lower than `nudge_error_threshold` because quota errors are never
@@ -204,9 +202,6 @@ pub struct Config {
     pub retrieve_enabled: bool,
     /// Days a stashed blob lives before pruning. 0 = never prune. Default: 7.
     pub retrieve_ttl_days: u64,
-    /// Minimum original line count before squeez bothers stashing a blob.
-    /// Default: 40.
-    pub retrieve_min_lines: usize,
     // ── Log-template compaction (P2) ─────────────────────────────────────────
     /// Collapse near-identical log lines (differing only by timestamps/ids/
     /// numbers) into a single `[×N] <template>` line. Default: true.
@@ -214,10 +209,6 @@ pub struct Config {
     /// Minimum recurrence before a template is collapsed. Default: 3.
     pub log_template_min: usize,
     // ── Relevance-aware truncation (P3) ──────────────────────────────────────
-    /// When the generic handler must truncate, keep the highest-relevance lines
-    /// (error/signal words + command query terms) instead of a blind head.
-    /// Default: true.
-    pub relevance_truncation_enabled: bool,
     // ── Content-class calibrated density (R2) ────────────────────────────────
     /// Use the content-class estimator for wrap token accounting: Dense
     /// payloads (JSON/code/diffs) ≈ chars/2, Prose ≈ chars/3.7, Mixed falls
@@ -231,16 +222,6 @@ pub struct Config {
     /// output and suppresses the header (follow-up warnings still print).
     /// 0 = disabled. Default: 24.
     pub net_win_min_tokens: usize,
-    /// Run `economy::preservation`'s anchor scan at wrap time on
-    /// high-reduction calls (>= 90%). When the surviving-anchor fraction
-    /// falls below `preservation_floor`, the verbatim original is stashed
-    /// even outside the usual size gates and the header carries
-    /// `[anchors: N%]`. Default: true.
-    pub preservation_guard: bool,
-    /// Surviving-anchor fraction below which a high-reduction call is
-    /// treated as over-compressed. Default: 0.70 (matches
-    /// `preservation::RISK_PRESERVATION_FLOOR`).
-    pub preservation_floor: f32,
     /// Use the shipped filter-DSL rule pack (`assets/filters_builtin.ini`).
     /// User and project `filters.ini` rules always shadow a built-in of the
     /// same name; this switch turns the whole pack off. Default: true.
@@ -258,28 +239,12 @@ pub struct Config {
     /// sandbox — extend it to match your own rules. Default: common destructive
     /// operations.
     pub bash_risk_patterns: Vec<String>,
-    // ── Success collapse (E5) ─────────────────────────────────────────────────
-    /// When true, a zero-signal successful run (exit 0, no error markers) of
-    /// an allow-listed low-signal command (git push/pull/fetch/add/commit,
-    /// package installs, docker pull/build, wrangler deploy) collapses to a
-    /// single `ok <cmd> (...)` line instead of printing the full output. The
-    /// original is always still stashed and retrievable. Default: true.
-    pub success_collapse: bool,
-    /// Command prefixes to exclude from success collapse even though they
-    /// match the built-in allow-list (e.g. a wrapped `git commit` alias that
-    /// prints something you rely on). Default: empty.
-    pub success_collapse_deny: Vec<String>,
-    // ── Flag forcing (E3) ──────────────────────────────────────────────────────
-    /// `off` disables both tiers. `env` (default) sets safe formatting env
-    /// vars (LC_ALL/GIT_PAGER/NO_COLOR/FORCE_COLOR) via `Command::env()` --
-    /// never changes command semantics. `full` additionally appends a
-    /// machine-readable-output flag (e.g. `--json`) for runners
-    /// `commands::reporters` has a structured parser for, gated on no shell
-    /// metacharacters and a one-shot fallback if the tool rejects the flag.
+    // ── Formatting environment (E3) ─────────────────────────────────────────────
+    /// `off` removes the formatting env vars; anything else sets them
+    /// (LC_ALL/GIT_PAGER/NO_COLOR/FORCE_COLOR) via `Command::env()`. The command
+    /// string is never changed: argument injection was removed, so `full` (still
+    /// accepted by the parser) means the same as `env`.
     pub flag_force: String,
-    /// Command prefixes to exclude from arg-tier flag forcing even under
-    /// `flag_force = full`. Default: empty.
-    pub flag_force_deny: Vec<String>,
     // ── Pato-buddy companion ─────────────────────────────────────────────────
     /// Vendored duck companion whose XP grows with squeez net savings
     /// (25k tokens = 1 XP). When false, `squeez setup` strips the buddy hook
@@ -291,7 +256,6 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             enabled: true,
-            show_header: "net".to_string(),
             max_lines: 120,
             dedup_min: 2,
             git_log_max_commits: 20,
@@ -306,28 +270,20 @@ impl Default for Config {
             ],
             compact_threshold_tokens: 90_000,
             memory_retention_days: 30,
+            mode: Mode::Normal,
+            auto_step_up: 0.1,
+            auto_decay: 0.5,
+            auto_p_max: 0.95,
             adaptive_intensity: true,
-            context_cache_enabled: true,
-            redundancy_cache_enabled: true,
-            read_dedup_session_long: true,
-            read_diff_enabled: true,
-            summarize_threshold_lines: 300,
             persona: Persona::Ultra,
             focus: Focus::Off,
-            auto_compress_md: true,
             lang: "en".to_string(),
             agent_warn_threshold_pct: 0.50,
             burn_rate_warn_calls: 30,
             agent_spawn_cost: 350_000,
-            amplification_aware: true,
-            amplification_min_calls: 20,
-            amplification_min_remaining: 8,
-            amplification_min_call_tokens: 400,
             read_max_lines: 300,
             grep_max_results: 100,
             max_call_log: 32,
-            recent_window: 16,
-            similarity_threshold: 0.85,
             ultra_trigger_pct: 0.65,
             mcp_prior_summaries_default: 5,
             mcp_recent_calls_default: 10,
@@ -336,7 +292,6 @@ impl Default for Config {
             sig_mode_threshold_lines: 400,
             sig_mode_include_indented: false,
             memory_file_warn_tokens: 1000,
-            summary_format: "auto".to_string(),
             agent_prompt_max_tokens: 2000,
             plan_mode_passthrough: true,
             nudge_enabled: true,
@@ -344,7 +299,6 @@ impl Default for Config {
             nudge_file_mod_threshold: 5,
             nudge_cmd_repeat_threshold: 4,
             handler_stats_enabled: true,
-            read_summarize_threshold_lines: 150,
             summarize_threshold_bytes: 24576,
             screenshot_repeat_window_secs: 300,
             strip_edit_preamble: true,
@@ -355,7 +309,6 @@ impl Default for Config {
             image_max_edge: 1024,
             budget_advice_pct: 0.7,
             budget_advice_min_tokens: 1500,
-            retrieve_soften_rate: 0.2,
             quota_error_threshold: 2,
             doctor_stale_days: 3,
             cache_idle_warn_secs: 270,
@@ -365,14 +318,10 @@ impl Default for Config {
             call_rate_warn_per_min: 20,
             retrieve_enabled: true,
             retrieve_ttl_days: 7,
-            retrieve_min_lines: 40,
             log_template_enabled: true,
             log_template_min: 3,
-            relevance_truncation_enabled: true,
             class_density: true,
             net_win_min_tokens: 24,
-            preservation_guard: true,
-            preservation_floor: 0.70,
             builtin_filters: true,
             wrap_bash: true,
             bash_risk_patterns: vec![
@@ -389,10 +338,7 @@ impl Default for Config {
                 "mkfs".to_string(),
                 "> /dev/sd".to_string(),
             ],
-            success_collapse: true,
-            success_collapse_deny: Vec::new(),
             flag_force: "env".to_string(),
-            flag_force_deny: Vec::new(),
             buddy: true,
         }
     }
@@ -418,7 +364,7 @@ pub fn resolve_wrap_timeout_secs(cfg_secs: u64, env: Option<&str>) -> u64 {
 }
 
 impl Config {
-    pub fn from_str(s: &str) -> Self {
+    pub fn from_ini(s: &str) -> Self {
         let mut c = Self::default();
         for line in s.lines() {
             let line = line.trim();
@@ -429,12 +375,6 @@ impl Config {
                 let (k, v) = (k.trim(), v.trim());
                 match k {
                     "enabled" => c.enabled = v == "true",
-                    "show_header" => {
-                        c.show_header = match v {
-                            "always" | "net" | "off" => v.to_string(),
-                            _ => "net".to_string(),
-                        };
-                    }
                     "max_lines" => c.max_lines = v.parse().unwrap_or(c.max_lines),
                     "dedup_min" => c.dedup_min = v.parse().unwrap_or(c.dedup_min),
                     "git_log_max_commits" => {
@@ -456,18 +396,13 @@ impl Config {
                     "memory_retention_days" => {
                         c.memory_retention_days = v.parse().unwrap_or(c.memory_retention_days)
                     }
+                    "mode" => c.mode = Mode::parse(v),
+                    "auto_step_up" => c.auto_step_up = v.parse().unwrap_or(c.auto_step_up),
+                    "auto_decay" => c.auto_decay = v.parse().unwrap_or(c.auto_decay),
+                    "auto_p_max" => c.auto_p_max = v.parse().unwrap_or(c.auto_p_max),
                     "adaptive_intensity" => c.adaptive_intensity = v == "true",
-                    "context_cache_enabled" => c.context_cache_enabled = v == "true",
-                    "redundancy_cache_enabled" => c.redundancy_cache_enabled = v == "true",
-                    "read_dedup_session_long" => c.read_dedup_session_long = v == "true",
-                    "read_diff_enabled" => c.read_diff_enabled = v == "true",
-                    "summarize_threshold_lines" => {
-                        c.summarize_threshold_lines =
-                            v.parse().unwrap_or(c.summarize_threshold_lines)
-                    }
                     "persona" => c.persona = crate::commands::persona::from_str(v),
                     "focus" => c.focus = crate::commands::focus::from_str(v),
-                    "auto_compress_md" => c.auto_compress_md = v == "true",
                     "lang" => c.lang = v.to_string(),
                     "agent_warn_threshold_pct" => {
                         c.agent_warn_threshold_pct =
@@ -488,12 +423,6 @@ impl Config {
                     }
                     "max_call_log" => {
                         c.max_call_log = v.parse().unwrap_or(c.max_call_log)
-                    }
-                    "recent_window" => {
-                        c.recent_window = v.parse().unwrap_or(c.recent_window)
-                    }
-                    "similarity_threshold" => {
-                        c.similarity_threshold = v.parse().unwrap_or(c.similarity_threshold)
                     }
                     "ultra_trigger_pct" => {
                         c.ultra_trigger_pct = v.parse().unwrap_or(c.ultra_trigger_pct)
@@ -521,12 +450,6 @@ impl Config {
                         c.memory_file_warn_tokens =
                             v.parse().unwrap_or(c.memory_file_warn_tokens)
                     }
-                    "summary_format" => {
-                        c.summary_format = match v {
-                            "prose" | "structured" | "auto" => v.to_string(),
-                            _ => "auto".to_string(),
-                        };
-                    }
                     "agent_prompt_max_tokens" => {
                         c.agent_prompt_max_tokens =
                             v.parse().unwrap_or(c.agent_prompt_max_tokens)
@@ -544,10 +467,6 @@ impl Config {
                     "nudge_cmd_repeat_threshold" => {
                         c.nudge_cmd_repeat_threshold =
                             v.parse().unwrap_or(c.nudge_cmd_repeat_threshold)
-                    }
-                    "read_summarize_threshold_lines" => {
-                        c.read_summarize_threshold_lines =
-                            v.parse().unwrap_or(c.read_summarize_threshold_lines)
                     }
                     "summarize_threshold_bytes" => {
                         c.summarize_threshold_bytes =
@@ -567,21 +486,6 @@ impl Config {
                     }
                     "tokenizer_scale" => {
                         c.tokenizer_scale = v.parse().unwrap_or(c.tokenizer_scale)
-                    }
-                    "amplification_aware" => c.amplification_aware = v == "true",
-                    "amplification_min_calls" => {
-                        c.amplification_min_calls = v.parse().unwrap_or(c.amplification_min_calls)
-                    }
-                    "amplification_min_remaining" => {
-                        c.amplification_min_remaining =
-                            v.parse().unwrap_or(c.amplification_min_remaining)
-                    }
-                    "amplification_min_call_tokens" => {
-                        c.amplification_min_call_tokens =
-                            v.parse().unwrap_or(c.amplification_min_call_tokens)
-                    }
-                    "retrieve_soften_rate" => {
-                        c.retrieve_soften_rate = v.parse().unwrap_or(c.retrieve_soften_rate)
                     }
                     "budget_advice_pct" => c.budget_advice_pct = v.parse().unwrap_or(c.budget_advice_pct),
                     "budget_advice_min_tokens" => {
@@ -623,23 +527,13 @@ impl Config {
                     "retrieve_ttl_days" => {
                         c.retrieve_ttl_days = v.parse().unwrap_or(c.retrieve_ttl_days)
                     }
-                    "retrieve_min_lines" => {
-                        c.retrieve_min_lines = v.parse().unwrap_or(c.retrieve_min_lines)
-                    }
                     "log_template_enabled" => c.log_template_enabled = v == "true",
                     "log_template_min" => {
                         c.log_template_min = v.parse().unwrap_or(c.log_template_min)
                     }
-                    "relevance_truncation_enabled" => {
-                        c.relevance_truncation_enabled = v == "true"
-                    }
                     "class_density" => c.class_density = v == "true",
                     "net_win_min_tokens" => {
                         c.net_win_min_tokens = v.parse().unwrap_or(c.net_win_min_tokens)
-                    }
-                    "preservation_guard" => c.preservation_guard = v == "true",
-                    "preservation_floor" => {
-                        c.preservation_floor = v.parse().unwrap_or(c.preservation_floor)
                     }
                     "builtin_filters" => c.builtin_filters = v == "true",
                     "wrap_bash" => c.wrap_bash = v == "true",
@@ -647,21 +541,11 @@ impl Config {
                         c.bash_risk_patterns =
                             v.split(',').map(|s| s.trim().to_string()).collect()
                     }
-                    "success_collapse" => c.success_collapse = v == "true",
-                    "success_collapse_deny" => {
-                        c.success_collapse_deny =
-                            v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()
-                    }
                     "flag_force" => {
                         c.flag_force = match v.to_lowercase().as_str() {
                             "off" => "off".to_string(),
-                            "full" => "full".to_string(),
                             _ => "env".to_string(),
                         }
-                    }
-                    "flag_force_deny" => {
-                        c.flag_force_deny =
-                            v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()
                     }
                     "buddy" => c.buddy = v == "true",
                     _ => {}
@@ -677,7 +561,7 @@ impl Config {
         });
         let path = format!("{}/config.ini", base);
         std::fs::read_to_string(&path)
-            .map(|s| Self::from_str(&s))
+            .map(|s| Self::from_ini(&s))
             .unwrap_or_default()
     }
 
@@ -687,7 +571,9 @@ impl Config {
     pub fn is_bypassed(&self, cmd: &str) -> bool {
         cmd.split("&&").flat_map(|s| s.split(';')).any(|segment| {
             let segment = segment.trim();
-            self.bypass.iter().any(|b| segment.starts_with(b.as_str()))
+            // squeez's own retrieval commands print the original: never compress.
+            crate::context::retrieve::is_squeez_retrieval(segment)
+                || self.bypass.iter().any(|b| segment.starts_with(b.as_str()))
         })
     }
 
@@ -763,8 +649,7 @@ mod wrap_safety_tests {
 
     #[test]
     fn disabling_wrap_bash_stops_all_wrapping() {
-        let mut c = Config::default();
-        c.wrap_bash = false;
+        let c = Config { wrap_bash: false, ..Config::default() };
         assert!(!c.should_wrap_bash("ls -la"));
     }
 
@@ -793,5 +678,43 @@ mod wrap_safety_tests {
     fn bypass_does_not_match_unrelated_compound_command() {
         let c = Config::default();
         assert!(!c.is_bypassed("cd /path/to/repo && npx vitest run"));
+    }
+
+    /// A config.ini written before the session-start markdown compression key
+    /// was retired still loads: the unknown key is ignored and the keys around
+    /// it keep their values. The retired key is spelled with `concat!` so the
+    /// repo-wide reference check stays clean.
+    #[test]
+    fn retired_session_start_compress_key_is_ignored() {
+        let retired = concat!("auto_", "compress_md = true\n");
+        let c = Config::from_ini(&format!("{retired}lang = pt-BR\npersona = off\n"));
+        assert_eq!(c.lang, "pt-BR");
+        assert_eq!(c.persona, crate::commands::persona::from_str("off"));
+    }
+
+    /// The anchor-preservation keys were retired with the T-242 advisory work.
+    /// A config.ini that still sets them loads, and the keys around them keep
+    /// their values. Spelled with `concat!` to keep the reference check clean.
+    #[test]
+    fn retired_preservation_keys_are_ignored() {
+        let retired = concat!(
+            "preservation_", "guard = false\n",
+            "preservation_", "floor = 0.5\n",
+        );
+        let c = Config::from_ini(&format!("{retired}lang = pt-BR\nnet_win_min_tokens = 40\n"));
+        assert_eq!(c.lang, "pt-BR");
+        assert_eq!(c.net_win_min_tokens, 40);
+    }
+
+    #[test]
+    fn auto_step_up_defaults_to_a_tenth() {
+        assert!((Config::default().auto_step_up - 0.1).abs() < 1e-12);
+    }
+
+    #[test]
+    fn explicit_auto_step_up_in_ini_overrides_the_default() {
+        let c = Config::from_ini("auto_step_up = 0.02\n");
+        assert!((c.auto_step_up - 0.02).abs() < 1e-12);
+        assert!((c.auto_decay - 0.5).abs() < 1e-12, "other auto keys keep their defaults");
     }
 }

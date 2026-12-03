@@ -1,0 +1,10 @@
+bad.c: In function 'add':
+bad.c:5:5: error: expected ',' or ';' before 'return'
+    5 |     return total;
+      |     ^~~~~~
+bad.c:4:9: warning: unused variable 'total' [-Wunused-variable]
+    4 |     int total = a + b
+      |         ^~~~~
+bad.c:6:1: warning: control reaches end of non-void function [-Wreturn-type]
+    6 | }
+      | ^

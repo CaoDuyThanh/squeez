@@ -1,0 +1,2 @@
+bun install v1.1.38 (9d1d4a8e)
+error: No version matching "99.0.0" found for specifier "lodash"

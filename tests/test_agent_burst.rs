@@ -7,10 +7,7 @@ use squeez::economy::agent_tracker::burst_warning;
 use squeez::session::unix_now;
 
 fn cfg_with_threshold(threshold: usize, window: u64) -> Config {
-    let mut cfg = Config::default();
-    cfg.parallel_agent_burst_threshold = threshold;
-    cfg.parallel_agent_burst_window_secs = window;
-    cfg
+    Config { parallel_agent_burst_threshold: threshold, parallel_agent_burst_window_secs: window, ..Config::default() }
 }
 
 fn spawn_entry(ts_offset_secs: u64) -> AgentSpawnEntry {

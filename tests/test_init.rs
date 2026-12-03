@@ -25,7 +25,6 @@ fn test_init_creates_current_json() {
     let s = squeez::session::CurrentSession::load(&sessions).unwrap();
     assert!(!s.session_file.is_empty());
     assert_eq!(s.total_tokens, 0);
-    assert!(!s.compact_warned);
     let _ = std::fs::remove_dir_all(sessions.parent().unwrap());
 }
 
@@ -53,7 +52,6 @@ fn test_init_finalizes_prior_session_to_memory() {
         total_tokens: 5_000,
         tokens_saved: 0,
         total_calls: 0,
-        compact_warned: false,
         state_warned: false,
         start_ts,
         overhead_tokens: 0,
@@ -106,7 +104,6 @@ fn finalize_counts_only_events_of_its_own_session() {
         total_tokens: 0,
         tokens_saved: 0,
         total_calls: 0,
-        compact_warned: false,
         state_warned: false,
         start_ts,
         overhead_tokens: 0,
@@ -144,9 +141,8 @@ fn test_init_double_init_replaces_session() {
     squeez::commands::init::run_with_dirs(&sessions, &memory, &cfg);
     let second = squeez::session::CurrentSession::load(&sessions).unwrap();
 
-    // After second init: fresh session (0 tokens, not compact_warned)
+    // After second init: fresh session (0 tokens)
     assert_eq!(second.total_tokens, 0);
-    assert!(!second.compact_warned);
     assert!(second.start_ts >= first.start_ts);
     let _ = std::fs::remove_dir_all(sessions.parent().unwrap());
 }
@@ -161,7 +157,6 @@ fn test_init_empty_session_log_no_panic() {
         total_tokens: 0,
         tokens_saved: 0,
         total_calls: 0,
-        compact_warned: false,
         state_warned: false,
         start_ts: 1_774_224_000,
         overhead_tokens: 0,
@@ -178,11 +173,13 @@ fn test_init_empty_session_log_no_panic() {
 }
 
 fn prior_session_context(sessions: &std::path::Path) -> squeez::context::cache::SessionContext {
-    let mut ctx = squeez::context::cache::SessionContext::default();
     // Same hour as the session about to start: the hourly name cannot be what
     // tells the two apart.
-    ctx.session_file = squeez::session::new_session_filename();
-    ctx.call_counter = 500;
+    let mut ctx = squeez::context::cache::SessionContext {
+        session_file: squeez::session::new_session_filename(),
+        call_counter: 500,
+        ..Default::default()
+    };
     ctx.note_agent_spawn("Agent", 350_000);
     ctx.note_agent_measured(4_000_000);
     ctx.note_tool_tokens("Bash", 900_000);
@@ -233,7 +230,6 @@ fn copy_loaded_before_session_start_cannot_undo_it() {
 
     let ctx = squeez::context::cache::SessionContext::load(&sessions);
     assert_eq!(ctx.session_epoch, started.session_epoch, "session stamp kept");
-    assert_eq!(ctx.dedup_floor_call, started.dedup_floor_call, "dedup floor kept");
     assert_eq!(ctx.agent_spawns, 0, "counters stay reset");
     let _ = std::fs::remove_dir_all(sessions.parent().unwrap());
 }

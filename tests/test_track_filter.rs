@@ -1,6 +1,7 @@
 //! `squeez track-filter` (issue #292): output a host compressed via
 //! `squeez filter` must reach the session ledger the way `squeez wrap` does.
 
+use std::path::Path;
 use std::path::PathBuf;
 
 use squeez::commands::track::run_filter_with;
@@ -20,7 +21,7 @@ fn tmp_dir(label: &str) -> PathBuf {
     d
 }
 
-fn seed_session(dir: &PathBuf) {
+fn seed_session(dir: &Path) {
     CurrentSession {
         session_file: "2026-10-30-10.jsonl".to_string(),
         start_ts: 1_000,

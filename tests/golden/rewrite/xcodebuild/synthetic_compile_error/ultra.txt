@@ -1,0 +1,10 @@
+/Users/dev/projects/MyApp/MyApp/ContentView.swift:12:5 error: cannot find 'counter' in scope
+
+    counter += 1
+    ^~~~~~~~
+
+** BUILD FAILED **
+
+The following build commands failed:
+	SwiftCompile normal arm64 /Users/dev/projects/MyApp/MyApp/ContentView.swift (in target 'MyApp' from project 'MyApp')
+(1 failure)

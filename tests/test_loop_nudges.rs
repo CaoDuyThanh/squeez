@@ -6,9 +6,8 @@ use squeez::context::cache::{FileAccess, SessionContext};
 use squeez::economy::nudge::evaluate;
 
 fn cfg_with_repeat_threshold(n: u32) -> Config {
-    let mut cfg = Config::default();
-    cfg.nudge_cmd_repeat_threshold = n;
-    cfg
+    
+    Config { nudge_cmd_repeat_threshold: n, ..Config::default() }
 }
 
 // ── G3: Loop pattern label ────────────────────────────────────────────────────

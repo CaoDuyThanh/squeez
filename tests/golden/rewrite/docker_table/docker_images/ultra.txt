@@ -1,0 +1,10 @@
+9 images
+debate-server:latest 101MB
+drtasks-server:latest 97.2MB
+drtasks-server:before-feature-merge 96.5MB
+rust:1-bookworm 1.58GB
+debian:bookworm-slim 74.9MB
+node:20 1.1GB
+docker-rabbitmq:latest 253MB
+redis:7 117MB
+docker-mongodb:latest 388MB

@@ -1,0 +1,6 @@
+create terraform_data.logs: id=(known after apply) input={env = "dev", tier = "gold"} output=(known after apply)
+create terraform_data.web: id=(known after apply) input="v1" output=(known after apply)
+Plan: 2 to add, 0 to change, 0 to destroy.
+created terraform_data.logs [id=230a7856-a13c-45f9-c091-f291741f909f] 0s
+created terraform_data.web [id=6ae6bd4e-4b18-fbf9-c12b-44827229137a] 0s
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.

@@ -1,0 +1,6 @@
+installed | 3.21s
+warn: " > request@2.88.2" has deprecated "request has been deprecated, see https://github.com/request/request/issues/3142"
+yarn install v1.22.22
+info fsevents@1.2.13: The platform "linux" is incompatible with this module.
+info "fsevents@1.2.13" is an optional dependency and failed compatibility check. Excluding it from installation.
+success Saved lockfile.

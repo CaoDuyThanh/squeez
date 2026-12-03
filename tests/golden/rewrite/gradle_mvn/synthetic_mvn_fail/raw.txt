@@ -1,0 +1,23 @@
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -------------------------< com.example:app >--------------------------
+[INFO] Building app 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO]
+[INFO] --- resources:3.3.1:resources (default-resources) @ app ---
+[INFO] skip non existent resourceDirectory /work/app/src/main/resources
+[INFO]
+[INFO] --- compiler:3.11.0:compile (default-compile) @ app ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 1 source file with javac [debug target 17] to target/classes
+[ERROR] /work/app/src/main/java/com/example/App.java:[5,17] ';' expected
+[INFO] -------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] -------------------------------------------------------------
+[INFO] Total time:  1.234 s
+[INFO] Finished at: 2026-11-27T10:00:00+07:00
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project app: Compilation failure
+[ERROR] /work/app/src/main/java/com/example/App.java:[5,17] ';' expected
+[ERROR] 
+[ERROR] -> [Help 1]

@@ -1,0 +1,3 @@
+go: downloading github.com/example/dep v1.2.3
+go: finding module for package github.com/example/other
+some build chatter that is not a go test result

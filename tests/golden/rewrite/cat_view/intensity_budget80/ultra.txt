@@ -1,0 +1,43 @@
+   Compiling serde v0.1.0
+   Compiling serde v0.2.0
+   Compiling serde v1.0.0
+   Compiling tokio v0.1.0
+   Compiling tokio v0.2.0
+   Compiling tokio v1.0.0
+   Compiling hyper v0.1.0
+   Compiling hyper v0.2.0
+   Compiling hyper v1.0.0
+   Compiling reqwest v0.1.0
+   Compiling reqwest v0.2.0
+   Compiling reqwest v1.0.0
+   Compiling sqlx v0.1.0
+   Compiling sqlx v0.2.0
+   Compiling sqlx v1.0.0
+   Compiling axum v0.1.0
+   Compiling axum v0.2.0
+   Compiling axum v1.0.0
+   Compiling tower v0.1.0
+   Compiling tower v0.2.0
+   Compiling tower v1.0.0
+   Compiling tracing v0.1.0
+   Compiling tracing v0.2.0
+   Compiling tracing v1.0.0
+warning: unused variable: var_0
+  --> src/lib.rs:10:5
+warning: unused variable: var_1
+  --> src/lib.rs:11:5
+warning: unused variable: var_2
+  --> src/lib.rs:12:5
+── outline: 0 entries in lines 31–619 of 629 ──
+(no headings or signatures found)
+── last 10 of 629 lines ──
+  --> src/lib.rs:307:5
+warning: unused variable: var_298
+  --> src/lib.rs:308:5
+warning: unused variable: var_299
+  --> src/lib.rs:309:5
+error[E0308]: mismatched types
+  --> src/main.rs:42:9
+   |
+42 |     let x: u32 = "hello";
+   |            ---   ^^^^^^^ expected u32, found &str

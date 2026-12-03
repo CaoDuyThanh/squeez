@@ -186,7 +186,9 @@ pub fn rewrite(raw: &str, tool: &str, cfg: &Config, store: &Path) -> Option<Stri
         return None;
     };
     let mut out = Vec::with_capacity(blocks.len() + 1);
-    let mut notes = Vec::new();
+    // No notice block: the downscaled image is the content. A squeez note here
+    // would be advisory text in tool output, which the marker allowlist forbids.
+    let mut changed = false;
     for b in blocks {
         let src = b.get("source").filter(|_| b.get_str("type") == "image");
         let shrunk = src.and_then(|s| {
@@ -194,34 +196,19 @@ pub fn rewrite(raw: &str, tool: &str, cfg: &Config, store: &Path) -> Option<Stri
             shrink(data, s.get_str("media_type"), cfg.image_max_edge, store)
         });
         match (src, shrunk) {
-            (Some(s), Some((data, info))) => {
+            (Some(s), Some((data, _info))) => {
                 let mut s2 = s.clone();
                 s2.set("data", JsonValue::Str(data));
                 let mut b2 = b.clone();
                 b2.set("source", s2);
                 out.push(b2);
-                notes.push(format!(
-                    "[squeez: image downscaled {}×{} → {}×{} (~{} → ~{} tokens); full size: {}]",
-                    info.from.0,
-                    info.from.1,
-                    info.to.0,
-                    info.to.1,
-                    image_tokens(info.from.0, info.from.1),
-                    image_tokens(info.to.0, info.to.1),
-                    info.original.display()
-                ));
+                changed = true;
             }
             _ => out.push(b.clone()),
         }
     }
-    if notes.is_empty() {
+    if !changed {
         return None;
-    }
-    for n in notes {
-        out.push(JsonValue::Obj(vec![
-            ("type".into(), JsonValue::Str("text".into())),
-            ("text".into(), JsonValue::Str(n)),
-        ]));
     }
     let wrapped = JsonValue::Obj(vec![(
         "hookSpecificOutput".into(),

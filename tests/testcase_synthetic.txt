@@ -1,0 +1,22 @@
+gitlog_indent_and_tab_synthetic: git log (medium) expands a tab in a message to spaces here (git 2.25.1), so no real git log output on this machine keeps a tab
+gitlog_signed_gpg_synthetic: no gpg key on this machine, so a real signed commit (with a gpg signature header) cannot be made here
+ls_selinux_dot_mark_synthetic: SELinux is not enabled on this machine, so a real ls -la never prints the "." mark; the row adds it with sed to a real ls -la listing
+journal_host_change_synthetic: the journal of this machine has one hostname only (journalctl -F _HOSTNAME), so a host change cannot be captured
+journal_english_padded_day_synthetic: systemd 245 zero-pads the day in the default prefix here ("Dec 01"), so a space-padded day cannot be captured
+dockertab_kubectl_pods_synthetic: kubectl is not installed on this machine (exit 127), so kubectl output cannot be captured; the original is the reviewed Kubernetes table
+dockertab_kubectl_pods_wide_synthetic: kubectl is not installed on this machine (exit 127), so kubectl output cannot be captured; the original is the reviewed Kubernetes table
+dockertab_kubectl_nodes_synthetic: kubectl is not installed on this machine (exit 127), so kubectl output cannot be captured; the original is the reviewed Kubernetes table
+dockertab_kubectl_svc_synthetic: kubectl is not installed on this machine (exit 127), so kubectl output cannot be captured; the original is the reviewed Kubernetes table
+dockertab_kubectl_ns_synthetic: kubectl is not installed on this machine (exit 127), so kubectl output cannot be captured; the original is the reviewed Kubernetes table
+dockertab_kubectl_fewer_cells_synthetic: kubectl is not installed on this machine (exit 127), so kubectl output cannot be captured; the original is the reviewed Kubernetes table
+lsof_empty_node_synthetic: the NODE cell of a row is removed by sed from a real lsof -nP -iTCP:8787 row, to test the refusal (a missing NODE shifts NAME; lsof itself never prints an empty NODE here)
+lsof_empty_size_synthetic: the SIZE/OFF cell of a row is removed by sed from a real lsof -nP -iTCP:8787 row, to test the refusal (lsof prints 0t0 for a socket here)
+lsof_header_only_synthetic: lsof prints nothing (not even the header) when no socket matches (verified: lsof -nP -iTCP:1 is empty), so a header-only listing is the real header line alone
+dpkg_problem_states_synthetic: no package on this machine is in state iU, hi, or with an error flag (the states are ii, un, rc only, so `dpkg -l` shows none); the rows are the real dpkg layout (widths from the cells) with those states added by hand; rc is real (dpkg_rc_state)
+dpkg_fewer_cells_synthetic: every row dpkg prints here has all four cells after the state code (name, version, architecture, description); a row with only the code and the name is not printed by dpkg on this machine, so it is written by hand
+dpkg_header_only_synthetic: dpkg -l prints nothing at all (not even the legend) when no package matches (`dpkg -l 'zzz-no-such-package*'` is empty, the message is on stderr), so a header-only listing cannot be captured here
+cargotest_stray_after_last_test_synthetic: a line printed after a suite's last test status cannot be captured here: libtest writes the suite summary right after the last status line, so a child's line lands after `test result:` or races it; the original is the real sample (cargotest_slow_stray) with its child's line moved to after the last test line
+nextest_minutes_synthetic: cargo nextest is not installed on this machine, so its output cannot be captured; the original is hand-built in nextest's bracket layout (`PASS [   0.004s]`, `Summary [...]`) with a minutes time, the form the family now reads
+go_test_minutes_synthetic: go is not installed on this machine, so go test output cannot be captured; the original is hand-built with tab-separated package lines and a time over a minute in seconds (go prints `%.3fs`, never a minutes form)
+npmtest_npm_error_synthetic: npm 10.8 printed no `npm error` line for any failing run here (npm test over jest, a script that exits 3, an unknown jest flag), so the npm error tail is written by hand in npm's format; the jest run above it is real
+aptlist_nonmatching_synthetic: a line that is not a package line between two packages (apt's `W:` index warning); apt printed none here, so the original is the real `apt list --installed 'libssl*' 'zlib1g*' 2>&1` listing (aptlist_sample's packages) with a hand-written `W: Some index files failed to download...` line inserted after the second package

@@ -138,3 +138,127 @@ fn backslash_pairs_reach_the_shell_intact() {
     assert_eq!(out.status.code(), Some(0));
     assert!(stdout(&out).contains(r"a\\\\b"), "got: {}", stdout(&out));
 }
+
+// ── T-318: bash runs the agent's commands on Unix ─────────────────────────────
+
+/// `bash -c <cmd>`, the shell the agent wrote the command for. None where bash
+/// is not installed.
+#[cfg(unix)]
+fn bash_c(cmd: &str) -> Option<Output> {
+    Command::new("bash")
+        .args(["-c", cmd])
+        .env_remove("SQUEEZ_SHELL")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .ok()
+}
+
+/// `squeez wrap <cmd>` gives the same stdout and exit code as `bash -c <cmd>`.
+#[cfg(unix)]
+fn assert_wrap_runs_like_bash(label: &str, cmd: &str) {
+    let Some(expected) = bash_c(cmd) else {
+        eprintln!("bash is not on PATH: {label} skipped");
+        return;
+    };
+    let (out, _) = wrap(label, cmd, "30");
+    assert_eq!(stdout(&out), stdout(&expected), "stdout of `{cmd}`; stderr: {}", stderr(&out));
+    assert_eq!(out.status.code(), expected.status.code(), "exit code of `{cmd}`");
+}
+
+#[cfg(unix)]
+#[test]
+fn brace_expansion_runs_under_bash() {
+    assert_wrap_runs_like_bash("brace_expansion", "echo {1..3}");
+}
+
+#[cfg(unix)]
+#[test]
+fn ampersand_redirect_runs_under_bash() {
+    assert_wrap_runs_like_bash("ampersand_redirect", "echo hidden &> /dev/null");
+}
+
+#[cfg(unix)]
+#[test]
+fn echo_keeps_backslash_escapes_literal_as_bash_does() {
+    assert_wrap_runs_like_bash("echo_escapes", r#"echo "a\tb""#);
+}
+
+#[cfg(unix)]
+#[test]
+fn source_builtin_runs_under_bash() {
+    assert_wrap_runs_like_bash("source_builtin", "source /dev/null; echo sourced");
+}
+
+#[cfg(unix)]
+#[test]
+fn process_substitution_runs_under_bash() {
+    assert_wrap_runs_like_bash("process_substitution", "cat <(echo x)");
+}
+
+#[cfg(unix)]
+#[test]
+fn double_bracket_test_runs_under_bash() {
+    assert_wrap_runs_like_bash("double_bracket", "[[ -d /tmp ]] && echo dir");
+}
+
+#[cfg(unix)]
+#[test]
+fn arrays_run_under_bash() {
+    assert_wrap_runs_like_bash("arrays", "a=(1 2); echo ${a[1]}");
+}
+
+#[cfg(unix)]
+#[test]
+fn pipefail_runs_under_bash() {
+    assert_wrap_runs_like_bash("pipefail", "set -o pipefail; echo pf");
+}
+
+/// No bash on PATH: wrap runs the command with `sh`, as it did before T-318.
+#[cfg(unix)]
+#[test]
+fn without_bash_on_path_wrap_falls_back_to_sh() {
+    const CMD: &str = "[[ -d /tmp ]] && echo dir";
+    let dir = tmp_squeez_dir("no_bash");
+    let path_dir = dir.join("bin");
+    std::fs::create_dir_all(&path_dir).unwrap();
+    std::os::unix::fs::symlink("/bin/sh", path_dir.join("sh")).unwrap();
+    let out = Command::new(bin())
+        .args(["wrap", CMD])
+        .env("SQUEEZ_DIR", &dir)
+        .env("SQUEEZ_WRAP_TIMEOUT_SECS", "30")
+        .env("PATH", &path_dir)
+        .env_remove("SQUEEZ_SHELL")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).ok();
+    let expected = Command::new("/bin/sh").args(["-c", CMD]).output().unwrap();
+    assert_eq!(out.status.code(), expected.status.code());
+    // wrap captures the shell's stderr with its stdout: where sh rejects `[[`, its message is there.
+    if String::from_utf8_lossy(&expected.stderr).contains("not found") {
+        assert!(stdout(&out).contains("not found"), "got: {}", stdout(&out));
+    }
+}
+
+/// `SQUEEZ_SHELL` still picks the shell over bash.
+#[cfg(unix)]
+#[test]
+fn squeez_shell_still_overrides_the_default() {
+    const CMD: &str = "[[ -d /tmp ]] && echo dir";
+    let dir = tmp_squeez_dir("override");
+    let out = Command::new(bin())
+        .args(["wrap", CMD])
+        .env("SQUEEZ_DIR", &dir)
+        .env("SQUEEZ_WRAP_TIMEOUT_SECS", "30")
+        .env("SQUEEZ_SHELL", "/bin/sh")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .unwrap();
+    std::fs::remove_dir_all(&dir).ok();
+    let expected = Command::new("/bin/sh").args(["-c", CMD]).output().unwrap();
+    assert_eq!(out.status.code(), expected.status.code());
+    // wrap captures the shell's stderr with its stdout: where sh rejects `[[`, its message is there.
+    if String::from_utf8_lossy(&expected.stderr).contains("not found") {
+        assert!(stdout(&out).contains("not found"), "got: {}", stdout(&out));
+    }
+}

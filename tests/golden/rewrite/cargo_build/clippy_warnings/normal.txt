@@ -1,0 +1,35 @@
+build: clippy_demo v0.2.0 | dev [unoptimized + debuginfo] | 0.09s
+    Checking clippy_demo v0.2.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/build/clippy)
+src/main.rs
+warning: unused variable: `unused`
+ --> src/main.rs:2:9
+  |
+2 |     let unused = 5;
+  |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_unused`
+  |
+  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unneeded `return` statement
+ --> src/main.rs:3:5
+  |
+3 |     return v.len() as u32;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.91.0/index.html#needless_return
+  = note: `#[warn(clippy::needless_return)]` on by default
+help: remove `return`
+  |
+3 -     return v.len() as u32;
+3 +     v.len() as u32
+  |
+
+warning: writing `&Vec` instead of `&[_]` involves a new object where a slice will do
+ --> src/main.rs:1:13
+  |
+1 | fn check(v: &Vec<u32>) -> u32 {
+  |             ^^^^^^^^^ help: change this to: `&[u32]`
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.91.0/index.html#ptr_arg
+  = note: `#[warn(clippy::ptr_arg)]` on by default
+
+errors: 0 | warnings: 3 | bin: clippy_demo | fixable: 1

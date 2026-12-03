@@ -1,0 +1,6 @@
+Looking in indexes: https://pypi.org/simple, https://<redacted-credential>@packagecloud.io/carrirodeli-dev/kaibo/pypi/simple
+ERROR: Could not find a version that satisfies the requirement squeez-no-such-package-xyzzy (from versions: none)
+
+[notice] A new release of pip is available: 25.3 -> 26.3
+[notice] To update, run: /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/install/pyvenv/bin/python3 -m pip install --upgrade pip
+ERROR: No matching distribution found for squeez-no-such-package-xyzzy

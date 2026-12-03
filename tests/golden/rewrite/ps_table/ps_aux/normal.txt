@@ -1,0 +1,60 @@
+USER PID %CPU %MEM VSZ RSS TT STAT STARTED TIME COMMAND
+claudioemmanuel 2197 21.3 0.2 435683152 36160 ?? Ss Sat07PM 221:51.41 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/XPCServices/SimMetalHost.xpc/Contents/MacOS/SimMetalHost
+claudioemmanuel 2234 19.3 0.3 411134336 42944 ?? Ss Sat07PM 242:21.17 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/backboardd
+claudioemmanuel 94194 13.2 3.7 509675744 618032 s004 S+ 10:48PM 10:04.31 claude
+claudioemmanuel 33084 10.8 0.1 435375376 23424 ?? S 1:21AM 0:00.06 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+_coreaudiod 408 10.4 0.2 435392240 28800 ?? Ss Sat07PM 17:20.65 /usr/sbin/coreaudiod
+claudioemmanuel 641 6.9 1.0 437337600 165216 ?? S Sat07PM 9:07.25 /Applications/Warp.app/Contents/MacOS/stable
+claudioemmanuel 2171 4.8 0.2 435728736 28576 ?? Ss Sat07PM 52:06.75 /Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/Resources/SimRenderingServices.simdeviceio/Contents/XPCServices/SimRenderServer.xpc/Contents/MacOS/SimRenderServer
+claudioemmanuel 667 4.4 0.7 443076992 123728 ?? S Sat07PM 72:28.91 /Applications/Xcode.app/Contents/MacOS/Xcode
+claudioemmanuel 9802 3.1 0.9 414851744 145552 ?? Ss Sat09PM 55:50.64 /Users/claudioemmanuel/Library/Developer/Xcode/UserData/Previews/Simulator Devices/6775E3F9-79A2-45CB-A80F-0165227F801E/data/Containers/Bundle/Application/898A7800-9BE8-4FB3-96FE-2F5BBD44A251/Vamo.app/Vamo
+_windowserver 399 2.2 0.3 437042384 55216 ?? Ss Sat07PM 75:51.81 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer -daemon
+root 1 1.7 0.1 435246880 18000 ?? Ss Sat07PM 9:14.48 /sbin/launchd
+root 366 1.4 0.1 435362512 12704 ?? Ss Sat07PM 1:19.60 /usr/libexec/opendirectoryd
+claudioemmanuel 1995 1.3 6.7 451491632 1131664 ?? S Sat07PM 122:54.59 /Applications/Docker.app/Contents/MacOS/com.docker.krun
+claudioemmanuel 32976 1.3 0.1 435375648 24144 ?? S 1:21AM 0:00.10 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared -s mdworker -c MDSImporterWorker -m com.apple.mdworker.shared
+claudioemmanuel 679 1.1 0.2 435670128 31840 ?? S Sat07PM 0:18.60 /System/Library/CoreServices/Finder.app/Contents/MacOS/Finder
+claudioemmanuel 9074 1.0 1.3 508987312 211248 s000 S+ Sat09PM 23:38.98 claude
+claudioemmanuel 1534 0.9 1.2 486648272 203680 ?? S Sat07PM 7:36.82 /Applications/Spotify.app/Contents/MacOS/Spotify --autostart
+claudioemmanuel 1947 0.6 0.9 437303184 143120 ?? S Sat07PM 24:29.23 /Applications/Docker.app/Contents/MacOS/com.docker.backend services
+root 325 0.5 0.2 435454816 27616 ?? Ss Sat07PM 6:29.70 /usr/libexec/logd
+claudioemmanuel 818 0.4 0.1 435413136 15232 ?? S Sat07PM 1:55.58 /System/Library/PrivateFrameworks/CoreSpeech.framework/corespeechd
+_driverkit 558 0.4 0.3 435308400 43168 ?? Ss Sat07PM 14:41.81 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN com.apple.bcmwlan 0x100000e16 com.apple.DriverKit-AppleBCMWLAN
+root 354 0.3 0.2 435527504 34256 ?? Ss Sat07PM 1:03.85 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds
+root 329 0.3 0.0 435333200 7104 ?? Ss Sat07PM 1:52.11 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/FSEvents.framework/Versions/A/Support/fseventsd
+root 392 0.3 0.0 435321776 4048 ?? Ss Sat07PM 1:10.23 /usr/sbin/notifyd
+claudioemmanuel 2212 0.3 1.1 411131936 189856 ?? Ss Sat07PM 6:51.87 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/CoreServices/SpringBoard.app/SpringBoard
+_mds_stores 580 0.2 0.3 442353456 45152 ?? Ss Sat07PM 2:14.77 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+claudioemmanuel 578 0.1 0.0 435323328 6048 ?? S Sat07PM 0:18.98 /usr/sbin/cfprefsd agent
+claudioemmanuel 595 0.1 0.1 435372720 19168 ?? S Sat07PM 0:24.89 /System/Library/CoreServices/WindowManager.app/Contents/MacOS/WindowManager
+claudioemmanuel 609 0.1 0.1 435360992 12624 ?? S Sat07PM 0:47.61 /usr/libexec/trustd --agent
+claudioemmanuel 2668 0.0 0.0 435317648 2048 ?? Ss 11:32PM 0:00.02 /Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/XPCServices/MDRemoteServiceSupport.xpc/Contents/MacOS/MDRemoteServiceSupport
+claudioemmanuel 1935 0.0 0.2 435602160 36864 ?? S 11:30PM 0:00.64 /System/Library/CoreServices/UserNotificationCenter.app/Contents/MacOS/UserNotificationCenter
+root 1445 0.0 0.0 435317648 2352 ?? Ss 11:30PM 0:00.02 /System/Library/CoreServices/ReportCrash daemon
+root 1438 0.0 0.2 435355808 35408 ?? Ss 11:30PM 0:12.48 /System/Library/PrivateFrameworks/XprotectFramework.framework/Versions/A/XPCServices/XprotectService.xpc/Contents/MacOS/XprotectService
+claudioemmanuel 99862 0.0 0.3 507846736 48192 ?? Ss 11:25PM 0:00.99 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+claudioemmanuel 99861 0.0 0.3 508186464 50336 ?? Ss 11:25PM 0:05.99 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+claudioemmanuel 99604 0.0 0.3 507612224 47056 ?? Ss 11:23PM 0:03.74 /System/Library/Frameworks/WebKit.framework/Versions/A/XPCServices/com.apple.WebKit.WebContent.xpc/Contents/MacOS/com.apple.WebKit.WebContent
+claudioemmanuel 99086 0.0 0.2 410625600 25776 ?? Ss 11:19PM 0:00.19 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/merchantd
+claudioemmanuel 99069 0.0 0.0 435318032 5904 ?? S 11:19PM 0:00.06 /usr/libexec/feedbackd
+claudioemmanuel 99061 0.0 0.2 410624480 35136 ?? Ss 11:19PM 0:00.29 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PhotoAnalysis.framework/Support/photoanalysisd
+claudioemmanuel 99060 0.0 0.1 410623440 24096 ?? Ss 11:19PM 0:00.19 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/DeviceCheckInternal.framework/devicecheckd
+claudioemmanuel 97227 0.0 0.0 435411664 2720 ?? Ss 11:05PM 0:00.41 /System/Library/Frameworks/Metal.framework/Versions/A/XPCServices/MTLCompilerService.xpc/Contents/MacOS/MTLCompilerService
+claudioemmanuel 97226 0.0 0.0 435411312 2720 ?? Ss 11:05PM 0:00.95 /System/Library/Frameworks/Metal.framework/Versions/A/XPCServices/MTLCompilerService.xpc/Contents/MacOS/MTLCompilerService
+claudioemmanuel 94683 0.0 0.0 435321264 4512 ?? S 10:50PM 0:00.07 /System/Library/Frameworks/CoreSpotlight.framework/spotlightknowledged -x
+claudioemmanuel 94609 0.0 0.0 435356208 288 ?? Ss 10:49PM 0:00.14 /System/Library/PrivateFrameworks/MessagesBlastDoorSupport.framework/Versions/A/XPCServices/MessagesBlastDoorService.xpc/Contents/MacOS/MessagesBlastDoorService
+claudioemmanuel 94608 0.0 0.0 435355648 5536 ?? S 10:49PM 0:00.11 /System/Library/PrivateFrameworks/BusinessChatService.framework/businessservicesd
+claudioemmanuel 94587 0.0 0.1 410634192 23136 ?? Ss 10:49PM 0:00.19 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ManagedSettings.framework/ManagedSettingsAgent
+claudioemmanuel 94555 0.0 0.1 410643424 22144 ?? Ss 10:49PM 0:00.18 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/CoreCDP.framework/cdpd
+claudioemmanuel 94554 0.0 0.2 410672880 25200 ?? Ss 10:49PM 0:00.63 /Library/Developer/CoreSimulator/Volumes/iOS_23D8133/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.3.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/gamecontrollerd
+root 94500 0.0 0.0 435322224 7632 ?? Ss 10:49PM 0:32.69 /usr/libexec/diagnosticd
+claudioemmanuel 94335 0.0 0.0 435322448 4032 ?? S 10:48PM 0:00.08 /usr/libexec/assessmentagent
+claudioemmanuel 94227 0.0 0.0 436128496 4544 s004 S+ 10:48PM 0:00.22 node /Users/claudioemmanuel/.claude/plugins/cache/omc/oh-my-claudecode/4.6.0/bridge/team-mcp.cjs
+claudioemmanuel 94226 0.0 0.1 436132080 16016 s004 S+ 10:48PM 0:00.31 node /Users/claudioemmanuel/.claude/plugins/cache/omc/oh-my-claudecode/4.6.0/bridge/mcp-server.cjs
+claudioemmanuel 93989 0.0 0.0 435309680 640 s004 Ss 10:48PM 0:00.32 -zsh -g --no_rcs
+claudioemmanuel 93814 0.0 0.0 435321376 2032 ?? Ss 10:45PM 0:00.03 /Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/XPCServices/MDRemoteServiceSupport.xpc/Contents/MacOS/MDRemoteServiceSupport
+claudioemmanuel 93812 0.0 0.0 435317264 2032 ?? Ss 10:45PM 0:00.03 /Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/XPCServices/MDRemoteServiceSupport.xpc/Contents/MacOS/MDRemoteServiceSupport
+claudioemmanuel 93813 0.0 0.0 435321504 4224 ?? Ss 10:45PM 0:00.19 /Library/Apple/System/Library/PrivateFrameworks/MobileDevice.framework/Versions/A/XPCServices/MDRemoteServiceSupport.xpc/Contents/MacOS/MDRemoteServiceSupport
+claudioemmanuel 93809 0.0 0.1 435542400 15776 ?? S 10:45PM 0:00.39 /System/Library/PrivateFrameworks/MobileDevice.framework/Resources/MobileDeviceUpdater.app/Contents/MacOS/MobileDeviceUpdater
+root 93808 0.0 0.0 435321760 2464 ?? Ss 10:45PM 0:00.04 /System/Library/CryptoTokenKit/com.apple.ifdreader.slotd/Contents/MacOS/com.apple.ifdreader
+root 93807 0.0 0.0 435321872 1808 ?? Ss 10:45PM 0:00.05 /usr/libexec/usbpowerd

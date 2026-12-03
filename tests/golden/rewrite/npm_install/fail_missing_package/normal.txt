@@ -1,0 +1,8 @@
+npm error code E404
+npm error 404 Not Found - GET https://registry.npmjs.org/squeez-no-such-package-xyzzy - Not found
+npm error 404
+npm error 404  'squeez-no-such-package-xyzzy@^1.0.0' is not in this registry.
+npm error 404
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+npm error A complete log of this run can be found in: /home/thanh/.npm/_logs/2026-11-27T08_14_58_978Z-debug-0.log

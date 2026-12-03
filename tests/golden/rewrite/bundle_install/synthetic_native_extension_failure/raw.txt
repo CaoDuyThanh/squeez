@@ -1,0 +1,9 @@
+Fetching gem metadata from https://rubygems.org/..........
+Resolving dependencies...
+Fetching nokogiri 1.16.0
+Installing nokogiri 1.16.0 with native extensions
+An error occurred while installing nokogiri (1.16.0), and Bundler cannot continue.
+Make sure that `gem install nokogiri -v '1.16.0' --source 'https://rubygems.org/'` succeeds before bundling.
+
+In Gemfile:
+  nokogiri

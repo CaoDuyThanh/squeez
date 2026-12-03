@@ -1,0 +1,17 @@
+error: 16 in 2 files
+src/app.ts:10 TS2322 Type 'string' is not assignable to type 'number'.
+src/app.ts:10 TS6133 'count' is declared but its value is never read.
+src/app.ts:11 TS6133 'fallback' is declared but its value is never read.
+src/app.ts:11 TS2741 Property 'name' is missing in type '{ id: number; }' but required in type 'User'.
+src/app.ts:12 TS2353 Object literal may only specify known properties, and 'role' does not exist in type 'User'.
+src/app.ts:17 TS2322 Type 'string' is not assignable to type 'number'.
+src/app.ts:21 TS2322 Type 'number' is not assignable to type 'string'.
+src/app.ts:23 TS2345 Argument of type '{ server: { port: string; host: string; }; }' is not assignable to parameter of type 'Config'.
+src/util.ts:1 TS6133 'readFileSync' is declared but its value is never read.
+src/util.ts:1 TS2591 Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+src/util.ts:3 TS6133 'unusedHelper' is declared but its value is never read.
+src/util.ts:9 TS2322 Type 'string' is not assignable to type 'number'.
+src/util.ts:12 TS18050 The value 'undefined' cannot be used here.
+src/util.ts:14 TS2322 Type 'number' is not assignable to type 'string'.
+src/util.ts:14 TS2322 Type 'number' is not assignable to type 'string'.
+src/util.ts:15 TS2322 Type 'number' is not assignable to type 'string'.

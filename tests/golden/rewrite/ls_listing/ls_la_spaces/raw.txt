@@ -1,0 +1,8 @@
+total 28
+drwxrwxr-x 4 thanh thanh 4096 Dec  1 09:23 .
+drwxrwxr-x 3 thanh thanh 4096 Dec  1 09:23 ..
+-rw-rw-r-- 1 thanh thanh    2 Dec  1 09:23 .hidden_file
+-rw-rw-r-- 1 thanh thanh    2 Dec  1 09:23 my  double  name.txt
+-rw-rw-r-- 1 thanh thanh    2 Dec  1 09:23 plain.txt
+drwxrwxr-x 3 thanh thanh 4096 Dec  1 09:23 sub1
+drwxrwxr-x 2 thanh thanh 4096 Dec  1 09:23 sub2

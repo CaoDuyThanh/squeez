@@ -157,6 +157,68 @@ pub fn find(slug: &str) -> Option<Box<dyn HostAdapter>> {
     all_hosts().into_iter().find(|h| h.name() == slug)
 }
 
+/// The squeez instruction block written into a host's memory file: the marker
+/// pair, the size banner (when `existing` is over budget), the session banner,
+/// one line per prior session, `tool_budget` (a host-specific hint, empty for
+/// none), the persona and focus text, and the retrieval teaching line.
+/// `file_label` names the file in the size banner.
+pub(crate) fn build_memory_block(
+    cfg: &Config,
+    summaries: &[Summary],
+    file_label: &str,
+    existing: &str,
+    tool_budget: &str,
+) -> String {
+    use crate::commands::{focus, persona, retrieve_cmd};
+
+    let mut block = String::from("<!-- squeez:start -->\n");
+    if let Some(banner) = memory_size::size_warning(existing, file_label, cfg.memory_file_warn_tokens) {
+        block.push_str(&banner);
+    }
+    block.push_str("## squeez — session context\n");
+    let budget_k = cfg.compact_threshold_tokens * 5 / 4 / 1000;
+    block.push_str(&format!(
+        "Context budget: ~{}K tokens | Compression: {} | Memory: ON | Persona: {}{}\n",
+        budget_k,
+        cfg.compression_status_label(),
+        persona::as_str(cfg.persona),
+        focus::banner_suffix(cfg.focus)
+    ));
+    for s in summaries {
+        block.push_str(&format!("- {}\n", s.display_line()));
+    }
+    if summaries.is_empty() {
+        block.push_str("- No prior sessions recorded yet.\n");
+    }
+    block.push_str(tool_budget);
+    let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
+    if !persona_text.is_empty() {
+        block.push('\n');
+        block.push_str(persona_text);
+    }
+    let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
+    if !focus_text.is_empty() {
+        block.push('\n');
+        block.push_str(focus_text);
+    }
+    block.push_str(&retrieve_cmd::teach_line(&retrieve_cmd::squeez_bin()));
+    block.push_str("<!-- squeez:end -->\n");
+    block
+}
+
+/// Write one hook script into `dir` and mark it executable.
+pub(crate) fn write_hook(dir: &Path, name: &str, body: &str) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    let path = dir.join(name);
+    std::fs::write(&path, body)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -190,8 +252,7 @@ mod tests {
     fn hosts_with_an_instructions_file_own_the_persona_channel() {
         // #218: every adapter but Hermes writes an auto-loaded instructions
         // file unconditionally, so `squeez init` must not repeat the text.
-        let mut cfg = Config::default();
-        cfg.persona = crate::commands::persona::Persona::Ultra;
+        let cfg = Config { persona: crate::commands::persona::Persona::Ultra, ..Config::default() };
         for h in all_hosts() {
             if h.name() == "hermes" {
                 continue; // conditional on SOUL.md existing on this machine
@@ -206,9 +267,7 @@ mod tests {
 
     #[test]
     fn nothing_to_inject_leaves_the_channel_free() {
-        let mut cfg = Config::default();
-        cfg.persona = crate::commands::persona::Persona::Off;
-        cfg.focus = crate::commands::focus::Focus::Off;
+        let cfg = Config { persona: crate::commands::persona::Persona::Off, focus: crate::commands::focus::Focus::Off, ..Config::default() };
         let a = find("claude-code").expect("adapter");
         assert!(!a.injects_persona(&cfg));
     }

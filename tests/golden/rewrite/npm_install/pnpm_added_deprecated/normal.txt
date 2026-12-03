@@ -1,0 +1,12 @@
+installed | 48 added | 4.4s
+warn: deprecated request@2.88.2: request has been deprecated, see https://github.com/request/request/issues/3142
+warn: 2 deprecated subdependencies found: har-validator@5.1.5, uuid@3.4.0
+added: lodash@4.18.1, request@2.88.2 deprecated
+   ╭──────────────────────────────────────────╮
+   │                                          │
+   │   Update available! 10.8.0 → 12.23.0.    │
+   │   Changelog: https://pnpm.io/v/12.23.0   │
+   │     To update, run: pnpm self-update     │
+   │                                          │
+   ╰──────────────────────────────────────────╯
+using pnpm v10.8.0

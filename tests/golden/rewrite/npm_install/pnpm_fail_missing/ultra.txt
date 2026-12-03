@@ -1,0 +1,5 @@
+failed
+ ERR_PNPM_FETCH_404  GET https://registry.npmjs.org/squeez-no-such-package-xyzzy: Not Found - 404
+This error happened while installing a direct dependency of /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/install/pnpm-fail
+squeez-no-such-package-xyzzy is not in the npm registry, or you have no permission to fetch it.
+No authorization header was set for the request.

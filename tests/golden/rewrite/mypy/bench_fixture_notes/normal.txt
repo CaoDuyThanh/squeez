@@ -1,0 +1,38 @@
+src/services/handler_1.py
+  4 error return-value Incompatible return value type (got "str", expected "int")
+  4 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_2.py
+  8 error return-value Incompatible return value type (got "str", expected "int")
+  8 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_3.py
+  12 error return-value Incompatible return value type (got "str", expected "int")
+  12 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_4.py
+  16 error return-value Incompatible return value type (got "str", expected "int")
+  16 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_5.py
+  20 error return-value Incompatible return value type (got "str", expected "int")
+  20 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_6.py
+  24 error return-value Incompatible return value type (got "str", expected "int")
+  24 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_7.py
+  28 error return-value Incompatible return value type (got "str", expected "int")
+  28 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_8.py
+  32 error return-value Incompatible return value type (got "str", expected "int")
+  32 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_9.py
+  36 error return-value Incompatible return value type (got "str", expected "int")
+  36 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_10.py
+  40 error return-value Incompatible return value type (got "str", expected "int")
+  40 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_11.py
+  44 error return-value Incompatible return value type (got "str", expected "int")
+  44 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+src/services/handler_12.py
+  48 error return-value Incompatible return value type (got "str", expected "int")
+  48 note - See https://mypy.rtfd.io/en/stable/_refs.html#code-return-value
+errors: 12 | files: 12
+(checked 148 source files)

@@ -73,8 +73,7 @@ pub(crate) fn sniff_large_json(text: &str, byte_threshold: usize) -> bool {
 /// Loses structure by design — the model gets the shape and the exact ids, not
 /// 50 KB of nested objects.
 pub(crate) fn summarize_json_object(text: &str) -> Vec<String> {
-    let kb = text.len() / 1024;
-    let mut out = vec![format!("[squeez: JSON ~{} KB condensed — keys + ids preserved]", kb)];
+    let mut out: Vec<String> = Vec::new();
     let keys = json_keys_sample(text, 24);
     if !keys.is_empty() {
         out.push(format!("keys: {}", keys.join(", ")));
@@ -188,7 +187,6 @@ fn extract_az_json(lines: &[String]) -> Option<Vec<String>> {
         return None;
     }
 
-    out.insert(0, "[squeez: az — kept System.* fields; dropped links, relations, extensions]".to_string());
     Some(out)
 }
 
@@ -243,7 +241,7 @@ mod tests {
         );
         let out = CloudHandler.compress("az pipelines runs show --id 5", vec![blob], &Config::default());
         let joined = out.join("\n");
-        assert!(joined.contains("condensed"), "{joined}");
+        assert!(!joined.contains("[squeez"), "{joined}");
         assert!(joined.len() < 2000, "len={}", joined.len());
     }
 

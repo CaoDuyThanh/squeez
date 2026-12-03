@@ -45,7 +45,7 @@ squeez doctor                           # health check: hooks, registration, con
 
 | Host | Bash | Read/Grep limits | Session memory | Notes |
 |---|---|---|---|---|
-| **Claude Code** | ✅ wrap | ✅ hard | ✅ | Output rewrite for Read/Grep/MCP, sub-agent metering, compaction recovery |
+| **Claude Code** | ✅ wrap | ✅ hard | ✅ | Output rewrite for Read/Grep/MCP, sub-agent metering |
 | **Copilot CLI** | ✅ wrap | ✅ hard | ✅ | Memory in `~/.copilot/copilot-instructions.md` |
 | **OpenCode** | ✅ wrap | ✅ hard | ✅ | Plugin `~/.config/opencode/plugins/squeez.js`; MCP calls skip hooks (sst/opencode#2319) |
 | **Gemini CLI** | ✅ wrap | 🟡 soft (GEMINI.md) | ✅ | Rewrite schema pending ([gemini-cli#25629](https://github.com/google-gemini/gemini-cli/issues/25629)) |
@@ -59,11 +59,10 @@ squeez doctor                           # health check: hooks, registration, con
 
 **Compresses what the agent reads**
 
-- **Bash output** — every safe command runs through `squeez wrap`: a handler for 60+ programs (git, cargo, npm, pytest, jest, tsc, kubectl, terraform, …), 41 shipped filter rules, then smart-filter → dedup → log-template → relevance truncation. Risky commands (`rm -rf`, `git push --force`, …) run unwrapped under the host's own permission rules.
-- **Re-reads** — a file read again unchanged collapses to `identical to Read #N`; read again after a small edit, it comes back as one diff hunk against the earlier read.
+- **Bash output** — every safe command runs through `squeez wrap`. A rewriter per command family (git, cargo, pytest, jest, tsc, kubectl, terraform, …; spec in `docs/command-formats.md`) renders it in both modes. Commands with no family get a lossless generic pass in Normal; in Ultra, the filter-DSL pack, then the remaining handler, then the generic lossy renderer. Risky commands (`rm -rf`, `git push --force`, …) run unwrapped under the host's own permission rules.
+- **Re-reads** — a file is sent in full every time it is read. Output never depends on what an earlier call returned (stateless since T-263).
 - **Screenshots** — images in MCP results with a long edge above 1024 px are downscaled with `sips`/ImageMagick (image tokens scale with pixel area); the full-size file is kept and named.
-- **Repeats** — exact and fuzzy (MinHash ≥ 0.85) dedup across recent calls; repeated skill injections and identical images collapse session-long.
-- **Huge outputs** — over 500 lines become a ≤40-line summary that still carries every exact id (SHAs, UUIDs, tickets, versions).
+- **Repeats** — repeated lines inside one output are collapsed; nothing is dropped because an earlier call produced similar output.
 
 **Never loses what matters**
 
@@ -74,10 +73,10 @@ squeez doctor                           # health check: hooks, registration, con
 
 **Watches the budget**
 
-- **Adaptive intensity** — Full below 80% of the window, Ultra above, from the context size measured in the host transcript (200K and 1M windows).
+- **Window warnings** — the context size measured in the host transcript (200K and 1M windows) drives the window warnings. It never changes the compression level: that comes only from `mode` in config (`normal` lossless, the default, or `ultra`).
 - **Budget advisor** — in a nearly full window, a call to a program that has been expensive before gets a one-line advisory naming both numbers.
 - **Sub-agents** — real token cost measured from the transcript; a ceiling on concurrent spawns.
-- **Per-session state** — concurrent sessions keep separate counters and dedup history.
+- **Per-session state** — concurrent sessions keep separate counters and call logs.
 
 **Shows the result**
 
@@ -107,11 +106,13 @@ squeez mcp                                            # MCP server: 18 tools ove
 
 Prefix a command with `--no-squeez` to run it untouched.
 
-A wrapped command prints one header line:
+A compressed command prints one header line. When the original was stashed, the header ends with the key that expands it. Output that was not compressed carries no header:
 
 ```text
-# squeez [git log] 2692→289 tokens (-89%) 0.2ms [adaptive: Full]
+# squeez [git log] 2692→289 tok (412 lines) | squeez_retrieve key="cf575c8784869941"
 ```
+
+Expand a key with the MCP tool `squeez_retrieve`, or from Bash with `squeez retrieve <key>` (`--start N --count M` for a slice). Find a lost key with `squeez stash-search <words>`.
 
 ### Filter rules
 
@@ -138,16 +139,17 @@ test_expect = "error: undefined function foo/0"
 
 ```ini
 # Compression
-max_lines                = 200      # generic truncation limit
+max_lines                = 200      # line limit used by the remaining handlers
 bypass                   = docker exec, psql, mysql, ssh   # never wrapped
 wrap_bash                = true
 builtin_filters          = true     # the 41-rule shipped pack
 image_max_edge           = 1024     # downscale MCP images above this long edge (0 = off)
-read_diff_enabled        = true     # re-read after a small edit → one diff hunk
-retrieve_soften_rate     = 0.2      # retrieves per call that make a program compress lighter (0 = off)
 
 # Context and budget
-adaptive_intensity       = true     # Full < 80% of the window, Ultra above
+mode                     = normal   # normal: lossless, never truncates or summarizes | ultra: lossy
+auto_step_up             = 0.1      # mode = auto: P(ultra) gained per useful outcome (additive)
+auto_decay               = 0.5      # mode = auto: P(ultra) multiplier per harmful outcome
+auto_p_max               = 0.95     # mode = auto: ceiling on P(ultra)
 context_window_tokens    = 0        # 0 = detect from the transcript
 budget_advice_pct        = 0.7      # advise before expensive calls above this share used (0 = off)
 budget_advice_min_tokens = 1500
@@ -155,11 +157,10 @@ budget_advice_min_tokens = 1500
 # Output and memory
 persona                  = ultra    # off | lite | full | ultra — terse prompt persona
 focus                    = off      # off | adhd — action-first output structure
-auto_compress_md         = true
 buddy                    = true     # the status-line companion
 lang                     = en       # en | pt
 memory_retention_days    = 30
-flag_force               = env      # env | full | off — formatting env vars (NO_COLOR, AI_AGENT, …)
+flag_force               = env      # off | env — formatting env vars (NO_COLOR, AI_AGENT, …). `full` is accepted and means the same as `env`: squeez wrap never changes the command it runs
 ```
 
 All keys and defaults: [`src/config.rs`](src/config.rs).
@@ -180,7 +181,6 @@ Measured on macOS (Apple Silicon). Token count = `chars / 4` (matches Claude's ~
 | `summarize_huge` | 82,257 tk | 467 tk | **-99%** | 37.0 ms |
 | `xcode_build` | 1,881 tk | 17 tk | **-99%** | 268 µs |
 | `go_test_ndjson_failures` | 7,176 tk | 106 tk | **-99%** | 1.1 ms |
-| `read_reread_distant` | 717 tk | 17 tk | **-98%** | 9.9 ms |
 | `rsync_transfer` | 912 tk | 26 tk | **-97%** | 191 µs |
 | `repetitive_output` | 4,692 tk | 134 tk | **-97%** | 371 µs |
 | `pytest_failures` | 3,402 tk | 108 tk | **-97%** | 260 µs |
@@ -201,7 +201,6 @@ Measured on macOS (Apple Silicon). Token count = `chars / 4` (matches Claude's ~
 | `ruff_json_failures` | 1,261 tk | 494 tk | **-61%** | 331 µs |
 | `verbose_app_log` | 4,957 tk | 1,978 tk | **-60%** | 761 µs |
 | `npm_install` | 524 tk | 218 tk | **-58%** | 209 µs |
-| `crosscall_redundancy_3x` | 486 tk | 222 tk | **-54%** | 5.3 ms |
 | `ls_la` | 1,782 tk | 872 tk | **-51%** | 229 µs |
 | `mypy_errors` | 650 tk | 349 tk | **-46%** | 172 µs |
 | `shellcheck_run` | 335 tk | 187 tk | **-44%** | 158 µs |
@@ -220,7 +219,6 @@ Measured on macOS (Apple Silicon). Token count = `chars / 4` (matches Claude's ~
 | `state_first_simulation` | 182 tk | 181 tk | **-1%** | 155 µs |
 | `kubectl_pods` | 1,513 tk | 1,513 tk | **-0%** | 195 µs |
 | `adversarial_dense_json` | 485 tk | 485 tk | **-0%** | 155 µs |
-| `adversarial_reread_tiny` | 4 tk | 4 tk | **-0%** | 7.5 ms |
 
 ### Aggregate
 
@@ -229,7 +227,6 @@ Measured on macOS (Apple Silicon). Token count = `chars / 4` (matches Claude's ~
 | **Total token reduction** | **91.2%** — 229,443 tk → 20,249 tk |
 | Bash output | **-88.7%** |
 | Markdown / context files | **-18.1%** |
-| Wrap / cross-call engine | **-99.2%** |
 | Quality (signal terms preserved) | **46 / 46 pass** |
 | Latency p50 (filter mode) | **1.6 ms** |
 | Latency p95 (incl. wrap/summarize) | **8 ms** |
@@ -275,6 +272,7 @@ It cannot touch the system prompt, skills loaded at session start, the user's ow
 
 ## Platform notes
 
+- **Unix** — `wrap` runs commands under `bash -c` when bash is on PATH, else `sh -c`; the agent writes bash, so bash-only syntax (`{1..3}`, `[[ ]]`, arrays, `<(…)`) works as it does without squeez. `SQUEEZ_SHELL` forces a shell.
 - **Windows** — `wrap` runs commands under `bash -c` (then `sh -c`, then `cmd /C`); the WSL launcher `System32\bash.exe` is skipped; `SQUEEZ_SHELL` forces a shell, `CLAUDE_CODE_GIT_BASH_PATH` is honoured.
 - **Hermes** — plugin at `$HERMES_HOME/plugins/squeez-fallback/`, using `transform_terminal_output`: commands run unchanged and their output goes through `squeez filter`; the full output is kept redacted under `$HERMES_HOME/cache/squeez-raw/`. `SQUEEZ_OUTPUT_MIN_CHARS` (4000) and `SQUEEZ_OUTPUT_DISABLE=1` tune it.
 - **Copilot CLI** — refresh memory by hand with `SQUEEZ_DIR=~/.copilot/squeez squeez init --copilot`.

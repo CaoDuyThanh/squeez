@@ -1,0 +1,167 @@
+[
+  {
+    "from": "because",
+    "to": "b/c",
+    "lang": "en"
+  },
+  {
+    "from": "without",
+    "to": "w/o",
+    "lang": "en"
+  },
+  {
+    "from": "com",
+    "to": "c/",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "para",
+    "to": "p/",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "sem",
+    "to": "s/",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "with",
+    "to": "w/",
+    "lang": "en"
+  },
+  {
+    "from": "between",
+    "to": "btw",
+    "lang": "en"
+  },
+  {
+    "from": "você",
+    "to": "vc",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "argument",
+    "to": "arg",
+    "lang": "en"
+  },
+  {
+    "from": "arguments",
+    "to": "args",
+    "lang": "en"
+  },
+  {
+    "from": "configuration",
+    "to": "config",
+    "lang": "en"
+  },
+  {
+    "from": "directory",
+    "to": "dir",
+    "lang": "en"
+  },
+  {
+    "from": "documentation",
+    "to": "docs",
+    "lang": "en"
+  },
+  {
+    "from": "function",
+    "to": "fn",
+    "lang": "en"
+  },
+  {
+    "from": "funções",
+    "to": "fns",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "parameter",
+    "to": "param",
+    "lang": "en"
+  },
+  {
+    "from": "porque",
+    "to": "pq",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "repository",
+    "to": "repo",
+    "lang": "en"
+  },
+  {
+    "from": "approximately",
+    "to": "~",
+    "lang": "en"
+  },
+  {
+    "from": "também",
+    "to": "tb",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "função",
+    "to": "fn",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "versus",
+    "to": "vs",
+    "lang": "en"
+  },
+  {
+    "from": "por que",
+    "to": "pq",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "argumento",
+    "to": "arg",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "argumentos",
+    "to": "args",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "documentação",
+    "to": "docs",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "diretório",
+    "to": "dir",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "aproximadamente",
+    "to": "~",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "configuração",
+    "to": "config",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "configurações",
+    "to": "configs",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "parâmetro",
+    "to": "param",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "parâmetros",
+    "to": "params",
+    "lang": "pt-BR"
+  },
+  {
+    "from": "repositório",
+    "to": "repo",
+    "lang": "pt-BR"
+  }
+]

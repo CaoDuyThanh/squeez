@@ -1,0 +1,17 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild build -scheme MyApp
+
+Analyze workspace
+SwiftCompile normal arm64 Compiling\ 'ContentView.swift' /Users/dev/projects/MyApp/MyApp/ContentView.swift (in target 'MyApp' from project 'MyApp')
+    cd /Users/dev/projects/MyApp
+    builtin-swiftTaskExecution -- swift-frontend -frontend -c /Users/dev/projects/MyApp/MyApp/ContentView.swift
+
+/Users/dev/projects/MyApp/MyApp/ContentView.swift:12:5: error: cannot find 'counter' in scope
+    counter += 1
+    ^~~~~~~~
+
+** BUILD FAILED **
+
+The following build commands failed:
+	SwiftCompile normal arm64 /Users/dev/projects/MyApp/MyApp/ContentView.swift (in target 'MyApp' from project 'MyApp')
+(1 failure)

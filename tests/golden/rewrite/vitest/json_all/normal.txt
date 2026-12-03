@@ -1,0 +1,53 @@
+ok: 4 | fail: 3 | skipped: 1 | todo: 1 | 0.258s
+/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/math.test.js
+  add › add(1, 2) is 3 1ms
+  add › add(2, 2) is 4 0ms
+/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/pass.test.js
+  basics › adds negatives 0ms
+  basics › adds small numbers 1ms
+skipped: 1
+/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/math.test.js
+  add › skipped for now
+todo: 1
+/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/math.test.js
+  add › still to write
+FAIL /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/broken.test.js
+  ● Test suite failed to run
+Cannot find module './does-not-exist.js' imported from '/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/broken.test.js'
+FAIL /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/math.test.js
+  ● add › add(0, 0) is 1 7ms
+AssertionError: expected +0 to be 1 // Object.is equality
+    at /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/math.test.js:6:23
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:861:59
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at runSuite (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+  ● add › prints and fails 2ms
+AssertionError: expected 5 to be 6 // Object.is equality
+    at /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/math.test.js:15:23
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at runSuite (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runSuite (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+  ● stderr is captured 1ms
+AssertionError: expected 2 to be 3 // Object.is equality
+    at /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/math.test.js:21:21
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at runSuite (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+    at runFiles (file:///tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/node_modules/@vitest/runner/dist/chunk-hooks.js:1787:3)

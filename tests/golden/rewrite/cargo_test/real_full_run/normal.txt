@@ -1,0 +1,2843 @@
+build: test [unoptimized + debuginfo] | 0.03s
+suite: unittests src/lib.rs (target/debug/deps/squeez-bb6190a860abb1f3)
+ok: 973
+commands::benchmark::review_path_tests
+  review_shell_path_is_literal_when_executed_by_bash
+  review_shell_path_preserves_unix_backslashes
+  review_shell_path_quotes_spaces_and_shell_metacharacters
+commands::cloud::tests
+  bare_az_json_condensed_without_flag
+  detects_json_request_flags
+  small_cloud_json_untouched
+  sniff_requires_json_start_and_size
+  summarize_json_preserves_keys_and_ids
+commands::compress_md::locale::tests
+  detect_english_prose
+  detect_falls_back_to_en_when_marker_free
+  detect_follows_the_dominant_half_of_a_mixed_file
+  detect_portuguese_prose
+commands::compress_md::tests
+  count_code_blocks_pairs_fences
+  fenced_code_preserved_verbatim
+  fillers_removed
+  heading_count_unchanged
+  idempotent_on_already_compressed
+  inline_code_preserved
+  integrity_check_on_real_input
+  list_marker_preserved
+  managed_block_survives_compression_verbatim
+  markdown_link_url_preserved
+  pleasantries_removed
+  safe_false_when_url_dropped
+  table_preserved_verbatim
+  text_after_managed_block_is_compressed_again
+  ultra_does_not_touch_code_block
+  ultra_no_longer_substitutes_en_words
+  url_preserved_inline
+commands::compress_output::tests
+  edit_preamble_is_stripped
+  edit_strip_disabled_by_config
+  edit_without_preamble_passes_through
+  empty_input_exits_cleanly
+  json_escape_handles_special_chars
+  no_content_field_exits_cleanly
+  non_read_rewrite_stays_string
+  read_is_never_summarized_even_with_error_marker
+  read_rewrite_is_object_shaped
+  small_content_not_compressed
+  strip_edit_preamble_helper_handles_missing_anchor
+commands::compress_prompt::tests
+  markdown_heavy_prompt_shrinks
+  short_prompt_passes_through_unchanged
+  truncation_appends_notice
+commands::config_cmd::escape_tests
+  surrogate_pair_unescapes_to_the_astral_char
+  values_with_cr_tab_and_control_chars_round_trip_as_valid_json
+commands::config_cmd::tests
+  auto_keys_accept_values_in_zero_one_and_are_written
+  auto_keys_are_readable_with_their_defaults
+  auto_keys_reject_zero_negative_above_one_and_non_numbers
+  schema_covered_by_field_value
+  set_get_round_trips_and_preserves_comments
+  stale_generator_header_is_replaced_on_set
+  validate_accepts_and_normalizes
+  validate_rejects_unknown_and_bad_values
+commands::data_tool::tests
+  jq_drops_empty_lines
+  terraform_drops_unchanged_and_keeps_plan_line
+commands::discover::tests
+  discover_excludes_well_compressed_known_handlers
+  discover_ranks_by_tokens_emitted_descending
+  discover_ranks_generic_heavy
+  discover_ranks_low_reduction_non_generic
+  discover_respects_top_n_cap
+  format_table_handles_empty
+commands::discover_suggest::tests
+  a_literal_seen_in_an_error_is_never_stripped
+  repeated_noise_becomes_strips_and_errors_survive
+commands::doctor::tests
+  a_backslash_path_containing_a_space_is_still_reported
+  a_relative_foreign_command_is_not_blamed_on_squeez
+  drive_qualified_paths_are_still_checked_for_existence
+  duplicate_chain_on_another_host_is_reported
+  healthy_host_registration_is_ok
+  host_never_set_up_yields_no_line
+  is_executable_needs_a_regular_file_with_an_execute_bit
+  lost_registration_on_a_set_up_host_fails
+  missing_script_is_reported
+  non_plain_commands_are_left_alone
+  quoted_forward_slash_command_is_accepted
+  registered_commands_are_collected_from_both_shapes_and_deduped
+  retrieval_check_passes_on_either_route_and_warns_only_when_both_fail
+  unquoted_backslash_command_is_reported_even_when_the_file_exists
+commands::export::tests
+  json_and_otlp_carry_numbers_never_content
+  posts_to_a_plain_http_collector
+commands::filter_packs::tests
+  local_pack_installs_lists_layers_and_removes
+  untested_or_failing_rules_are_refused
+commands::flag_force::tests
+  agent_signal_never_overrides_and_forwards_the_host
+commands::focus::tests
+  adhd_text_is_lang_selected
+  default_is_off
+  from_str_case_insensitive
+  from_str_round_trip
+  from_str_unknown_is_off
+  off_text_is_empty
+commands::gateway_sim::tests
+  counts_hooked_results_and_gateway_savings
+  image_cost_uses_pixels_and_the_diet_rule
+commands::hook::canary::tests
+  current_payloads_pass
+  legacy_tool_result_is_flagged
+  missing_fields_and_garbage_are_flagged
+  records_once_per_session_and_doctor_can_read_it
+commands::hook::lifecycle::tests
+  release_drops_the_oldest_stamp_only
+  session_context_wraps_or_stays_silent
+  settings_check_warns_only_when_squeez_is_absent_from_a_walkable_object
+  subagent_message_becomes_a_tool_result
+commands::hook::shell::tests
+  bypass_strips_any_whitespace_and_guards_skip
+  codex_wraps_every_shell_tool_name_and_nests_the_output
+  copilot_has_no_agent_branch
+  gemini_reads_input_or_cmd_and_answers_top_level
+  risky_commands_are_left_to_the_host
+commands::hook::statusline::tests
+  advisories_recorded_this_session_add_a_segment
+  broken_files_degrade_to_the_bare_name
+  no_session_prints_nothing
+  renders_every_segment_with_python_rounding
+commands::hook::tests
+  bash_guards_and_no_squeez
+  budget_never_overrides_an_explicit_value
+  response_len_covers_real_payload_shapes
+  shell_quote_matches_python_shlex
+  spawn_ceiling_denies_when_full_and_prunes_stale_stamps
+commands::image_diet::tests
+  base64_round_trips
+  reads_png_and_jpeg_dimensions
+  small_images_and_non_mcp_tools_pass_through
+commands::mcp_server::tests
+  extract_id_raw_handles_number
+  extract_id_raw_handles_string
+  extract_id_raw_returns_none_for_notification
+  handle_initialize_returns_protocol_version
+  handle_notification_returns_none
+  handle_tools_call_protocol_returns_payload
+  handle_tools_call_unknown_returns_error
+  handle_tools_list_returns_all_tools
+  handle_unknown_method_returns_error
+  ping_returns_empty_result
+  tool_retrieve_handles_missing_and_bad_keys
+  tool_stash_search_reports_missing_query_and_no_match
+commands::network::tests
+  graphql_error_still_extracted
+  large_json_body_condensed
+  small_json_body_untouched
+commands::persona::tests
+  default_is_ultra
+  from_str_case_insensitive
+  from_str_round_trip
+  from_str_unknown_falls_back_to_default
+  off_text_is_empty
+  ultra_text_contains_ultra_marker
+commands::protocol::tests
+  full_payload_includes_both
+  payload_documents_all_mcp_tools
+  payload_documents_e4_stash_search
+  payload_documents_us001_sig_mode_marker
+  payload_documents_us002_memory_file_warning
+  payload_documents_us003_structured_summary_json
+  payload_under_3kb
+  protocol_is_nonempty
+commands::receipt::tests
+  prices_match_longest_prefix
+  sums_window_and_skips_old_and_summarised_current
+  unknown_model_and_rendering
+commands::retrieve_cmd::tests
+  parses_key_with_optional_slice
+  rejects_missing_key_bad_numbers_and_unknown_flags
+  squeez_bin_is_absolute
+  teach_line_names_the_mcp_tool_and_the_absolute_cli_path
+commands::setup::host_selection_tests
+  flag_list_env_and_default
+commands::text_proc::tests
+  collapses_many_matches_from_same_file
+  passthrough_when_few_matches
+commands::track_result::tests
+  extracts_errors_from_content
+  extracts_paths_from_content_body
+  grep_input_no_panic_on_pattern
+  malformed_json_exits_zero
+  mcp_quota_error_queues_warning_on_second_hit
+  read_input_records_file_path
+  repeated_navigate_queues_screenshot_advisory
+  subagent_big_result_does_not_queue_bash_warning
+  subagent_small_result_no_warning
+  transcript_path_syncs_real_context
+commands::update::tests
+  asset_name_windows_has_exe
+  detect_target_returns_known
+  find_expected_sha_parses_standard_format
+  find_expected_sha_skips_blank_and_comments
+  install_atomic_writes_target
+  verify_sha256_known_vector
+  verify_sha256_mismatch_returns_false
+commands::wrap::tests
+  a_blank_override_is_ignored
+  a_saving_smaller_than_the_marker_is_a_net_loss
+  a_saving_that_clears_both_marker_and_threshold_passes
+  header_is_one_line_and_carries_the_key_only_when_stashed
+  long_or_backslashed_commands_are_staged_for_a_windows_posix_shell
+  noise_strip_and_repeat_collapse_are_lossless_other_transforms_are_not
+  only_cmd_is_a_cmd_shell
+  only_lossy_output_is_stashed_and_only_while_retrieval_is_on
+  ordinary_commands_keep_the_dash_c_argument
+  path_scan_ignores_relative_entries
+  path_scan_returns_none_when_nothing_matches
+  path_scan_skips_the_windows_apps_alias_and_takes_git_bash
+  path_scan_skips_the_wsl_launcher_and_takes_git_bash
+  rooted_covers_both_platforms_regardless_of_host
+  saturating_arithmetic_survives_an_inflating_call
+  squeez_shell_overrides_every_platform
+  squeez_shell_pointing_at_cmd_gets_the_cmd_flag
+  staged_script_holds_the_command_and_is_removed_afterwards
+  staging_is_limited_to_windows_and_to_shells_that_run_script_files
+  the_marker_is_expensive_enough_to_matter
+  unix_always_uses_sh
+  windows_accepts_sh_when_bash_is_absent
+  windows_falls_back_to_cmd_without_a_posix_shell
+  windows_prefers_bash_when_it_is_on_path
+  windows_returns_the_resolved_path_not_the_bare_name
+  wsl_app_execution_alias_stub_is_recognised
+  wsl_launcher_is_recognised
+  zero_threshold_disables_the_gate
+config::wrap_safety_tests
+  auto_step_up_defaults_to_a_tenth
+  bypass_does_not_match_unrelated_compound_command
+  bypass_matches_segment_after_cd_and
+  bypass_matches_segment_after_semicolon
+  bypassed_commands_are_not_wrapped
+  compression_status_reflects_config
+  disabling_wrap_bash_stops_all_wrapping
+  explicit_auto_step_up_in_ini_overrides_the_default
+  ordinary_commands_are_wrapped
+  retired_preservation_keys_are_ignored
+  retired_session_start_compress_key_is_ignored
+  risky_commands_are_not_wrapped
+context::cache::tests
+  corrupted_backslash_runs_heal_on_load
+  from_json_roundtrip_extract_all
+  json_round_trip
+  legacy_dedup_fields_load_and_are_dropped_on_save
+  legacy_header_tag_fields_load_and_are_dropped_on_save
+  normalize_replaces_digits_paths_hex
+  normalize_url_path_strips_scheme_query_and_www
+  note_files_dedup_and_caps
+  old_context_json_without_shot_fields_loads_clean
+  queue_warning_sanitizes_dedups_and_drains
+  quota_error_detection
+  real_ctx_tokens_survives_roundtrip
+  record_call_drops_oldest_at_33rd
+  record_screenshot_silent_outside_window_and_when_disabled
+  record_screenshot_warns_once_within_window
+  save_load_round_trip_via_disk
+  windows_paths_survive_repeated_round_trips_unchanged
+context::factsheet::tests
+  all_digit_token_is_large_int_not_hex
+  bulk_versions_are_noise_but_opaque_ids_survive
+  caps_at_max_facts
+  caps_joined_length
+  dedups_exact_duplicates
+  deterministic_across_runs
+  empty_input_empty_vec
+  extracts_git_sha
+  extracts_uuid
+  extracts_version_and_ticket_and_large_int
+  hex_requires_a_digit
+  rejects_small_numbers_and_plain_words
+  scan_capped_at_256kib
+  substring_collapse_keeps_most_specific
+  trims_surrounding_punctuation
+context::hash::tests
+  different_inputs_differ
+  empty_input_is_offset_basis
+  jaccard_disjoint_is_zero
+  jaccard_identical_is_one
+  jaccard_one_token_changed_is_high
+  known_vector
+  shingle_minhash_is_sorted_and_capped
+  shingle_minhash_is_whitespace_invariant
+  shingle_minhash_matches_reference
+  shingle_minhash_short_text_is_empty
+  short_hex_length
+context::intensity::tests
+  default_200k_window_is_assumed
+  default_budget_floors_at_modern_window
+  default_mode_is_normal
+  floors_enforced
+  observed_long_window_is_proven_not_assumed
+  pinned_window_is_never_assumed
+  scale_normal_is_identity
+  scale_ultra_shrinks_caps_to_thirty_percent
+  ultra_mode_selects_ultra
+  window_override_replaces_budget_formula
+context::retrieve::tests
+  clean_content_still_round_trips_through_store_guarded
+  fetch_credited_credits_origin_once_through_the_shared_path
+  first_retrieve_credits_origin_once
+  identical_content_is_content_addressed
+  prune_keeps_fresh_blobs
+  prune_removes_expired_blobs_and_reports_stats
+  rejects_path_traversal_and_bad_ids
+  retrieve_checked_detects_corruption
+  retrieve_checked_returns_found_for_intact_blob
+  retrieve_checked_returns_not_found_for_missing_id
+  sensitive_dotenv_body_is_not_stashed
+  sensitive_private_key_is_not_stashed
+  squeez_retrieval_commands_are_recognised_wherever_the_binary_lives
+  store_then_retrieve_round_trips
+context::sensitive::tests
+  detects_aws_access_key
+  detects_aws_secret_line
+  detects_bearer_token
+  detects_dotenv_bulk_secrets
+  detects_github_pat_classic
+  detects_github_pat_fine_grained
+  detects_openai_style_key
+  detects_private_key_block
+  detects_slack_bot_token
+  ignores_akia_prefix_too_short
+  ignores_clean_env_dump
+  ignores_ordinary_prose
+  ignores_prose_ending_in_sk_dash
+  ignores_single_dotenv_secret_line
+  path_denylist_flags_dotenv_cat
+  path_denylist_flags_ssh_key_paths
+  path_denylist_ignores_unrelated_commands
+  path_denylist_still_matches_dotenv_example
+  scan_cap_ignores_secrets_past_64kb
+context::single_file::tests
+  a_code_file_yields_its_top_level_signatures_only
+  a_file_under_the_threshold_is_untouched
+  a_large_changelog_becomes_head_outline_and_tail
+  outline_is_capped_and_says_how_many_it_left_out
+  unknown_extension_keeps_head_and_tail_with_no_outline
+  viewed_path_finds_one_file_and_refuses_the_rest
+context::stash_index::tests
+  index_round_trips
+  ranks_by_frequency
+  remove_index_deletes_sidecar
+  search_finds_term_overlap
+  search_ranks_more_relevant_higher
+  search_returns_empty_for_unrelated_query
+  stopwords_and_noise_excluded
+context::transcript::tests
+  cache_ratio_extracts_cache_read_and_io
+  cache_ratio_returns_none_when_no_data
+  cache_ratio_skips_sidechain
+  detect_model_skips_sidechains_and_takes_latest
+  detect_window_reads_model_from_last_assistant
+  detect_window_skips_sidechain_and_handles_missing
+  extracts_last_assistant_usage
+  identity_record_proves_1m_where_message_model_cannot
+  identity_scan_ignores_quoted_transcript_json
+  identity_scan_takes_the_newest_record
+  infer_window_promotes_on_observed_ceiling
+  input_tokens_does_not_match_cache_keys
+  missing_file_returns_none
+  no_assistant_usage_returns_none
+  reads_tail_of_real_file
+  skips_sidechain_records
+  window_for_model_detects_1m_and_default
+  window_for_model_reads_marketing_name_marker
+  window_for_model_treats_fable_family_as_native_1m
+economy::advisories::tests
+  age_picks_the_coarsest_unit_that_fits
+  cache_idle_needs_the_threshold_and_a_nonzero_setting
+  cache_ratio_needs_size_and_a_fifty_times_ratio
+  classify_maps_each_observer_warning_and_defaults_to_other
+  decode_rejects_malformed_lines
+  doctor_line_counts_by_kind
+  encode_decode_round_trips_quotes_newlines_and_unicode
+  record_appends_and_skips_a_repeat_of_the_newest_same_kind
+  record_keeps_only_the_newest_entries_past_the_cap
+  status_report_lists_newest_first_and_respects_the_limit
+  statusline_segment_is_silent_when_nothing_is_recorded
+  subagent_size_needs_a_nonzero_threshold_and_an_excess
+  this_session_counts_from_the_session_start_and_zero_means_all
+economy::agent_tracker::tests
+  format_costs_empty
+  format_costs_with_entries
+  is_agent_tool_negative
+  is_agent_tool_positive
+  warning_above_threshold
+  warning_below_threshold_returns_none
+economy::auto_mode::tests
+  a_damaged_file_loads_fresh_and_never_panics
+  a_fresh_command_is_normal_99_percent_of_the_time
+  a_normal_output_retrieve_changes_nothing
+  a_retrieve_inside_the_window_is_harmful
+  an_ultra_outcome_resolves_useful_after_the_window
+  choose_at_the_boundaries
+  choose_follows_its_probability_on_a_seeded_stream
+  context_usage_is_not_an_input
+  keys_are_per_program_otherwise
+  keys_are_per_subcommand_for_subcommand_tools
+  learning_stays_within_its_bounds
+  normal_calls_never_change_p
+  state_round_trips_through_the_file
+  summary_lists_busiest_keys_first
+  useful_raises_and_harmful_decays_faster
+economy::budget::tests
+  grep_budget_enabled
+  read_budget_disabled_when_zero
+  read_budget_enabled
+  read_budget_enabled_by_default
+  unknown_tool_returns_none
+economy::budget_advisor::tests
+  once_per_handler_per_session
+  speaks_only_when_full_and_expensive
+economy::burn_rate::tests
+  accounts_for_used_tokens
+  all_zero_window_returns_none
+  format_header
+  grep_tokens_count_toward_used
+  median_is_stable_against_outliers
+  no_warning_when_plenty_of_budget
+  predicts_with_three_entries
+  pressure_warning_when_low
+  real_context_overrides_squeez_counters
+  returns_none_with_few_entries
+  returns_zero_when_budget_exhausted
+economy::calibrate::tests
+  aggressive_profile_selection
+  balanced_config_omits_zero_budgets
+  balanced_profile_selection
+  config_generation
+  conservative_profile_selection
+  merge_preserves_user_keys_and_updates_calibrated
+economy::efficiency::tests
+  format_output
+  half_agent_overhead
+  no_compression
+  overall_is_weighted_average
+  perfect_compression
+  zero_calls
+economy::enterprise::tests
+  bedrock_beats_otel_when_both_set
+  detects_bedrock_via_region_var
+  detects_bedrock_via_use_flag
+  detects_otel_via_endpoint
+  detects_vertex_via_project_id
+  detects_vertex_via_use_flag
+  empty_env_means_no_enterprise
+  falsy_use_flag_is_not_enterprise
+  init_banner_changes_with_prior_savings
+  pricing_math_matches_published_rates
+economy::handler_stats::tests
+  cap_at_max_handlers_keeps_the_newest_name
+  empty_stats_format_message
+  format_table_calls_out_under_and_over_performers
+  full_table_evicts_the_least_called_name
+  load_missing_file_is_empty
+  record_accumulates_existing_handler
+  record_inserts_new_handler
+  retrieves_persist_pad_and_rate
+  round_trip_persistence
+  rows_sorted_by_calls_desc
+  savings_bp_computed_correctly
+economy::nudge::tests
+  cmd_repeat_threshold_only_for_expensive_commands
+  error_fingerprint_collapses_paths_and_digits
+  error_threshold_emits_once
+  file_mod_threshold_counts_writes_only
+  no_nudge_below_threshold
+  non_quota_content_never_warns
+  nudge_disabled_short_circuits
+  path_prefix_stripped_in_cmd_name
+  quota_disabled_via_zero_threshold
+  quota_error_warns_at_threshold_once
+  quota_warning_collapses_variant_messages
+economy::preservation::tests
+  extracts_rust_error_anchors
+  extracts_test_verdicts
+  extracts_typescript_paren_position
+  full_preservation_when_identical
+  no_anchors_means_trivially_preserved
+  partial_preservation_for_partial_compression
+  rejects_urls_and_versions
+  risk_flag_triggers_only_on_high_reduction_and_low_preservation
+  zero_preservation_when_stripped
+filter::tests
+  assignment_statements_before_the_command_are_skipped
+  dispatch_and_handler_agree_after_an_assignment_statement
+  dispatch_name_follows_the_effective_segment
+  env_prefixed_terraform_reaches_the_terraform_branch
+  pipeline_dispatches_on_a_safe_final_stage
+  pipeline_keeps_the_producer_when_the_tail_is_not_safe
+  state_builtins_and_subshell_openers_are_skipped
+  wrapper_with_own_flags_is_left_alone
+  wrappers_peel_until_stable
+filter_dsl::tests
+  filters_with_no_tests_excluded_from_reports
+  find_for_command_none_when_no_match
+  find_for_command_prefers_longest_match
+  glob_match_modes
+  ignores_directives_before_any_section
+  inline_tests_pass_and_fail_reported
+  match_line_unless_guard_prevents_swallowing_errors
+  max_lines_caps_and_annotates
+  on_empty_substitutes_when_pipeline_empties_input
+  parses_replace_and_match_line_with_unless
+  parses_section_header_and_stages
+  pipeline_strips_ansi_then_filters_then_heads
+  truncate_line_at_drops_marker_and_tail
+  unknown_directive_skipped_not_fatal
+hosts::claude_code::teach_gate_tests
+  persona_off_and_focus_off_still_writes_the_teach_line_when_squeez_is_on
+  persona_on_block_carries_the_teach_line
+  squeez_off_with_persona_and_focus_off_writes_nothing
+hosts::codex::tests
+  a_launcher_path_with_a_space_is_quoted_once
+  launcher_names_git_bash_and_the_script_by_absolute_path
+  unix_hook_commands_stay_bash_plus_script
+  windows_hook_commands_are_the_launchers
+hosts::hermes::tests
+  a_literal_tilde_is_expanded_not_taken_as_a_directory_name
+  default_location_is_used_when_hermes_home_is_unset_or_blank
+  hermes_home_overrides_the_default_location
+  manifest_declares_required_fields
+  name_is_hermes
+  plugin_registers_the_output_hook_not_a_command_rewrite
+  the_adapter_reads_the_variable_called_hermes_home
+hosts::memory_file::strip_squeez_block_tests
+  passes_a_file_without_a_block_through_unchanged
+  removes_the_block_from_inside_an_existing_file
+hosts::memory_file::tests
+  absent_file_reads_as_empty_and_is_created
+  commit_refuses_a_block_only_result_and_keeps_the_file
+  commit_refuses_when_the_file_appeared_since_open
+  commit_refuses_when_the_file_changed_since_open
+  commit_replaces_content_and_leaves_no_temp_file
+  concurrent_injects_never_lose_content_outside_the_block
+  dangling_symlink_is_an_error_and_is_not_replaced
+  dropped_content_ignores_block_changes_and_blank_lines
+  dropped_content_keeps_text_after_an_unterminated_block
+  dropped_content_names_the_first_missing_line
+  dropped_content_rejects_rules_moved_inside_the_block
+  legacy_inject_loses_content_under_the_same_load
+  lock_file_sits_beside_the_target_and_stays_empty
+  non_utf8_file_is_an_error_and_stays_byte_identical
+  outside_block_survives_multibyte_text_right_after_the_end_marker
+  readers_never_see_a_truncated_file
+  refusal_is_logged
+  review_ambiguous_markers_are_refused_without_modification
+  review_readonly_file_is_not_replaced
+  review_refusal_never_discloses_owner_text
+  review_temp_collision_never_deletes_an_unowned_file
+  review_ten_megabytes_crlf_unicode_and_bom_survive
+  review_unix_permissions_are_preserved
+  second_writer_waits_then_times_out_and_gets_in_after_release
+  stale_temp_files_are_swept_and_fresh_ones_are_left
+  symlink_is_written_through_not_replaced
+  unchanged_content_is_not_rewritten
+  unreadable_path_is_an_error_and_nothing_is_written
+  waiting_writer_sees_the_first_writers_result
+hosts::memory_size::tests
+  disabled_when_limit_zero
+  estimate_tokens_chars_div_4
+  no_warning_for_small_content
+  squeez_block_not_counted
+  squeez_block_stripped_then_large_user_content_warns
+  warning_for_large_content
+hosts::opencode::tests
+  migrate_carries_config_into_an_existing_store_that_lacks_one
+  migrate_moves_the_whole_legacy_store
+  migrate_never_overwrites_the_new_store_config
+  migrate_without_a_legacy_store_creates_nothing
+hosts::pi::tests
+  split_frontmatter_extracts_yaml_block
+  split_frontmatter_no_frontmatter
+  split_frontmatter_only_opening_delimiter
+hosts::settings_json::tests
+  audit_separates_managed_user_and_foreign_hooks
+  buddy_entry_does_not_satisfy_squeez_check
+  core_entry_satisfies_squeez_check_only
+  ensure_arr_replaces_non_array_value
+  ensure_hook_is_idempotent
+  load_rejects_malformed_json_instead_of_overwriting
+  load_strips_utf8_bom
+  managed_hook_still_upgrades_beside_a_user_hook
+  only_a_command_naming_squeez_counts_as_a_user_squeez_hook
+  strip_keeps_foreign_hooks
+  strip_removes_event_key_when_emptied
+  user_maintained_squeez_hook_is_not_doubled
+  write_atomic_backs_up_previous_contents
+hosts::tests
+  bash_wrap_flag_round_trips
+  find_returns_claude_code
+  find_returns_hermes
+  find_returns_none_for_unknown
+  hosts_with_an_instructions_file_own_the_persona_channel
+  nothing_to_inject_leaves_the_channel_free
+json_util::tests
+  test_extract_all_array_trailing_backslash
+  test_extract_all_arrays
+  test_extract_all_basic
+  test_extract_all_roundtrip_context
+  test_extract_all_trailing_backslash_no_panic
+  test_extract_str_array_comma_in_value
+  test_split_json_array_comma_in_string
+json_util::value_tests
+  compact_round_trips
+  handles_escaped_strings_and_unicode
+  malformed_input_returns_none_not_panic
+  missing_key_returns_none
+  parses_nested_objects_and_arrays
+  surrogate_pair_escape_decodes_to_one_char
+memory::tests
+  effective_ts_uses_valid_to_when_set
+  jsonl_round_trip_with_temporal_columns
+  legacy_jsonl_without_columns_loads_with_defaults
+  test_index_maintained_on_write
+  test_prune_uses_binary_search
+  test_read_last_n_empty_file
+  test_read_last_n_fewer_than_n
+  test_read_last_n_tail_only
+  test_rebuild_index
+rewrite::biome::tests
+  a_configuration_diagnostic_is_not_parsed
+  a_footer_that_disagrees_is_not_parsed
+  a_header_without_a_message_is_not_parsed
+  matches_biome_check_and_lint_only
+  normal_round_trips_through_the_decoder
+  parses_violations_severity_and_fixable
+rewrite::bundle_install::tests
+  a_failure_has_no_summary_and_names_the_gem
+  matches_bundle_install_only
+  normal_round_trips_through_the_decoder
+  parses_gems_and_the_summary
+  plain_text_and_unknown_shapes_are_not_parsed
+rewrite::cargo_build::tests
+  a_finished_line_of_minutes_is_read_as_the_build_time
+  a_footer_that_disagrees_with_the_blocks_is_not_decoded
+  a_success_without_a_finished_line_is_not_parsed
+  an_unknown_top_level_line_is_not_parsed
+  cargos_summary_stays_verbatim_when_the_footer_cannot_rebuild_it
+  file_of_drops_the_line_and_column
+  matches_build_check_and_clippy_with_a_toolchain_or_flags
+  normal_layout_folds_registry_crates_and_keeps_the_failure_summary
+  normal_layout_groups_by_file_and_carries_cargos_summary_in_the_footer
+  parses_a_failure_without_a_finished_line
+  parses_the_success_summary_and_the_local_crate
+  primary_label_is_the_text_after_the_carets
+  registry_crates_are_folded_into_a_count
+  the_normal_layout_round_trips_through_the_decoder
+rewrite::cargo_test::tests
+  a_build_that_takes_minutes_is_parsed_as_cargo_prints_it
+  a_compile_error_is_not_parsed
+  a_compiler_diagnostic_inside_a_suite_is_still_refused
+  a_count_that_disagrees_with_the_test_lines_is_not_parsed
+  a_line_a_child_process_printed_inside_a_suite_is_output_not_a_refusal
+  a_status_split_by_a_child_process_line_is_still_the_test_status
+  an_ignored_test_with_a_reason_counts_as_ignored
+  dropping_a_compiled_crate_from_the_normal_output_fails_the_oracle
+  every_compiled_crate_is_listed_in_order_with_its_path
+  matches_cargo_test_with_a_toolchain_or_flags
+  normal_groups_names_by_module_and_keeps_every_fact
+  normal_round_trips_through_the_decoder
+  parses_a_passing_run_with_a_doc_suite
+  parses_failures_with_their_blocks_verbatim
+  ultra_failure_matches_the_spec_form
+  ultra_keeps_stray_output_only_next_to_a_failure
+  ultra_success_is_one_line
+rewrite::cat_view::tests
+  a_viewer_error_and_a_multi_file_command_are_not_this_family
+  garbage_with_no_viewer_is_not_parsed
+  normal_is_the_file_verbatim
+  ultra_is_the_t260_view_for_a_long_file_and_the_file_for_a_short_one
+rewrite::columns::tests
+  a_command_with_double_spaces_in_an_argument_keeps_its_tail_byte_for_byte
+  a_double_space_inside_the_last_column_is_copied_verbatim
+  a_duration_is_seconds_or_cargos_minutes_form
+  a_message_with_double_spaces_is_kept_byte_for_byte_in_kubectl_events
+  a_row_whose_tail_starts_elsewhere_stays_raw
+  a_row_with_an_empty_column_is_not_rewritten
+  a_single_space_inside_a_cell_is_part_of_the_cell
+  a_tab_inside_a_value_is_kept_as_it_was
+  column_output_is_never_longer_than_its_input
+  kubectl_fixture_keeps_every_value_in_order
+  lines_with_another_cell_count_stay_exactly_as_they_were
+  ls_fixture_keeps_every_value_in_order
+  padded_columns_lose_their_padding_and_keep_every_cell
+  prose_without_columns_is_left_alone
+  ps_fixture_keeps_every_value_in_order
+  repeat_tag_lines_are_never_rewritten
+rewrite::curl::tests
+  a_json_array_body_shows_its_length_and_first_three_items
+  an_html_body_gives_its_title_and_text_length
+  body_only_output_is_the_body_in_both_levels
+  curl_errors_and_wget_are_not_parsed
+  status_headers_and_body_are_read_and_kept_in_normal
+  ultra_gives_status_type_size_and_the_json_shape_with_three_items
+rewrite::docker_build::tests
+  a_failed_step_is_an_error_status_with_the_error_region
+  a_step_line_after_the_error_region_is_not_understood
+  matches_docker_build_only
+  normal_round_trips_through_the_decoder
+  parses_steps_status_and_outputs
+  plain_text_is_not_parsed
+rewrite::docker_table::tests
+  a_header_without_its_columns_is_not_parsed
+  a_table_that_does_not_fit_docker_layout_is_kept_in_ultra_as_in_normal
+  a_wide_cjk_command_keeps_the_tab_layout_in_normal
+  docker_images_list_repository_tag_and_size
+  normal_is_one_tab_between_cells_and_the_last_cell_is_kept
+  ultra_gives_the_count_and_name_image_status_ports_per_container
+rewrite::dpkg::tests
+  a_dashed_line_that_does_not_match_the_cells_is_not_this_layout
+  a_row_with_fewer_cells_or_no_rows_is_not_this_layout
+  matches_dpkg_list_only
+  the_listing_is_read_and_its_normal_layout_drops_the_legend_and_the_dashes
+  ultra_counts_the_states_and_lists_the_installed_and_the_problem_packages
+rewrite::dsl_pack::tests
+  normal_is_the_output_and_ultra_is_the_rule
+  only_the_three_tools_with_a_shipped_rule_match
+rewrite::du_df::tests
+  a_header_only_df_table_is_its_header_in_normal_and_no_filesystem_in_ultra
+  a_line_of_another_shape_is_not_parsed
+  df_is_the_column_rule_and_the_ultra_ranks_by_size
+  du_keeps_every_entry_in_order_with_one_space
+  matches_du_and_df_only
+rewrite::env_listing::tests
+  a_command_to_run_is_not_a_listing_and_other_text_is_not_parsed
+  a_non_path_name_needs_three_repeats
+  a_value_beginning_an_entry_with_equals_is_left_alone
+  a_value_with_double_spaces_is_kept_byte_for_byte_in_normal
+  empty_entries_count_as_positions_and_are_never_replaced
+  expand_undoes_back_references
+  repeats_become_the_position_of_the_first_occurrence
+  ultra_is_the_count_and_the_keys_only
+rewrite::eslint::tests
+  a_diagnostic_without_a_rule_is_not_guessed
+  a_footer_that_disagrees_is_not_parsed
+  matches_eslint_launchers_only
+  normal_round_trips_through_the_decoder
+  parses_stylish_and_checks_the_footer
+  plain_text_is_not_parsed
+  ultra_groups_by_rule_with_errors_first
+rewrite::find_paths::tests
+  errors_and_indented_lines_are_not_parsed
+  normal_groups_by_directory_in_first_appearance_order
+  split_and_join_are_inverse_for_nested_and_root_paths
+  the_normal_layout_reads_back_to_the_same_paths
+  ultra_counts_the_paths_and_names_the_busiest_directories
+rewrite::generic::tests
+  a_failure_line_keeps_one_line_of_context_with_its_number
+  head_and_tail_are_kept_and_the_middle_is_skipped
+  matches_are_capped_and_the_rest_is_counted
+  normal_is_the_lossless_pass
+  short_output_is_returned_whole
+rewrite::git_common::tests
+  capped_counts_the_rest
+  short_and_hex
+  subcommand_skips_launchers_and_global_options
+rewrite::git_diff::tests
+  a_large_file_is_only_its_stat_line_in_ultra
+  a_patch_log_of_two_commits_is_summarised_per_commit_in_ultra
+  files_hunks_and_binary_are_read
+  normal_gives_the_per_file_header_and_keeps_every_line
+  normal_round_trips_through_the_decoder
+  rename_is_old_arrow_new
+  show_header_and_stat_only_forms
+  ultra_gives_a_stat_line_and_the_hunks_of_small_files
+  unknown_shapes_are_not_parsed
+rewrite::git_log::tests
+  a_blank_message_line_before_an_indented_line_is_message_and_a_separator_is_not
+  a_commit_round_trips_through_the_layout
+  a_day_git_prints_without_padding_is_rebuilt_the_same_way
+  a_wrong_weekday_is_not_read
+  the_oneline_and_custom_formats_are_not_this_layout
+  the_shared_facts_hold_for_the_whole_message
+  two_pairs_get_ids_and_each_hash_line_ends_with_its_id
+  weekday_follows_from_the_date
+rewrite::git_ops::tests
+  add_success_is_empty_and_rebase_success_lists_the_commits
+  commit_success_is_one_line_with_its_summary
+  fetch_lists_the_moved_refs
+  merge_conflict_is_a_failure_and_ultra_keeps_conflict_and_abort_lines
+  normal_round_trips_through_the_decoder
+  nothing_to_commit_and_pathspec_errors_are_failures
+  pull_fast_forward_keeps_its_stat_and_is_one_line_in_ultra
+  push_rejected_is_a_failure_verbatim_and_its_errors_in_ultra
+  push_success_is_one_line_per_ref_and_one_line_in_ultra
+  unknown_shapes_are_not_parsed
+rewrite::git_refs::tests
+  a_worktree_row_with_the_plus_marker_is_a_branch_row
+  branch_listing_is_verbatim_in_normal_and_summarised_in_ultra
+  detached_branch_and_one_branch
+  facts_read_the_normal_layout_the_same_as_the_raw_one
+  only_listings_match_and_garbage_is_not_parsed
+  stash_list_counts_and_caps_at_ten
+  tag_list_is_one_line_in_ultra_with_its_names
+rewrite::git_status::tests
+  clean_tree_is_one_line_in_ultra
+  conflict_state_keeps_codes_and_lists_the_paths_in_ultra
+  normal_is_the_header_then_sections_without_hints
+  normal_round_trips_through_the_decoder
+  parser_returns_none_on_an_unknown_shape
+  parses_head_tracking_and_each_section
+  rebase_detached_and_unborn_states_are_read
+  ultra_is_one_header_line_with_counts_and_conflicted_paths
+rewrite::go_test::tests
+  a_trailing_line_after_the_last_result_is_not_parsed
+  matches_go_test_but_not_grep
+  normal_round_trips_through_the_decoder
+  parses_packages_tests_and_owned_output
+  plain_text_is_not_parsed
+  project_frames_skip_the_toolchain
+  ultra_names_the_failing_test_and_skips_the_implied_parent
+rewrite::golangci_lint::tests
+  an_unknown_line_is_not_parsed
+  matches_golangci_run_only
+  normal_round_trips_through_the_decoder
+  parses_issues_with_their_frames
+rewrite::gradle_mvn::tests
+  gradle_failed_task_is_kept
+  matches_gradle_and_maven_only
+  maven_failure_lists_the_error_the_reason_and_the_time
+  needs_a_result_line
+  normal_round_trips_through_the_decoder
+  task_progress_is_dropped_and_success_is_one_line_with_the_time
+rewrite::grep::tests
+  a_grep_with_context_or_no_matches_is_not_parsed
+  a_shared_directory_is_printed_once_and_the_headings_are_relative
+  a_short_shared_directory_that_does_not_pay_for_the_marker_is_not_printed
+  match_line_splits_path_line_and_text
+  matches_grep_and_rg_only
+  normal_groups_by_file_in_first_appearance_order_and_keeps_every_match
+  normal_round_trips_through_the_decoder
+  only_a_first_line_in_dir_is_the_marker
+  the_marker_is_read_back_into_full_headings
+  the_shared_directory_is_whole_directory_names_only
+  ultra_counts_files_and_lists_five_numbers_then_the_rest
+  ultra_text_is_shown_only_for_the_top_ten_files
+rewrite::jest::tests
+  a_failed_count_that_disagrees_with_the_blocks_is_not_parsed
+  absolute_files_with_no_common_prefix_are_kept_whole
+  launchers_are_skipped_when_matching
+  normal_round_trips_through_the_decoder
+  parses_a_failing_block_and_its_footer
+  plain_text_is_not_parsed
+  relative_paths_are_unchanged
+  several_absolute_files_share_their_common_prefix
+  short_paths_are_never_shortened_past_the_last_two_components
+  single_absolute_file_keeps_its_last_two_components
+  ultra_gives_id_location_and_the_expect_lines
+rewrite::journal::tests
+  a_continuation_that_starts_with_a_time_or_a_marker_is_not_factored
+  a_date_or_host_change_keeps_the_whole_listing_as_it_is
+  a_message_that_starts_with_the_marker_text_is_a_row_not_a_marker
+  a_reboot_separator_is_not_a_row_and_passes_through
+  an_empty_or_no_row_listing_is_logs_tail_normal
+  the_date_is_everything_before_the_time_even_with_a_padded_day
+  the_default_format_matches_and_the_other_outputs_do_not
+rewrite::json_data::tests
+  a_uniform_flat_array_becomes_toon_in_normal_and_round_trips
+  an_object_or_a_nested_array_is_kept_verbatim_in_normal
+  text_is_not_json_and_is_not_parsed
+  toon_facts_equal_the_raw_facts
+  ultra_is_the_shape_of_an_object_and_the_first_items_of_an_array
+rewrite::key_value::tests
+  a_line_without_a_colon_or_with_a_table_key_is_not_this_layout
+  hostnamectl_ultra_is_one_line_and_a_missing_key_gives_the_generic_one
+  only_the_three_commands_without_options_match
+  the_indent_goes_and_one_space_follows_the_colon
+rewrite::kubectl_get::tests
+  a_table_without_name_and_status_is_not_parsed
+  non_ready_items_come_first_with_name_status_restarts_and_age
+  normal_keeps_the_cells_one_tab_apart
+rewrite::logs_tail::tests
+  a_problem_line_in_the_tail_is_not_repeated
+  a_run_of_identical_lines_is_one_line_with_its_count
+  facts_read_the_run_counts_back
+  only_docker_and_kubectl_logs_and_journalctl_match
+  ultra_is_the_problem_lines_with_their_numbers_then_the_last_thirty
+rewrite::ls_listing::tests
+  a_device_size_is_one_field
+  a_line_the_parser_cannot_read_is_kept_verbatim_in_ultra
+  a_name_with_double_spaces_is_kept_byte_for_byte
+  a_row_of_another_shape_is_not_parsed
+  an_empty_directory_is_one_word_in_ultra
+  an_unparsable_row_makes_the_listing_padding_only
+  differing_owners_are_not_factored
+  human_units
+  octal_rule_covers_the_special_bits
+  only_long_listings_match
+  render_is_never_larger_than_the_input
+  the_common_owner_is_printed_once_on_the_total_line
+  ultra_lists_directories_first_with_subdirectory_counts_and_files_with_sizes
+rewrite::lsblk::tests
+  a_middle_cell_that_is_empty_or_a_value_between_columns_is_not_this_layout
+  matches_lsblk_only
+  the_tree_is_kept_and_the_cells_are_one_space_apart
+  the_ultra_drops_the_numbers_and_summarises_the_loops
+rewrite::make_gcc::tests
+  a_footer_that_disagrees_with_the_diagnostics_is_not_decoded
+  a_warning_without_a_flag_is_grouped_by_its_message
+  cmake_progress_without_a_file_is_dropped_and_a_file_is_kept
+  matches_the_compilers_and_make_behind_a_cd_or_env
+  parses_diagnostics_with_and_without_a_location
+  plain_text_is_not_parsed
+  the_normal_rendering_round_trips_through_the_decoder
+  ultra_failure_lists_each_error_then_the_make_line_and_no_more
+  ultra_success_is_one_line_without_warnings
+  ultra_success_with_warnings_groups_them_and_names_the_location
+rewrite::mount_table::tests
+  a_line_of_another_shape_refuses_the_listing
+  block_devices_keep_device_dir_fs_and_the_first_option_in_printed_order
+  matches_mount_only
+  the_sample_normal_is_the_header_and_one_line_per_mount
+  the_sample_ultra_counts_the_pseudo_filesystems_and_says_no_block_devices
+rewrite::mypy::tests
+  a_footer_that_disagrees_is_not_parsed
+  matches_mypy_only
+  normal_round_trips_through_the_decoder
+  parses_errors_notes_and_the_footer
+  unknown_shape_is_not_parsed
+rewrite::nextest::tests
+  a_count_that_disagrees_with_the_status_lines_is_not_parsed
+  matches_nextest_run_but_not_cargo_test
+  normal_round_trips_through_the_decoder
+  parses_entries_blocks_and_summary
+  ultra_is_summary_then_the_location_and_the_message
+  unknown_text_in_the_body_is_not_parsed
+rewrite::npm_install::tests
+  a_summary_with_an_error_is_not_understood
+  matches_install_commands_of_the_four_tools
+  normal_round_trips_through_the_decoder
+  parses_npm_summary_and_notices
+  plain_text_is_not_parsed
+  pnpm_packages_block_and_directs
+  ultra_failure_shows_the_package_and_the_message
+  up_to_date_has_zero_counts_and_no_total_is_allowed
+rewrite::paths::tests
+  a_command_word_names_its_program_with_or_without_a_directory
+  the_shared_directory_is_cut_at_a_slash
+rewrite::pip_install::tests
+  matches_pip_and_uv_install_commands
+  no_match_failure_names_the_requirement
+  pip_install_and_already_satisfied
+  plain_text_and_unknown_shapes_are_not_parsed
+  uv_phases_sum_into_one_time_and_plus_minus_lines_make_updates
+rewrite::pip_list::tests
+  a_header_only_table_keeps_its_dashes_line
+  a_row_that_does_not_rebuild_makes_the_table_none
+  an_empty_middle_cell_is_not_this_layout
+  an_empty_pip_list_is_not_a_table_so_the_family_leaves_it_alone
+  empty_output_is_not_a_table
+  padding_is_collapsed_and_an_implied_dashes_line_goes
+  the_dashes_line_goes_when_the_rows_imply_it_and_not_otherwise
+  the_matched_commands_are_the_list_in_the_columns_format_only
+rewrite::ps_table::deleted_rows
+  continuation_line_is_not_a_process_row
+  row_with_fewer_cells_than_header_is_not_understood
+rewrite::ps_table::tests
+  a_long_command_is_cut_at_sixty_characters_with_a_marker_in_ps_aux_and_ps_ef
+  a_zombie_is_a_process_and_a_plain_ps_is_not_parsed
+  an_empty_command_cell_is_still_summarised
+  ef_kernel_threads_are_counted_not_listed_and_ranked_by_time
+  matches_ps_only
+  pid_comm_has_no_user_and_lists_the_first_eight_in_order
+  plain_ps_and_bad_rows_are_not_parsed
+  the_command_keeps_its_double_spaces
+  the_empty_command_row_is_summarised_through_the_family_render
+  ultra_is_the_count_then_the_top_processes_by_cpu
+rewrite::pytest::tests
+  a_count_that_disagrees_with_the_statuses_is_not_parsed
+  a_summary_of_a_minute_or_more_is_read_with_its_clock
+  matches_pytest_commands
+  normal_round_trips_through_the_decoder
+  parses_statuses_reasons_and_blocks
+  plain_text_is_not_parsed
+  ultra_is_summary_then_the_assertion_and_location
+rewrite::ruff::tests
+  a_footer_that_disagrees_is_not_parsed
+  matches_ruff_check_only
+  normal_round_trips_through_the_decoder
+  parses_violations_with_fixable_marker
+  passing_run_is_a_trailer_only
+  unknown_shape_is_not_parsed
+rewrite::shellcheck::tests
+  a_finding_without_a_caret_is_not_parsed
+  matches_shellcheck_only
+  normal_round_trips_through_the_decoder
+  parses_findings_with_their_frames
+  text_before_the_first_finding_is_not_parsed
+rewrite::tests
+  other_file_location_keeps_the_full_form
+  registry_maps_cargo_test_and_cargo_build
+  rendering_is_never_larger_than_the_cleaned_input
+  same_file_location_prints_only_the_line
+  suite_level_failure_drops_a_line_one_or_unknown
+  unmatched_command_has_no_rendering
+  unparsable_output_falls_back_to_generic_without_panicking
+rewrite::top_batch::tests
+  a_locale_decimal_comma_is_kept_as_printed
+  a_second_frame_and_threads_are_refused
+  only_batch_top_matches
+  the_sample_normal_keeps_the_summary_and_collapses_the_table
+  the_sample_ultra_is_the_one_line_summary_and_none_busy
+rewrite::tree_view::tests
+  a_depth_cut_directory_keeps_its_slash_in_ultra
+  a_listing_with_no_branch_is_not_a_tree
+  a_listing_without_a_summary_is_not_parsed
+  a_name_starting_with_a_space_or_a_full_path_keeps_the_listing
+  a_symlink_keeps_its_target
+  depths_follow_the_branch_columns
+  normal_is_the_indentation_and_ultra_drops_the_third_level
+  several_roots_are_each_kept_and_their_entries_indented
+  the_facts_do_not_depend_on_the_charset
+  ultra_lists_at_most_thirty_file_names_and_counts_the_rest
+rewrite::tsc::tests
+  a_footer_that_disagrees_is_not_parsed
+  matches_tsc_launchers_only
+  normal_round_trips_and_keeps_continuations_verbatim
+  parses_diagnostics_with_continuation_lines
+  ultra_is_one_line_per_error_with_the_first_message_line
+  unknown_shape_is_not_parsed
+rewrite::vitest::tests
+  a_suite_that_failed_to_load_is_a_failure_with_its_file
+  matches_vitest_commands
+  normal_round_trips_through_the_decoder
+  parses_passing_skipped_and_failing_tests_with_their_console_output
+  ultra_gives_id_location_and_the_message
+rewrite::wget::tests
+  a_quiet_body_is_read_like_curl
+  a_transfer_is_verbatim_in_normal_and_status_type_size_in_ultra
+  errors_and_other_tools_are_not_this_family
+  server_headers_from_minus_s_give_the_status
+rewrite::xcodebuild::tests
+  failure_lists_the_error_with_its_location
+  matches_xcodebuild_only
+  needs_the_result_line
+  normal_round_trips_through_the_decoder
+  phase_lines_without_a_file_are_dropped
+  success_is_one_line_in_ultra
+spawn::tests
+  helper_still_captures_output
+strategies::log_template::tests
+  below_threshold_is_untouched
+  collapses_lines_differing_by_number_unit
+  collapses_lines_differing_only_by_variables
+  key_value_pairs_template_on_the_value
+  leaves_byte_identical_recurrence_to_dedup
+  num_unit_recognizes_common_shapes
+  preserves_unique_lines_and_versions
+strategies::normal::tests
+  ansi_is_removed_text_is_kept
+  carriage_return_frames_keep_only_the_last_segment
+  consecutive_identical_lines_collapse_only_when_shorter
+  crlf_line_endings_lose_only_the_cr
+  fourteen_thousand_lines_survive_in_full_and_in_order
+  non_adjacent_repeats_are_never_merged
+  ordinary_lines_pass_through_in_order
+  output_is_never_longer_than_input
+  short_runs_are_written_out_in_full
+  spinner_only_lines_are_dropped_but_spinner_text_stays
+  trailing_whitespace_is_trimmed
+strategies::toon::tests
+  decodes_json_string_escapes
+  encodes_kubectl_pods_shape
+  encodes_objects_with_nested_values
+  encodes_uniform_gh_pr_list
+  handles_nulls_and_booleans_and_floats
+  minify_preserves_string_contents
+  nested_arrays_are_preserved_in_cells
+  quotes_values_with_commas
+  rejects_empty_array
+  rejects_heterogeneous_keys
+  rejects_keys_in_different_order
+  rejects_non_array_root
+  rejects_when_toon_not_smaller
+  single_trivial_nested_row_is_not_worth_encoding
+strategies::truncation::tests
+  relevant_is_identity_below_limit
+  relevant_keeps_command_query_terms
+  relevant_keeps_error_lines_over_filler
+  relevant_preserves_original_order
+  relevant_selection_matches_full_sort
+tokens::tests
+  ascii_prose_is_near_chars_over_four
+  cjk_counts_far_more_than_bytes_over_four
+  classed_empty_is_zero
+  classed_scale_above_one_counts_more
+  code_counts_more_than_naive
+  empty_is_zero
+  english_prose_classifies_prose
+  json_classifies_dense_and_beats_chars_over_four
+  mixed_agent_output_falls_back_to_estimate
+  non_empty_is_at_least_one
+  scale_above_one_counts_more
+  scale_one_is_identity
+  scaled_empty_is_zero
+  whitespace_is_free
+failed: 0
+finished 3.51s
+suite: unittests bench/bench_i18n.rs (target/debug/deps/bench_i18n-6f8b6575655cc623)
+ok: 0
+failed: 0
+finished 0.00s
+suite: unittests src/main.rs (target/debug/deps/squeez-845ca4d15d8c5994)
+ok: 0
+failed: 0
+finished 0.00s
+suite: tests/test_agent_burst.rs (target/debug/deps/test_agent_burst-a7c212ad01e8ed14)
+ok: 6
+agents_outside_window_dont_count
+no_warning_below_threshold
+no_warning_when_no_agents
+threshold_zero_disables_warning
+warning_at_threshold
+warning_message_contains_token_estimate
+failed: 0
+finished 0.00s
+suite: tests/test_agent_compress_output.rs (target/debug/deps/test_agent_compress_output-fb24ea7e9f70ae1b)
+ok: 1
+agent_small_output_not_rewritten
+failed: 0
+finished 0.00s
+suite: tests/test_agent_guard.rs (target/debug/deps/test_agent_guard-1ac9953f75ccea12)
+ok: 12
+agent_cost_warning_honors_pinned_context_window
+burst_warning_is_not_carried_by_tool_output
+concurrent_updates_do_not_lose_every_increment
+no_notices_means_no_output_for_a_clean_call
+sequential_updates_are_counted_exactly
+spawn_cost_falls_back_to_config_when_nothing_observed
+spawn_cost_never_reports_below_the_configured_floor
+spawn_cost_scales_with_observed_context
+track_spawn_counts_at_dispatch
+track_spawn_ignores_non_agent_tools
+update_is_not_wedged_by_an_abandoned_lock
+update_persists_increments_under_repeated_writers
+failed: 0
+finished 0.25s
+suite: tests/test_agent_measurement.rs (target/debug/deps/test_agent_measurement-7e6052a3d4a52d7d)
+ok: 8
+absent_usage_yields_none_so_the_estimate_survives
+cache_read_is_counted
+does_not_confuse_input_tokens_with_cache_read_input_tokens
+falls_back_to_the_estimate_until_something_finishes
+measured_siblings_price_the_ones_still_running
+measured_values_survive_the_json_round_trip
+sums_every_request_not_just_the_last
+usage_total_saturates_rather_than_overflowing
+failed: 0
+finished 0.00s
+suite: tests/test_benchmark_hypothesis.rs (target/debug/deps/test_benchmark_hypothesis-6dd44627b6f5ee1a)
+ok: 4
+c0_reduction_pct_is_zero
+c6_has_lowest_compressed_tokens
+hypothesis_grid_has_seven_ids
+hypothesis_json_contains_schema_version_and_all_ids
+failed: 0
+finished 0.01s
+suite: tests/test_broken_pipe.rs (target/debug/deps/test_broken_pipe-81244c2e58a7e9d3)
+ok: 2
+filter_with_a_closed_stdout_ends_quietly
+wrap_with_a_closed_stdout_ends_quietly
+failed: 0
+finished 2.58s
+suite: tests/test_build.rs (target/debug/deps/test_build-701b1041a75339ce)
+ok: 4
+gradle_drops_task_progress_keeps_errors
+xcodebuild_drops_progress_noise_keeps_succeeded
+xcodebuild_noise_filter_does_not_touch_gradle
+xcodebuild_preserves_swift_errors_and_failed_marker
+failed: 0
+finished 0.00s
+suite: tests/test_builtin_filters.rs (target/debug/deps/test_builtin_filters-33bab50ed29dd305)
+ok: 4
+a_user_rule_shadows_a_same_named_builtin
+builtin_rules_do_not_prefix_match_handled_commands
+every_builtin_rule_carries_a_passing_self_test
+no_builtin_rule_hijacks_a_command_with_a_dedicated_handler
+failed: 0
+finished 0.01s
+suite: tests/test_cache_stability.rs (target/debug/deps/test_cache_stability-c4a5e8df1349cb71)
+ok: 7
+mcp_initialize_payload_is_stable_modulo_id
+mcp_protocol_tool_payload_is_stable_across_calls
+mcp_tools_list_payload_is_stable_modulo_id
+persona_text_is_identity_stable
+protocol_payload_constants_are_compile_time_stable
+protocol_payload_is_byte_stable_across_calls
+strip_id_helper_works
+failed: 0
+finished 0.00s
+suite: tests/test_call_rate_spike.rs (target/debug/deps/test_call_rate_spike-fa193e342e6fc00d)
+ok: 5
+first_call_starts_window
+increments_within_window
+json_roundtrip_from_old_context_defaults_to_zero
+json_roundtrip_preserves_call_rate_fields
+resets_after_60_seconds
+failed: 0
+finished 0.01s
+suite: tests/test_cloud.rs (target/debug/deps/test_cloud-0af45ada482de8c3)
+ok: 3
+az_non_json_output_falls_through_to_generic
+az_workitem_extracts_system_fields_and_drops_links
+kubectl_strips_separator_lines
+failed: 0
+finished 0.00s
+suite: tests/test_compress_md.rs (target/debug/deps/test_compress_md-6f052a724e9b238f)
+ok: 13
+bare_url_preserved
+fenced_code_block_unchanged
+full_mode_drops_articles_and_fillers
+heading_count_unchanged
+idempotent_second_pass_safe
+inline_code_unchanged
+integrity_check_aborts_on_corruption
+list_marker_kept_articles_dropped
+pleasantries_removed
+table_preserved_verbatim
+ultra_mode_no_longer_substitutes_en_words
+url_in_markdown_link_preserved
+version_string_preserved
+failed: 0
+finished 0.00s
+suite: tests/test_compress_md_i18n.rs (target/debug/deps/test_compress_md_i18n-9ac6bffe472b602f)
+ok: 28
+config_lang_default_en
+config_lang_parsed
+contract_en_locale
+contract_pt_br_locale
+contract_unknown_locale_falls_back_to_en
+drop_phrase_ci_unicode_accented_haystack
+en_articles_still_dropped
+en_compress_text_matches_with_locale
+en_ultra_subs_pruned_to_empty
+is_clean_word_accepts_accented_via_behavior
+locale_from_code_aliases
+pt_br_articles_dropped
+pt_br_code_block_untouched
+pt_br_fillers_dropped
+pt_br_headings_preserved
+pt_br_hedges_dropped
+pt_br_idempotent_second_pass
+pt_br_phrase_com_certeza_dropped
+pt_br_phrase_de_modo_geral_dropped
+pt_br_preserves_accents_not_in_ultra_subs
+pt_br_safety_check_realistic_fixture
+pt_br_table_preserved
+pt_br_trim_trailing_conjunction
+pt_br_ultra_subs_applied
+pt_br_url_preserved
+pt_br_word_boundary_no_false_match
+replace_word_boundary_unicode_correct
+ultra_mode_contract_both_locales
+failed: 0
+finished 0.00s
+suite: tests/test_compress_md_skills.rs (target/debug/deps/test_compress_md_skills-8ef89bf00a29ad5d)
+ok: 4
+front_matter_preserved_verbatim
+idempotent_second_pass_safe
+no_front_matter_file_unaffected
+prose_body_still_compressed
+failed: 0
+finished 0.00s
+suite: tests/test_compress_output.rs (target/debug/deps/test_compress_output-c642bad34f5185ab)
+ok: 4
+empty_raw_returns_none
+large_read_output_is_never_summarized
+no_content_field_returns_none
+small_content_returns_none
+failed: 0
+finished 0.00s
+suite: tests/test_compress_prompt.rs (target/debug/deps/test_compress_prompt-870bc3426767c017)
+ok: 3
+large_prompt_is_shorter_than_input
+large_prompt_retains_key_headings
+short_prompt_passes_through_unchanged
+failed: 0
+finished 0.02s
+suite: tests/test_config.rs (target/debug/deps/test_config-12b3fac26e5cbeb5)
+ok: 8
+bypass_list_parsed
+defaults_populated
+ignores_comments_and_blanks
+is_bypassed_matches_prefix
+parses_flat_ini
+test_config_compact_threshold_default
+test_config_compact_threshold_from_ini
+unknown_keys_silently_ignored
+failed: 0
+finished 0.00s
+suite: tests/test_config_cmd.rs (target/debug/deps/test_config_cmd-68d1b1df60c0e542)
+ok: 7
+focus_normalizes_and_rejects_junk
+invalid_key_exits_non_zero
+invalid_value_exits_non_zero
+list_json_is_wellformed_and_marks_changes
+path_prints_config_location
+reset_restores_default
+set_then_get_round_trips
+failed: 0
+finished 0.01s
+suite: tests/test_config_tunables.rs (target/debug/deps/test_config_tunables-a1599530a42dab8f)
+ok: 17
+class_density_and_net_win_defaults
+class_density_parses_from_ini
+custom_max_call_log_enforced_in_recording
+defaults_match_prior_hardcoded_values
+invalid_values_fall_back_to_defaults
+keys_removed_by_t271_still_load_and_change_nothing
+max_call_log_parses_from_ini
+mcp_defaults_parse_from_ini
+net_win_min_tokens_parses_from_ini
+retired_dedup_keys_still_load_and_change_nothing
+tunables_propagate_to_session_context
+ultra_trigger_pct_parses_from_ini
+wrap_timeout_defaults_to_the_prior_hardcoded_120s
+wrap_timeout_env_overrides_config
+wrap_timeout_falls_back_when_env_is_unusable
+wrap_timeout_parses_from_ini
+wrap_timeout_zero_in_config_keeps_the_default
+failed: 0
+finished 0.00s
+suite: tests/test_context_cache.rs (target/debug/deps/test_context_cache-e2838e0ecf628904)
+ok: 4
+load_missing_returns_empty
+note_files_caps_at_max
+ring_buffer_drops_oldest_at_overflow
+save_load_round_trip
+failed: 0
+finished 0.00s
+suite: tests/test_cross_agent_dedup.rs (target/debug/deps/test_cross_agent_dedup-5dc023d167ee332e)
+ok: 7
+different_agents_same_file_is_dup
+empty_agent_id_is_noop
+empty_paths_is_noop
+json_roundtrip_preserves_map
+map_caps_at_16_entries
+multiple_dups_reported
+same_agent_same_file_not_dup
+failed: 0
+finished 0.00s
+suite: tests/test_database.rs (target/debug/deps/test_database-65ca07f7b3abef7b)
+ok: 4
+prisma_generate_keeps_only_result_line
+prisma_generate_passes_error_lines_through
+prisma_migrate_unaffected
+strips_sql_border_lines
+failed: 0
+finished 0.00s
+suite: tests/test_dedup.rs (target/debug/deps/test_dedup-a8f24deaaa2f67c1)
+ok: 6
+collapses_repeated_lines
+empty_input
+exactly_at_threshold_collapses
+keeps_lines_below_threshold
+one_below_threshold_preserved
+preserves_unique_order
+failed: 0
+finished 0.00s
+suite: tests/test_dispatch_cloudflare.rs (target/debug/deps/test_dispatch_cloudflare-7e577ac1eda7da2d)
+ok: 7
+bun_run_dev_stays_on_package_mgr
+bun_test_has_no_family_so_it_gets_the_generic_renderer
+bunx_wrangler_is_unwrapped_then_dispatched
+drizzle_kit_routes_to_database
+next_build_routes_to_next_build_handler
+playwright_via_bunx_routes_correctly
+wrangler_deploy_goes_to_wrangler_handler
+failed: 0
+finished 0.00s
+suite: tests/test_docker.rs (target/debug/deps/test_docker-f069f3dce48fcc6a)
+ok: 2
+docker_deduplicates
+docker_logs_keeps_tail
+failed: 0
+finished 0.00s
+suite: tests/test_docker_tab_layout.rs (target/debug/deps/test_docker_tab_layout-3abef766f1707981)
+ok: 5
+a_cut_that_does_not_fit_the_widths_keeps_the_table
+a_row_with_fewer_cells_than_the_header_keeps_the_table
+a_tab_in_a_cell_keeps_the_table
+every_dockertab_row_round_trips
+the_real_docker_tables_of_this_machine_round_trip
+failed: 0
+finished 0.09s
+suite: tests/test_doctor.rs (target/debug/deps/test_doctor-a73737ddea60769e)
+ok: 16
+a_healthy_gemini_store_is_judged_by_gemini_scripts
+a_plugin_host_store_has_no_hook_drift_to_fail
+a_stale_copilot_script_fails_with_that_host_setup_command
+an_unrecognised_store_is_still_held_to_claude_code_hooks
+disabled_config_is_a_fail
+focus_off_keeps_original_doctor_order
+focus_puts_failures_first_and_ends_with_one_action
+healthy_install_passes_all_checks
+healthy_install_under_focus_says_nothing_to_fix
+missing_settings_is_a_fail
+quick_check_does_not_call_a_healthy_host_store_degraded
+quick_check_silent_when_healthy_and_loud_when_disabled
+tampered_hook_is_stale
+wrapped_bash_records_count_as_live_accounting
+zeroed_bash_wrap_record_still_warns
+zeroed_tokens_est_warns_tracking_dead
+failed: 0
+finished 0.04s
+suite: tests/test_efficiency_proof.rs (target/debug/deps/test_efficiency_proof-83d4b8c56ddf837c)
+ok: 8
+cache_aware_effective_costs_are_consistent
+cache_aware_json_represents_negative_savings
+efficiency_json_envelope_is_valid
+efficiency_proof_all_floors_pass
+efficiency_proof_returns_three_cases
+showcase_names_resolve_to_real_scenarios
+showcase_states_that_it_is_not_the_average
+single_file_view_above_floor
+failed: 0
+finished 0.50s
+suite: tests/test_emission_guard.rs (target/debug/deps/test_emission_guard-a55d8d0bb9d38d86)
+ok: 3
+a_call_with_nothing_to_compress_is_gated_to_verbatim_passthrough
+a_real_win_ships_a_one_line_header_with_the_key
+the_header_key_is_a_stashed_blob_and_is_the_only_pointer
+failed: 0
+finished 0.05s
+suite: tests/test_error_snippets.rs (target/debug/deps/test_error_snippets-c7a77b535a0b56b0)
+ok: 7
+legacy_json_without_snippets_loads_clean
+multiple_distinct_errors_all_stored
+snippet_capped_at_128_chars
+snippet_fp_matches_seen_errors_fp
+snippet_not_duplicated_on_repeat_error
+snippet_stored_on_first_occurrence
+snippets_survive_json_round_trip
+failed: 0
+finished 0.00s
+suite: tests/test_factsheet.rs (target/debug/deps/test_factsheet-851d6dfdab0d4d70)
+ok: 3
+budgets_are_enforced
+extracts_all_identifier_classes
+output_is_deterministic_and_tier_ordered
+failed: 0
+finished 0.00s
+suite: tests/test_file_access_types.rs (target/debug/deps/test_file_access_types-72381f2c28679144)
+ok: 9
+access_survives_json_round_trip
+file_access_as_char_round_trips
+legacy_json_without_access_field_defaults_to_read
+note_file_created_sets_access
+note_file_deleted_sets_access
+note_file_read_sets_access
+note_file_write_sets_access
+note_files_batch_defaults_to_read
+update_existing_file_changes_access_type
+failed: 0
+finished 0.00s
+suite: tests/test_filter_dispatch.rs (target/debug/deps/test_filter_dispatch-5a8fece0ffc401df)
+ok: 12
+a_compound_command_is_read_by_the_family_of_its_last_program
+a_compound_docker_ps_is_read_by_the_docker_family
+bfs_output_is_handled_like_find
+bfs_routes_without_panic
+generic_output_is_not_collapsed_to_modified_count
+long_find_listing_is_counted_and_bounded_in_ultra
+long_find_listing_is_grouped_under_its_directory_in_normal
+ls_listing_is_not_collapsed_to_modified_count
+monitor_routes_without_panic
+ugrep_output_handled_like_grep
+ugrep_routes_without_panic
+unknown_command_still_returns_output
+failed: 0
+finished 0.00s
+suite: tests/test_filter_dsl_integration.rs (target/debug/deps/test_filter_dsl_integration-970c813e95d495f3)
+ok: 4
+filter_dsl_layering_project_overrides_user
+filter_dsl_wired_into_wrap_for_matching_command
+filter_test_cmd_all_pass_exits_zero
+filter_test_cmd_reports_pass_and_fail
+failed: 0
+finished 0.01s
+suite: tests/test_flag_force.rs (target/debug/deps/test_flag_force-09a3691aa8e9d129)
+ok: 4
+tier_env_sets_safe_formatting_vars
+tier_off_sets_no_env_vars
+wrap_never_changes_the_command_in_normal
+wrap_never_changes_the_command_in_ultra
+failed: 0
+finished 0.01s
+suite: tests/test_focus.rs (target/debug/deps/test_focus-f77bb955bd287685)
+ok: 9
+adhd_text_carries_all_ten_rules
+adhd_text_is_lang_selected
+banner_adhd_keeps_degraded_warning_high
+banner_adhd_leads_with_next_action
+banner_adhd_without_steps_still_names_an_action
+banner_off_keeps_stats_first
+default_is_off
+from_str_accepts_aliases_and_case
+off_emits_nothing
+failed: 0
+finished 0.00s
+suite: tests/test_fs.rs (target/debug/deps/test_fs-f9a209eccbdfd14d)
+ok: 5
+cat_log_file_keeps_tail
+cat_non_log_keeps_head
+env_strips_high_noise_vars
+find_truncates_to_config_limit
+tail_command_keeps_tail
+failed: 0
+finished 0.00s
+suite: tests/test_generic_fallback.rs (target/debug/deps/test_generic_fallback-8bb1e012b73a2def)
+ok: 2
+normal_is_the_lossless_pass
+ultra_is_head_failures_and_tail_with_gaps_marked
+failed: 0
+finished 0.00s
+suite: tests/test_git.rs (target/debug/deps/test_git-cf6d4d9590b838ed)
+ok: 3
+git_diff_uses_diff_limit
+git_log_truncates_to_config_limit
+groups_many_modified_files
+failed: 0
+finished 0.00s
+suite: tests/test_git_blame.rs (target/debug/deps/test_git_blame-51e8610f92bc8b28)
+ok: 2
+git_blame_of_this_repository_is_summarised_in_ultra
+git_blame_ultra_is_the_summary_of_the_input
+failed: 0
+finished 0.01s
+suite: tests/test_git_diff_layout.rs (target/debug/deps/test_git_diff_layout-73ecda54e358f23a)
+ok: 3
+a_plain_modification_round_trips_with_the_pair_restored
+a_real_diff_of_this_repository_round_trips
+every_diff_row_of_the_case_table_round_trips
+failed: 0
+finished 0.06s
+suite: tests/test_grouping.rs (target/debug/deps/test_grouping-1be036cfe236db7b)
+ok: 3
+groups_many_files_in_same_dir
+keeps_files_below_threshold
+mixes_grouped_and_ungrouped
+failed: 0
+finished 0.00s
+suite: tests/test_handler_stats.rs (target/debug/deps/test_handler_stats-36b863d842dc635e)
+ok: 5
+accumulates_across_simulated_sessions
+format_table_lists_under_and_over_performers
+missing_file_loads_as_empty_stats
+rows_sorted_by_call_count_desc
+savings_pct_renders_in_table
+failed: 0
+finished 0.00s
+suite: tests/test_hook_scripts.rs (target/debug/deps/test_hook_scripts-4fc555a70fc4a45f)
+ok: 8
+copilot_hooks_real_binary_wrap_and_record_under_copilot_state
+hook_scripts_delegate_stdin_to_the_binary
+no_hook_script_runs_python
+posttooluse_real_binary_records_the_read
+pretooluse_real_binary_wraps_bash_with_shell_quoting
+session_start_warns_only_when_settings_lost_the_hooks
+statusline_real_binary_renders_the_session
+subagent_stop_real_binary_releases_a_slot_and_records_the_message
+failed: 0
+finished 0.10s
+suite: tests/test_hosts_buddy.rs (target/debug/deps/test_hosts_buddy-625630a0d19eb49a)
+ok: 8
+buddy_command_follows_lang
+buddy_off_strips_entries_and_statusline
+install_adopts_existing_statusline_into_chain_and_restores_it
+install_is_idempotent_and_core_hooks_survive_buddy_presence
+install_registers_buddy_hooks_and_statusline_when_absent
+materialize_writes_tree_version_and_exec_shims
+uninstall_removes_buddy_registration
+uninstall_restores_adopted_statusline
+failed: 0
+output:
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+finished 0.09s
+suite: tests/test_hosts_claude_code.rs (target/debug/deps/test_hosts_claude_code-8feeeaf878d59407)
+ok: 18
+claude_code_capabilities_include_budget_hard
+claude_code_injects_focus_block_after_persona
+claude_code_injects_focus_block_with_persona_off
+claude_code_install_is_idempotent_for_new_hooks
+claude_code_install_is_idempotent_no_duplicate_pretooluse
+claude_code_install_migrates_legacy_top_level_hooks
+claude_code_install_needs_no_external_program
+claude_code_install_pretooluse_matcher_covers_read_grep_glob_agent_task
+claude_code_install_registers_subagent_stop_and_no_compact_hooks
+claude_code_install_upgrades_old_bash_only_matcher_in_place
+claude_code_install_writes_hooks_into_hooks_object_not_top_level
+claude_code_install_writes_squeez_slash_command
+claude_code_uninstall_removes_legacy_top_level_hooks
+claude_code_uninstall_removes_subagent_stop
+claude_code_writes_nothing_when_squeez_and_persona_and_focus_are_off
+claude_code_writes_the_teach_line_when_persona_and_focus_are_off
+install_keeps_foreign_hook_sharing_a_retired_group
+install_removes_retired_compact_hooks_and_keeps_foreign_ones
+failed: 0
+finished 0.22s
+suite: tests/test_hosts_codex.rs (target/debug/deps/test_hosts_codex-016eb4f29604bbe8)
+ok: 18
+codex_capabilities_bash_wrap_session_mem_soft_budget
+codex_data_dir_under_home_codex_squeez
+codex_inject_memory_idempotent
+codex_inject_memory_preserves_existing_content
+codex_inject_memory_writes_block_with_soft_budget_hints
+codex_install_heals_prior_bare_path_command
+codex_install_idempotent_no_dup_entries
+codex_install_preserves_existing_hooks_json_keys
+codex_install_registers_bash_prefixed_command
+codex_install_writes_hooks_and_patches_hooks_json
+codex_posttooluse_is_silent_on_success
+codex_posttooluse_records_the_result_in_codex_state
+codex_pretooluse_emits_current_hookspecificoutput_shape
+codex_pretooluse_ignores_non_shell_tool
+codex_pretooluse_strips_no_squeez_marker
+codex_pretooluse_strips_no_squeez_with_extra_space
+codex_session_start_wraps_context_when_present
+codex_uninstall_removes_hooks_and_strips_memory_block
+failed: 0
+output:
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+finished 0.08s
+suite: tests/test_hosts_copilot.rs (target/debug/deps/test_hosts_copilot-cd2b87fad9e5eec5)
+ok: 4
+copilot_install_moves_legacy_top_level_entries
+copilot_install_quotes_the_script_path
+copilot_install_registers_hooks_under_the_hooks_key
+copilot_uninstall_removes_nested_and_legacy_entries
+failed: 0
+finished 0.01s
+suite: tests/test_hosts_gemini.rs (target/debug/deps/test_hosts_gemini-b15c6a83f3869ebd)
+ok: 12
+gemini_after_tool_records_the_result_in_gemini_state
+gemini_before_tool_strips_no_squeez_marker
+gemini_before_tool_strips_no_squeez_with_extra_space
+gemini_capabilities_bash_wrap_session_mem_soft_budget
+gemini_data_dir_under_home_gemini_squeez
+gemini_inject_memory_is_idempotent
+gemini_inject_memory_preserves_existing_content
+gemini_inject_memory_writes_marker_block_with_soft_budget_hint
+gemini_install_is_idempotent_no_duplicate_entries
+gemini_install_preserves_existing_settings
+gemini_install_writes_hook_scripts_and_patches_settings
+gemini_uninstall_removes_hooks_and_strips_memory_block
+failed: 0
+output:
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+  Python 3.8.10
+finished 0.05s
+suite: tests/test_hosts_memory_golden.rs (target/debug/deps/test_hosts_memory_golden-38519561a820f4a7)
+ok: 1
+every_host_writes_the_golden_memory_block
+failed: 0
+finished 0.07s
+suite: tests/test_hosts_opencode.rs (target/debug/deps/test_hosts_opencode-0727b63445e6808e)
+ok: 9
+opencode_capabilities_full_parity
+opencode_data_dir_is_outside_the_watched_config_tree
+opencode_inject_memory_is_idempotent
+opencode_inject_memory_preserves_existing_content
+opencode_inject_memory_writes_marker_block
+opencode_install_drops_plugin_file
+opencode_migrate_moves_the_legacy_store_out_of_the_config_tree
+opencode_plugin_wrapper_follows_the_shell
+opencode_uninstall_strips_marker_block_and_removes_plugin
+failed: 0
+finished 0.30s
+suite: tests/test_hosts_pi.rs (target/debug/deps/test_hosts_pi-46357fe72f6cb9bb)
+ok: 9
+pi_capabilities_bash_wrap_session_mem_budget_hard
+pi_data_dir_under_home_pi_agent_squeez
+pi_inject_memory_is_idempotent
+pi_inject_memory_preserves_frontmatter
+pi_inject_memory_writes_marker_block
+pi_install_is_idempotent
+pi_install_writes_extension_and_skill
+pi_is_installed_when_pi_agent_dir_exists
+pi_uninstall_removes_extension_and_skill
+failed: 0
+finished 0.16s
+suite: tests/test_hosts_registry.rs (target/debug/deps/test_hosts_registry-5068c92c77ce77fb)
+ok: 8
+all_host_names_are_distinct
+all_hosts_expose_bash_wrap_and_session_mem
+claude_copilot_opencode_pi_expose_budget_hard
+data_dirs_are_distinct
+find_known_slugs
+find_unknown_slug_returns_none
+gemini_and_codex_expose_budget_soft
+registry_contains_seven_adapters
+failed: 0
+finished 0.00s
+suite: tests/test_hosts_windows_paths.rs (target/debug/deps/test_hosts_windows_paths-a0fefb66c0b681f1)
+ok: 18
+a_broken_windows_buddy_shim_heals_rather_than_persisting
+a_shared_entrys_matcher_is_left_alone
+broken_windows_registration_heals_instead_of_persisting
+buddy_is_detected_through_backslash_separators
+buddy_upgrade_appends_when_absent_and_is_idempotent
+buddy_upgrade_preserves_its_matcher
+hook_entry_still_carries_matcher_first
+normalize_sep_rewrites_every_separator
+shell_arg_is_quoted_and_forward_slashed
+shell_arg_survives_a_username_with_a_space
+the_buddy_shim_is_not_mistaken_for_the_core_hook_of_the_same_name
+upgrade_appends_when_nothing_is_registered
+upgrade_is_idempotent
+upgrade_leaves_foreign_hooks_alone
+upgrade_matches_on_the_script_not_just_on_squeez
+upgrade_rewrites_the_matched_hook_not_the_first_one
+windows_buddy_entry_is_not_re_added
+windows_buddy_entry_is_stripped_on_uninstall
+failed: 0
+finished 0.00s
+suite: tests/test_idle_guard.rs (target/debug/deps/test_idle_guard-e93182394acc8af8)
+ok: 5
+json_roundtrip_from_old_context_defaults_to_zero
+json_roundtrip_preserves_last_activity_ts
+no_warning_on_fresh_session
+no_warning_when_recently_active
+warning_condition_met_when_idle_exceeds_threshold
+failed: 0
+finished 0.00s
+suite: tests/test_image_diet.rs (target/debug/deps/test_image_diet-0cbc7a918ff960bd)
+ok: 1
+oversized_mcp_screenshot_is_downscaled_and_original_kept
+failed: 0
+finished 0.00s
+suite: tests/test_init.rs (target/debug/deps/test_init-87e5572390c569b1)
+ok: 13
+copy_loaded_before_session_start_cannot_undo_it
+copy_loaded_in_the_current_session_is_saved
+finalize_counts_only_events_of_its_own_session
+host_session_is_read_from_a_claude_code_session_start_payload
+host_session_is_recorded_and_carried_into_the_summary
+init_args_take_the_host_session_from_flags
+session_start_resets_the_previous_sessions_counters
+test_init_creates_current_json
+test_init_double_init_replaces_session
+test_init_empty_session_log_no_panic
+test_init_finalizes_prior_session_to_memory
+test_init_no_prior_session_no_crash
+test_init_returns_zero
+failed: 0
+finished 0.05s
+suite: tests/test_init_md_untouched.rs (target/debug/deps/test_init_md_untouched-2832c51975d8e34b)
+ok: 1
+init_leaves_markdown_fixture_byte_identical
+failed: 0
+finished 0.00s
+suite: tests/test_intensity.rs (target/debug/deps/test_intensity-535a5bc49f31bee9)
+ok: 6
+context_usage_never_changes_the_level
+deprecated_context_pressure_keys_still_load_and_do_nothing
+legacy_lite_and_full_parse_as_normal
+mode_defaults_to_normal
+mode_is_read_from_config
+ultra_scales_caps_and_normal_keeps_them
+failed: 0
+finished 0.00s
+suite: tests/test_journal_layout.rs (target/debug/deps/test_journal_layout-de2247d73ac760b5)
+ok: 3
+a_real_journalctl_of_this_machine_round_trips
+every_journal_row_of_the_case_table_round_trips
+the_sample_normal_is_factored_and_round_trips
+failed: 0
+finished 0.07s
+suite: tests/test_json_util.rs (target/debug/deps/test_json_util-f9be4587120cb40a)
+ok: 17
+test_escape_str_all_named_escapes
+test_escape_str_carriage_return_is_preserved_not_dropped
+test_escape_str_leaves_printable_and_unicode_alone
+test_escape_str_other_control_chars_use_u_escape
+test_escape_str_quotes_and_newlines
+test_escape_str_tab
+test_escape_then_extract_is_a_fixed_point
+test_escaped_control_chars_reparse_as_json
+test_extract_str_array_basic
+test_extract_str_array_empty
+test_extract_str_basic
+test_extract_str_missing_key
+test_extract_u64_basic
+test_extract_u64_missing
+test_extractors_decode_escapes
+test_str_array_empty
+test_str_array_serialization
+failed: 0
+finished 0.00s
+suite: tests/test_loop_nudges.rs (target/debug/deps/test_loop_nudges-eb4ad2a426873302)
+ok: 7
+loop_warning_contains_command_name
+loop_warning_fires_at_2x_threshold
+loop_warning_fires_only_once
+no_loop_warning_below_2x_threshold
+no_sleep_no_poll_nudge
+sleep_poll_nudge_fires_on_second_sleep
+sleep_poll_nudge_fires_only_once
+failed: 0
+finished 0.00s
+suite: tests/test_ls_layout.rs (target/debug/deps/test_ls_layout-26ecca505fb1d303)
+ok: 3
+every_ls_row_of_the_case_table_round_trips
+real_listings_of_this_machine_round_trip
+the_sample_round_trips_exactly
+failed: 0
+finished 0.10s
+suite: tests/test_markdown_viewer.rs (target/debug/deps/test_markdown_viewer-0f00e2efcfebe813)
+ok: 2
+cat_markdown_output_equals_identical_text_output
+markdown_prose_is_not_compressed_in_the_viewer
+failed: 0
+finished 0.01s
+suite: tests/test_marker_allowlist.rs (target/debug/deps/test_marker_allowlist-abf634a7ad4cf414)
+ok: 1
+representative_calls_emit_only_allowlisted_squeez_text
+failed: 0
+finished 0.12s
+suite: tests/test_mcp_server.rs (target/debug/deps/test_mcp_server-71e3b486450ca72d)
+ok: 11
+initialize_returns_server_info
+ping_returns_empty_result
+retrieve_response_with_control_chars_is_valid_json
+session_efficiency_exposes_overhead_tokens
+session_summary_tool_works
+string_id_is_echoed_back_quoted
+tools_call_protocol_returns_payload_text
+tools_call_recent_calls_returns_text_block
+tools_call_unknown_tool_returns_error
+tools_list_advertises_six_tools
+unknown_method_returns_error_minus_32601
+failed: 0
+finished 0.00s
+suite: tests/test_memory.rs (target/debug/deps/test_memory-e652c80f029bef14)
+ok: 6
+summary_host_fields_round_trip_and_stay_absent_when_empty
+test_display_line_format
+test_prune_old_removes_stale
+test_read_last_n_empty_dir
+test_summary_jsonl_roundtrip
+test_write_and_read_last_n
+failed: 0
+finished 0.00s
+suite: tests/test_memory_file_warn.rs (target/debug/deps/test_memory_file_warn-3e20d5cb62ecd500)
+ok: 15
+claude_code_no_warn_when_file_under_threshold
+claude_code_no_warn_when_limit_is_zero
+claude_code_warns_when_file_exceeds_threshold
+codex_no_warn_when_file_under_threshold
+codex_no_warn_when_limit_is_zero
+codex_warns_when_file_exceeds_threshold
+copilot_no_warn_when_file_under_threshold
+copilot_no_warn_when_limit_is_zero
+copilot_warns_when_file_exceeds_threshold
+gemini_no_warn_when_file_under_threshold
+gemini_no_warn_when_limit_is_zero
+gemini_warns_when_file_exceeds_threshold
+opencode_no_warn_when_file_under_threshold
+opencode_no_warn_when_limit_is_zero
+opencode_warns_when_file_exceeds_threshold
+failed: 0
+finished 0.31s
+suite: tests/test_memory_fixes.rs (target/debug/deps/test_memory_fixes-e19080271939b306)
+ok: 11
+test_extract_file_paths_cap_at_100
+test_mcp_handle_request_basic
+test_prune_old_empty_file
+test_prune_old_keeps_all_when_recent
+test_prune_old_removes_old_entries
+test_read_last_n_empty_file
+test_read_last_n_fewer_than_n
+test_read_last_n_missing_file
+test_read_last_n_returns_most_recent
+test_read_last_n_zero
+test_session_detail_no_duplicate_files
+failed: 0
+finished 0.00s
+suite: tests/test_memory_structured.rs (target/debug/deps/test_memory_structured-45e87a2aefafddae)
+ok: 10
+test_completed_populated_on_test_ok
+test_display_line_shows_pending
+test_file_history_finds_touched_file
+test_investigated_populated_from_files
+test_learned_populated_from_errors_and_git
+test_next_steps_populated_on_test_failed
+test_old_jsonl_without_structured_fields_loads_with_defaults
+test_search_history_finds_match
+test_search_history_no_match
+test_structured_fields_roundtrip_jsonl
+failed: 0
+finished 0.02s
+suite: tests/test_network.rs (target/debug/deps/test_network-a157a7ad22eed704)
+ok: 7
+curl_keeps_status_and_body
+graphql_error_extracts_message
+html_doctype_lowercase_detected
+html_response_strips_tags_preserves_text
+html_response_truncated_to_30_text_lines
+non_html_json_response_unchanged
+strip_tags_from_line_removes_attributes
+failed: 0
+finished 0.00s
+suite: tests/test_next_build.rs (target/debug/deps/test_next_build-b8706c1b7698eb8e)
+ok: 2
+drops_telemetry_and_progress_keeps_route_table
+keeps_errors
+failed: 0
+finished 0.00s
+suite: tests/test_normal_mode.rs (target/debug/deps/test_normal_mode-630a81dff48fcc0a)
+ok: 5
+fourteen_thousand_line_diff_is_sent_in_full_by_the_filter
+fourteen_thousand_line_diff_is_sent_in_full_through_the_binary
+normal_emits_no_truncation_grouping_or_relevance_tags
+normal_is_lossless_on_every_fixture
+normal_output_is_never_larger_than_the_input
+failed: 0
+finished 2.02s
+suite: tests/test_nudge.rs (target/debug/deps/test_nudge-46c37da6c2367130)
+ok: 7
+cmd_repeat_nudge_triggers_for_expensive_cmds_only
+file_mod_nudge_triggers_only_on_writes
+legacy_context_without_nudge_fields_still_loads
+nudge_counters_round_trip_via_json
+nudge_does_not_repeat_after_reload
+nudge_fires_after_reload_when_threshold_crossed
+nudge_thresholds_respect_config_overrides
+failed: 0
+finished 0.00s
+suite: tests/test_package_mgr.rs (target/debug/deps/test_package_mgr-3f934367bdded15d)
+ok: 2
+npm_audit_truncated
+removes_deprecation_warnings
+failed: 0
+finished 0.00s
+suite: tests/test_persona.rs (target/debug/deps/test_persona-774f10d9cc9ecd19)
+ok: 6
+from_str_case_insensitive
+from_str_unknown_falls_back_to_default
+full_text_contains_caveman
+lite_text_is_shorter_than_full
+off_text_is_empty
+ultra_text_contains_ultra_marker
+failed: 0
+finished 0.00s
+suite: tests/test_pip_list_layout.rs (target/debug/deps/test_pip_list_layout-6828d3e0acacd299)
+ok: 5
+a_real_pip_list_of_this_machine_round_trips
+every_pip_row_of_the_case_table_round_trips
+normal_is_the_input_with_the_dashes_removed_and_the_spaces_collapsed
+the_dashes_line_goes_exactly_when_the_rows_imply_it
+the_entry_sample_round_trips
+failed: 0
+finished 0.57s
+suite: tests/test_plan_mode.rs (target/debug/deps/test_plan_mode-4c7e646f69535dce)
+ok: 6
+plan_mode_disabled_in_config_still_compresses
+plan_mode_env_var_causes_passthrough
+plan_mode_passthrough_default_true
+plan_mode_passthrough_does_not_affect_other_fields
+plan_mode_passthrough_parses_false
+plan_mode_passthrough_parses_true
+failed: 0
+finished 0.00s
+suite: tests/test_playwright.rs (target/debug/deps/test_playwright-8ec2795d81f09d63)
+ok: 2
+drops_passing_keeps_failures_and_summary
+drops_trace_artefact_paths
+failed: 0
+finished 0.00s
+suite: tests/test_prune.rs (target/debug/deps/test_prune-b10edd6e53358644)
+ok: 3
+prune_subcommand_is_a_noop_on_an_empty_store
+prune_subcommand_is_dispatched_and_removes_only_expired_blobs
+unknown_subcommand_banner_no_longer_treats_prune_as_unknown
+failed: 0
+finished 0.00s
+suite: tests/test_repo_memory.rs (target/debug/deps/test_repo_memory-b1fd6aeaf707351d)
+ok: 1
+only_this_repo_newest_first_with_other_hosts_labelled
+failed: 0
+finished 0.00s
+suite: tests/test_retrieve_cli.rs (target/debug/deps/test_retrieve_cli-2eaf0f7976a2112c)
+ok: 5
+bypassed_retrieval_prints_no_squeez_header
+retrieve_of_unknown_key_fails_with_a_reason
+retrieve_prints_the_stored_original_verbatim
+stash_search_finds_a_lost_key_by_words
+wrapped_retrieve_is_not_compressed_again
+failed: 0
+finished 0.05s
+suite: tests/test_rewrite_biome.rs (target/debug/deps/test_rewrite_biome-50c414a885833df0)
+ok: 5
+clean_run_is_one_line_in_ultra
+lint_run_golden_and_oracles
+matches_biome_check_and_lint_only
+normal_lists_each_violation_with_its_location_rule_and_message
+unknown_shape_falls_back_to_the_generic_renderer
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_bundle_install.rs (target/debug/deps/test_rewrite_bundle_install-8fbfe1a7dd27134e)
+ok: 5
+bench_fixture_success_is_one_line_in_ultra
+garbage_and_unknown_shapes_fall_back_to_generic
+synthetic_gem_not_found_keeps_the_gem_and_the_message
+synthetic_native_extension_failure_keeps_the_gem_and_its_message
+the_family_matches_only_bundle_install
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_cargo_build.rs (target/debug/deps/test_rewrite_cargo_build-2e7232b2ca39ef31)
+ok: 17
+a_failure_with_a_finished_line_still_parses
+a_real_build_warning_names_its_lint_in_ultra
+a_real_clippy_run_with_deny_warnings_keeps_each_error_in_ultra
+bench_fixture_golden_folds_registry_crates_and_groups_by_file
+clippy_warnings_golden_grouped_by_file_in_compiler_order
+clippy_warnings_normal_keeps_each_help_and_note_block_verbatim
+every_warning_is_in_the_facts_by_lint_and_location
+filter_compress_uses_the_family_in_both_levels
+successful_build_keeps_the_local_crates_and_its_progress
+the_arrow_of_a_diagnostic_is_read_at_any_indentation
+the_family_matches_build_check_and_clippy_only
+type_error_golden_and_oracles
+type_error_keeps_the_code_frame_and_its_labels_intact_in_normal
+type_error_ultra_is_the_summary_then_one_line_per_error
+unknown_shapes_fall_back_to_the_generic_renderer
+up_to_date_build_is_one_line_in_ultra
+warnings_without_a_lint_note_join_the_lint_of_the_same_message
+failed: 0
+finished 0.01s
+suite: tests/test_rewrite_cargo_test.rs (target/debug/deps/test_rewrite_cargo_test-8d871004ce1d7ab5)
+ok: 11
+compile_error_before_the_tests_falls_back_to_the_generic_path
+failing_run_golden_and_oracles
+failing_run_ultra_is_the_spec_form_and_keeps_the_ignored_count
+filter_compress_uses_the_family_in_both_levels
+multi_crate_build_golden_lists_every_compiled_crate
+passing_run_is_one_line_in_ultra
+several_suites_golden_and_totals
+the_family_matches_only_cargo_test
+the_minutes_and_printed_line_rows_keep_their_facts
+the_real_full_run_parses_every_suite_and_keeps_its_printed_lines
+unparsable_output_falls_back_without_panicking
+failed: 0
+finished 0.12s
+suite: tests/test_rewrite_cat_view.rs (target/debug/deps/test_rewrite_cat_view-2d6696b17d1bfefc)
+ok: 4
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+normal_is_the_file_verbatim
+ultra_view_keeps_the_head_the_outline_and_the_tail
+failed: 0
+finished 0.21s
+suite: tests/test_rewrite_curl.rs (target/debug/deps/test_rewrite_curl-fb536896ee6d75cc)
+ok: 4
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+the_error_page_keeps_its_status_line_in_normal
+the_json_capture_reports_its_status_size_and_shape
+failed: 0
+finished 0.04s
+suite: tests/test_rewrite_docker_build.rs (target/debug/deps/test_rewrite_docker_build-394dae1cfbae4add)
+ok: 6
+failed_plain_run_names_the_dockerfile_line
+failed_run_step_keeps_the_error_and_the_location_in_ultra
+garbage_and_unknown_shapes_fall_back_to_generic
+normal_and_ultra_helpers_agree_with_the_render
+success_is_one_line_in_ultra_and_keeps_the_run_output_in_normal
+the_family_matches_only_docker_build
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_docker_table.rs (target/debug/deps/test_rewrite_docker_table-0c5066b0f40647f9)
+ok: 10
+a_docker_ps_all_count_names_the_running_and_the_other_states
+a_short_row_keeps_the_table_raw
+docker_volume_ls_lists_every_named_volume_and_counts_the_anonymous_ones
+docker_volume_ls_normal_is_the_tab_layout
+garbage_is_not_a_table
+golden_and_oracles_on_every_fixture
+ultra_cells_are_the_normal_cells_on_a_row_with_wide_characters
+ultra_counts_the_rows_and_lists_each_one
+ultra_cuts_a_row_with_cjk_text_by_display_width
+ultra_for_images_is_the_count_then_repository_and_size
+failed: 0
+finished 0.05s
+suite: tests/test_rewrite_dpkg.rs (target/debug/deps/test_rewrite_dpkg-1701d708dd579904)
+ok: 6
+dpkg_query_list_is_the_same_family_and_dpkg_status_is_not
+every_dpkg_row_has_its_oracles_and_its_normal_undoes_to_the_original
+the_entry_sample_is_the_entry_byte_for_byte_in_both_modes
+the_legend_is_fixed_and_a_listing_with_no_rows_is_not_this_layout
+the_whole_machine_listing_is_lossless_in_normal_and_summarised_in_ultra
+ultra_keeps_the_counts_and_the_installed_packages_and_is_never_larger_than_normal
+failed: 0
+finished 0.30s
+suite: tests/test_rewrite_dsl_pack.rs (target/debug/deps/test_rewrite_dsl_pack-3a96b8eef2193d61)
+ok: 2
+every_capture_has_its_golden_and_its_oracles
+normal_is_verbatim_and_the_rule_shortens_only_ultra
+failed: 0
+finished 0.03s
+suite: tests/test_rewrite_du_df.rs (target/debug/deps/test_rewrite_du_df-047106ce6caebb9c)
+ok: 13
+a_dash_percent_cell_is_a_percent_cell
+a_df_name_on_its_own_line_passes_through_verbatim
+a_line_of_another_shape_is_not_parsed
+an_empty_df_output_prints_nothing
+df_inodes_type_and_output_fields_give_the_same_filesystems_summary
+df_ultra_is_parsed_with_the_decimal_comma_locale
+df_ultra_ranks_by_size_and_keeps_the_mount_and_use
+du_normal_keeps_every_entry_in_order_with_the_tab_as_a_space
+du_ultra_counts_the_entries_then_the_fifteen_largest
+every_df_row_is_the_collapsed_original_and_undoes_to_its_cells
+every_df_row_keeps_every_fact_in_normal
+golden_and_oracles_on_every_fixture
+the_sample_normal_is_the_169_byte_block_of_the_entry
+failed: 0
+finished 0.09s
+suite: tests/test_rewrite_env_listing.rs (target/debug/deps/test_rewrite_env_listing-8aa73a11a2db95a1)
+ok: 8
+a_real_path_without_repeats_gets_no_note_line
+a_repeated_path_gets_the_note_line_above_the_rewritten_path
+garbage_is_not_a_listing
+golden_and_oracles
+normal_is_the_capture_verbatim_values_included
+ultra_is_one_line_of_keys_with_no_value_in_it
+undoing_the_layout_gives_back_the_original_on_the_sample_and_every_edge_row
+undoing_the_layout_gives_back_the_real_env_of_this_machine
+failed: 0
+finished 0.05s
+suite: tests/test_rewrite_eslint.rs (target/debug/deps/test_rewrite_eslint-13aa3d563be40877)
+ok: 6
+clean_run_renders_nothing
+matches_eslint_commands_only
+normal_keeps_every_violation_as_line_col_rule_message
+stylish_run_golden_and_oracles
+ultra_is_the_counts_then_violations_grouped_by_rule
+unknown_shape_falls_back_to_the_generic_renderer
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_find_paths.rs (target/debug/deps/test_rewrite_find_paths-222ebc49402be3aa)
+ok: 6
+a_find_error_is_not_a_listing
+garbage_falls_back_to_the_generic_renderer
+golden_and_oracles_on_every_fixture
+normal_keeps_every_path_under_its_directory_heading
+ultra_counts_paths_then_thirty_then_the_busiest_directories
+ultra_ships_normal_when_the_counted_form_is_no_smaller
+failed: 0
+finished 0.01s
+suite: tests/test_rewrite_git_blame.rs (target/debug/deps/test_rewrite_git_blame-3acdd4028571feca)
+ok: 5
+a_new_header_comes_when_the_commit_author_date_or_zone_changes
+golden_and_oracles_on_the_real_blame
+only_the_default_blame_is_this_layout
+the_normal_undoes_to_the_original_on_every_blame_row_and_the_real_blame
+the_ultra_keeps_the_line_count_the_authors_and_their_days_on_the_sample_and_the_real_blame
+failed: 0
+finished 0.06s
+suite: tests/test_rewrite_git_diff.rs (target/debug/deps/test_rewrite_git_diff-6b145eb002dc84fd)
+ok: 12
+a_patch_log_ultra_is_the_commit_and_the_per_file_counts
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+hunks_and_files_keep_their_order_in_normal
+normal_has_the_log_header_and_ultra_is_the_hash_subject_and_one_line_per_file
+rename_is_shown_as_old_arrow_new
+the_large_single_file_diff_is_lossless_in_normal_and_under_five_percent_in_ultra
+the_tag_header_is_kept_verbatim_in_normal
+ultra_gives_a_stat_line_per_file_and_hunks_only_for_small_files
+ultra_of_a_real_commit_keeps_its_hash_subject_and_every_file_count_and_cuts_the_hunks
+ultra_shows_a_mode_change_and_does_not_read_it_as_no_change
+undoing_the_normal_layout_gives_back_every_git_show_row_and_the_real_capture
+failed: 0
+finished 0.20s
+suite: tests/test_rewrite_git_log.rs (target/debug/deps/test_rewrite_git_log-674c4edf615f75c8)
+ok: 13
+a_thirty_commit_log_counts_all_commits_and_lists_the_newest_twenty
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+one_commit_beyond_the_cap_is_the_singular_count
+the_commit_order_is_preserved_in_normal
+the_default_case_is_a_header_and_one_row_per_commit_in_ultra_and_a_long_history_is_capped
+the_layout_with_ids_is_undone_on_every_gitlog13_row
+the_sample_has_its_two_pairs_with_ids_and_its_ultra_lines
+ultra_is_the_commit_count_and_one_row_per_commit_on_every_medium_row
+undoing_the_layout_gives_back_a_live_git_log_of_200_commits_of_this_repo
+undoing_the_layout_gives_back_a_real_log_of_200_commits_of_this_repo
+undoing_the_layout_gives_back_the_sample_and_every_layout_edge_row
+weekday_of_matches_the_known_days
+failed: 0
+finished 0.11s
+suite: tests/test_rewrite_git_ops.rs (target/debug/deps/test_rewrite_git_ops-92db8527c0818859)
+ok: 6
+every_capture_has_its_golden_and_its_oracles
+failures_keep_the_id_location_and_message_in_ultra
+garbage_falls_back_to_the_generic_renderer
+normal_keeps_the_failure_text_verbatim
+success_lines_match_the_spec_forms
+successes_are_exactly_one_line_in_ultra
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_git_refs.rs (target/debug/deps/test_rewrite_git_refs-2e0a6fcd48bae93d)
+ok: 9
+a_long_listing_is_summarised_in_ultra
+empty_listings_are_empty_in_both_levels
+every_branch_listing_undoes_to_its_original_and_only_the_padding_is_removed
+every_capture_has_its_golden_and_its_oracles
+facts_are_the_same_on_the_raw_and_the_normal_listing
+garbage_falls_back_to_the_generic_renderer
+mutating_branch_commands_are_not_this_family
+small_listings_are_never_made_larger_than_the_raw_output
+the_sample_normal_is_the_block_of_entry_12
+failed: 0
+finished 0.04s
+suite: tests/test_rewrite_git_status.rs (target/debug/deps/test_rewrite_git_status-75e5bef548cbacb3)
+ok: 6
+clean_and_one_commit_states_are_exactly_one_line_in_ultra
+conflict_states_keep_the_codes_and_paths_in_ultra
+diverged_state_counts_are_in_the_ultra_header
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+normal_drops_the_hint_lines_and_keeps_every_entry
+failed: 0
+finished 0.01s
+suite: tests/test_rewrite_go_test.rs (target/debug/deps/test_rewrite_go_test-e4119025373a7751)
+ok: 11
+synthetic_json_mixed_golden_and_oracles
+synthetic_json_pass_ultra_is_one_line
+synthetic_matches_go_test_only
+synthetic_text_mixed_golden_and_oracles
+synthetic_text_mixed_normal_keeps_the_failing_package_verbatim
+synthetic_text_mixed_ultra_drops_the_implied_parent_and_the_skip
+synthetic_text_panic_build_golden_and_oracles
+synthetic_text_pass_ultra_is_one_line
+synthetic_text_verbose_golden_and_oracles
+synthetic_text_verbose_ultra_drops_passing_and_skipped_names
+synthetic_unparsable_output_falls_back_to_the_generic_path
+failed: 0
+finished 0.02s
+suite: tests/test_rewrite_golangci_lint.rs (target/debug/deps/test_rewrite_golangci_lint-7778db4a58534d32)
+ok: 4
+synthetic_issues_golden_and_oracles
+synthetic_matches_golangci_run_only
+synthetic_normal_is_the_raw_output_because_the_regrouped_form_is_longer
+synthetic_unknown_line_falls_back_to_the_generic_renderer
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_gradle_mvn.rs (target/debug/deps/test_rewrite_gradle_mvn-06ea9fce24fd54cd)
+ok: 6
+filter_compress_uses_the_family_in_both_levels
+output_without_a_result_line_is_not_parsed
+synthetic_gradle_fail_keeps_the_error_the_failed_task_and_the_tail
+synthetic_gradle_ok_is_one_line_in_ultra
+synthetic_mvn_fail_keeps_the_error_the_reason_and_the_time
+the_family_matches_gradle_and_maven_only
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_grep.rs (target/debug/deps/test_rewrite_grep-59fdc97779dfd77d)
+ok: 6
+garbage_falls_back_to_the_generic_renderer
+golden_and_oracles
+normal_groups_every_match_under_its_file
+ultra_is_one_count_line_then_one_line_per_file
+undoing_the_marker_gives_back_today_grouped_layout_on_a_real_grep
+undoing_the_marker_gives_back_today_grouped_layout_on_every_edge_row
+failed: 0
+finished 0.04s
+suite: tests/test_rewrite_jest.rs (target/debug/deps/test_rewrite_jest-4e8e4a6e38f1cb9a)
+ok: 9
+garbage_falls_back_to_the_generic_path
+json_run_golden_and_oracles
+json_run_normal_groups_passing_titles_by_file_with_durations
+json_with_console_output_before_it_keeps_that_output_verbatim
+text_run_golden_and_oracles
+text_run_normal_keeps_the_console_output_and_every_failure_block
+text_run_ultra_has_the_summary_and_no_console_output
+text_run_without_passing_names_still_keeps_its_counts
+the_family_matches_only_jest_commands
+failed: 0
+finished 0.01s
+suite: tests/test_rewrite_json_data.rs (target/debug/deps/test_rewrite_json_data-a881ba352e36dead)
+ok: 5
+a_flat_array_becomes_a_toon_table_and_the_compact_one_too
+a_nested_or_scalar_output_stays_verbatim_in_normal
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+ultra_gives_the_document_shape
+failed: 0
+finished 0.07s
+suite: tests/test_rewrite_key_value.rs (target/debug/deps/test_rewrite_key_value-5b655707a4beca8f)
+ok: 5
+golden_and_oracles_on_every_fixture
+lscpu_with_options_is_not_this_layout
+the_layout_undoes_to_the_keys_and_values_on_the_real_captures
+the_layout_undoes_to_the_keys_and_values_on_the_sample_and_every_edge_row
+the_ultra_keeps_the_facts_the_entry_lists_on_the_sample_and_the_real_captures
+failed: 0
+finished 0.04s
+suite: tests/test_rewrite_kubectl_get.rs (target/debug/deps/test_rewrite_kubectl_get-db3c8289a9ace4ef)
+ok: 7
+a_not_ready_node_is_listed_first_in_ultra
+a_table_without_a_status_column_gets_the_tab_layout_and_its_items
+events_keep_the_double_spaced_message_byte_for_byte_in_normal
+garbage_is_not_a_table
+golden_and_oracles_on_every_fixture
+ultra_keeps_the_warning_messages_and_drops_the_normal_ones
+ultra_lists_the_not_ready_pods_first_then_forty_then_the_rest
+failed: 0
+finished 0.05s
+suite: tests/test_rewrite_logs_tail.rs (target/debug/deps/test_rewrite_logs_tail-b83997127b277204)
+ok: 5
+a_problem_line_in_the_tail_is_not_repeated_with_a_number
+garbage_is_a_log_and_is_kept_verbatim
+golden_and_oracles_on_every_fixture
+ultra_ends_with_the_last_thirty_lines_verbatim
+ultra_keeps_every_problem_line_with_its_number
+failed: 0
+finished 0.01s
+suite: tests/test_rewrite_ls_listing.rs (target/debug/deps/test_rewrite_ls_listing-ab11501c0e517a6e)
+ok: 8
+a_name_with_double_spaces_is_kept_byte_for_byte
+a_recursive_listing_keeps_each_directory_heading_with_its_entries
+a_symlink_has_no_size_after_its_target
+garbage_is_not_a_listing
+golden_and_oracles_on_every_fixture
+names_with_double_spaces_are_separated_by_something_no_name_can_hold
+ultra_is_one_line_on_success
+ultra_lists_directories_first_and_counts_the_hidden_entries
+failed: 0
+finished 0.03s
+suite: tests/test_rewrite_lsblk.rs (target/debug/deps/test_rewrite_lsblk-b74763566c4dad58)
+ok: 5
+a_blank_middle_cell_is_not_this_layout_and_matches_lsblk_only
+golden_and_oracles_on_the_real_capture
+the_layout_undoes_to_the_cells_on_the_real_capture
+the_layout_undoes_to_the_cells_on_the_sample_and_every_lsblk_edge_row
+the_ultra_keeps_the_entry_facts_on_the_sample_and_the_real_capture
+failed: 0
+finished 0.04s
+suite: tests/test_rewrite_lsof.rs (target/debug/deps/test_rewrite_lsof-012498e36304b52a)
+ok: 6
+a_listener_list_is_capped_at_ten_and_the_count_still_shows_them_all
+golden_and_oracles_on_the_real_capture
+the_normal_loses_only_the_runs_of_spaces_on_every_lsof_row_and_the_real_capture
+the_rows_that_are_not_this_layout_are_refused_and_only_lsof_dash_i_matches
+the_sample_ultra_is_the_one_line_form_of_the_entry_without_listeners
+the_ultra_keeps_the_count_the_states_the_busiest_commands_and_the_listeners
+failed: 0
+finished 0.13s
+suite: tests/test_rewrite_make_gcc.rs (target/debug/deps/test_rewrite_make_gcc-126f7d84ae40392f)
+ok: 11
+cmake_style_progress_without_a_file_is_dropped_in_normal
+every_error_keeps_its_location_and_message_in_ultra
+filter_compress_uses_the_family_in_both_levels
+gcc_error_golden_and_oracles
+gcc_error_normal_keeps_the_code_frames_verbatim
+gcc_two_warning_flags_are_grouped_by_flag_in_ultra
+make_failure_golden_and_oracles
+make_success_with_warnings_keeps_the_warnings_and_the_footer_is_not_larger
+synthetic_clang_error_golden_and_oracles
+the_family_matches_make_and_the_compilers_only
+unknown_shapes_fall_back_to_the_generic_renderer
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_mount_table.rs (target/debug/deps/test_rewrite_mount_table-1fcd383291c24373)
+ok: 8
+a_live_mount_undoes_the_same_way
+an_unmatched_line_keeps_the_listing_out_of_this_layout
+empty_output_is_not_this_layout
+every_mount_row_is_at_most_as_large_in_ultra_as_in_normal
+the_facts_of_the_normal_layout_are_the_facts_of_the_original
+the_normal_layout_undoes_to_the_original_byte_for_byte
+the_sample_says_no_block_devices_and_the_real_capture_lists_five
+ultra_keeps_the_counts_names_and_block_devices_on_every_layout_row
+failed: 0
+finished 0.08s
+suite: tests/test_rewrite_mypy.rs (target/debug/deps/test_rewrite_mypy-77ccda3151865440)
+ok: 6
+clean_run_is_one_line_in_ultra
+column_run_golden_and_oracles
+matches_mypy_commands_only
+notes_are_kept_in_normal_and_dropped_in_ultra
+run_without_columns_keeps_lines_only
+unknown_shape_falls_back_to_the_generic_renderer
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_nextest.rs (target/debug/deps/test_rewrite_nextest-170e43852b4fdbfd)
+ok: 10
+cancelled_run_keeps_the_cancel_note_and_the_skipped_count
+compile_error_falls_back_to_the_generic_path
+default_run_golden_and_oracles
+help_text_falls_back_to_the_generic_path
+mixed_run_no_fail_fast_golden_and_oracles
+mixed_run_normal_keeps_the_warning_and_the_captured_output
+mixed_run_ultra_summary_counts_the_warning_and_drops_the_captured_stdout
+no_tests_run_keeps_the_footer_in_ultra
+passing_run_is_one_line_in_ultra
+the_family_matches_nextest_and_not_cargo_test
+failed: 0
+finished 0.01s
+suite: tests/test_rewrite_npm_install.rs (target/debug/deps/test_rewrite_npm_install-6c39a7698e3da21d)
+ok: 18
+bench_fixture_is_not_npm_shape_so_it_falls_back_to_generic
+garbage_and_unknown_shapes_are_not_parsed
+npm_added_packages_summary_and_one_line_success
+npm_bad_version_failure_keeps_id_and_message
+npm_deprecations_and_vulnerabilities_are_warn_lines_in_normal
+npm_missing_package_failure_keeps_id_and_message
+npm_removed_packages_are_counted
+npm_up_to_date_is_one_line_with_no_changes
+pnpm_added_with_deprecation_keeps_direct_deps_and_the_version_notice
+pnpm_missing_package_failure_keeps_the_error_code_and_message
+pnpm_removed_and_added_direct_dependencies
+pnpm_up_to_date_is_one_line
+synthetic_bun_failure_keeps_the_message
+synthetic_bun_no_changes_is_one_line
+synthetic_bun_success_is_one_line_with_the_direct_add
+synthetic_yarn_failure_keeps_the_package_and_message
+synthetic_yarn_success_has_time_and_no_counts
+the_family_matches_only_install_commands
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_pip_install.rs (target/debug/deps/test_rewrite_pip_install-542328fc25edfb8d)
+ok: 11
+garbage_and_unknown_shapes_fall_back_to_generic
+normal_and_ultra_helpers_agree_with_the_render
+pip_already_satisfied_groups_by_location_and_is_one_line
+pip_bench_fixture_is_parsed_and_kept_lossless
+pip_new_install_lists_downloads_and_the_added_packages
+pip_no_match_failure_keeps_requirement_and_message
+the_family_matches_only_install_commands
+uv_add_success_and_failure
+uv_already_installed_is_one_line
+uv_no_solution_failure_names_the_package
+uv_pip_install_phases_are_summed_and_the_plus_lines_are_added
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_ps_table.rs (target/debug/deps/test_rewrite_ps_table-b831d863c3d8d009)
+ok: 10
+a_comma_decimal_cpu_is_read_as_a_number
+a_plain_ps_table_and_garbage_are_not_parsed
+ef_ultra_keeps_the_entry_facts_on_the_sample_and_a_real_capture
+golden_and_oracles_on_every_fixture
+the_command_cell_is_copied_byte_for_byte_with_double_spaces_and_ps_escapes
+the_command_keeps_its_double_spaces_byte_for_byte
+the_layout_undoes_to_the_original_on_a_large_real_capture
+the_layout_undoes_to_the_original_on_a_large_real_ps_ef_capture
+the_layout_undoes_to_the_original_on_the_sample_and_every_table_edge_row
+ultra_counts_the_processes_then_the_top_ten_user_processes_by_cpu_with_the_command_cut
+failed: 0
+finished 0.06s
+suite: tests/test_rewrite_pytest.rs (target/debug/deps/test_rewrite_pytest-aee722ad69329989)
+ok: 8
+collection_error_is_an_error_block_with_its_file
+mixed_run_golden_and_oracles
+mixed_run_ultra_is_the_summary_then_one_block_per_failure
+normal_groups_passing_ids_by_file_and_keeps_parameter_ids
+passing_run_is_one_line_in_ultra
+quiet_output_has_no_passing_names_so_it_falls_back_to_the_generic_path
+stderr_capture_and_the_assertion_message_survive_in_ultra
+the_family_matches_only_pytest_commands
+failed: 0
+finished 0.01s
+suite: tests/test_rewrite_ruff.rs (target/debug/deps/test_rewrite_ruff-175d6284893452c8)
+ok: 5
+clean_run_is_one_line_in_ultra
+full_format_golden_and_oracles
+matches_ruff_check_only
+normal_keeps_each_violation_and_the_fixable_marker
+unknown_shape_falls_back_to_the_generic_renderer
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_shellcheck.rs (target/debug/deps/test_rewrite_shellcheck-fbd2fdaacc3ade0c)
+ok: 4
+findings_golden_and_oracles
+matches_shellcheck_only
+the_code_frame_stays_intact_in_normal
+unknown_shape_falls_back_to_the_generic_renderer
+failed: 0
+finished 0.00s
+suite: tests/test_rewrite_sweep.rs (target/debug/deps/test_rewrite_sweep-0ae8bc8e6b89b303)
+ok: 3
+every_command_and_input_obeys_the_size_and_content_rules
+small_json_array_ultra_is_no_larger_than_normal
+terraform_version_without_a_notice_is_one_line_in_ultra_and_the_input_in_normal
+failed: 0
+finished 10.13s
+suite: tests/test_rewrite_terraform.rs (target/debug/deps/test_rewrite_terraform-515908aabc6ea0ea)
+ok: 6
+a_failed_plan_keeps_its_title_location_and_message_in_ultra
+a_plan_with_no_changes_is_exactly_one_line_in_ultra
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+the_mixed_plan_has_one_line_per_resource_with_its_changes
+ultra_is_the_footer_and_the_addresses_by_action
+failed: 0
+finished 0.02s
+suite: tests/test_rewrite_terraform_layouts.rs (target/debug/deps/test_rewrite_terraform_layouts-dadfbff22cb9593b)
+ok: 8
+a_plan_with_a_replacement_names_it_as_requested_or_forced
+normal_rebuilds_the_facts_of_the_raw_output_on_every_plan_apply_and_destroy_row
+the_forms_outside_the_list_are_not_this_layout
+the_framework_facts_oracle_holds_on_every_terraform_row
+the_version_undoes_to_the_original_exactly
+ultra_is_never_larger_than_normal_on_any_terraform_row
+ultra_keeps_each_failure_in_full_on_every_error_row
+ultra_keeps_the_counts_the_addresses_and_the_outputs
+failed: 0
+finished 0.37s
+suite: tests/test_rewrite_top_batch.rs (target/debug/deps/test_rewrite_top_batch-2933f0814ccd06be)
+ok: 7
+a_live_top_batch_capture_undoes_the_same_way
+every_top_row_is_at_most_as_large_in_ultra_as_in_normal
+refused_frames_stay_out_of_this_layout
+the_busy_capture_is_capped_at_eight_processes
+the_facts_of_the_normal_layout_are_the_facts_of_the_original
+the_normal_layout_gives_back_the_summary_and_every_cell_and_command
+ultra_keeps_the_summary_facts_and_the_busy_processes_on_every_layout_row
+failed: 0
+finished 0.29s
+suite: tests/test_rewrite_tree_view.rs (target/debug/deps/test_rewrite_tree_view-4dca2d8b90d6c3bd)
+ok: 10
+a_listing_without_a_summary_is_not_parsed
+a_name_that_already_ends_in_a_slash_gets_no_second_slash
+golden_and_oracles_ascii
+golden_and_oracles_unicode
+normal_is_the_indentation_of_each_capture
+several_roots_keep_each_entry_under_its_root
+ultra_gives_directories_their_counts_and_at_most_thirty_file_names
+ultra_shortens_a_real_tree_in_both_layouts
+undoing_the_layout_gives_back_a_real_tree_of_this_repo_in_both_charsets
+undoing_the_layout_gives_back_the_original_on_the_sample_and_every_edge_row
+failed: 0
+finished 0.11s
+suite: tests/test_rewrite_tsc.rs (target/debug/deps/test_rewrite_tsc-6070d071d9bf6d82)
+ok: 7
+bench_fixture_with_unknown_lines_is_not_parsed
+clean_run_renders_nothing
+continuation_lines_stay_verbatim_in_normal
+explanations_golden_and_oracles
+matches_tsc_commands_only
+native_ts7_output_without_explanations_golden_and_oracles
+ultra_is_one_line_per_error_and_the_summary_is_capped
+failed: 0
+finished 0.02s
+suite: tests/test_rewrite_vitest.rs (target/debug/deps/test_rewrite_vitest-d0b276d34490ba0a)
+ok: 8
+garbage_falls_back_to_the_generic_path
+json_run_golden_and_oracles
+json_run_normal_groups_passing_titles_by_file_with_durations
+passing_run_is_one_line_in_ultra
+text_run_golden_and_oracles
+text_run_normal_lists_passing_and_skipped_titles_by_file
+text_run_ultra_has_the_summary_and_no_console_output
+the_family_matches_only_vitest_commands
+failed: 0
+finished 0.06s
+suite: tests/test_rewrite_wget.rs (target/debug/deps/test_rewrite_wget-efaeaa7b5bedc208)
+ok: 4
+a_transfer_says_its_status_type_size_and_destination
+every_capture_has_its_golden_and_its_oracles
+garbage_falls_back_to_the_generic_renderer
+the_minus_s_headers_give_the_status_of_the_page
+failed: 0
+finished 0.03s
+suite: tests/test_rewrite_xcodebuild.rs (target/debug/deps/test_rewrite_xcodebuild-dbea6966dfffcc6a)
+ok: 5
+bench_build_golden_and_oracles
+filter_compress_uses_the_family_in_both_levels
+output_without_a_result_line_is_not_parsed
+synthetic_compile_error_golden_and_oracles
+the_family_matches_xcodebuild_only
+failed: 0
+finished 0.01s
+suite: tests/test_runtime.rs (target/debug/deps/test_runtime-d0366d6d05dcacd7)
+ok: 1
+node_stacktrace_drops_node_modules_frames
+failed: 0
+finished 0.00s
+suite: tests/test_sensitive.rs (target/debug/deps/test_sensitive-5ec649d5fe91a9d3)
+ok: 10
+detects_aws_access_key
+detects_aws_secret_access_key_assignment
+detects_bearer_token_header
+detects_dotenv_bulk_secrets
+detects_github_classic_token
+detects_openai_style_secret_key
+detects_slack_tokens
+no_false_positives_on_bench_fixtures
+ordinary_content_is_clean
+single_dotenv_secret_line_is_not_flagged
+failed: 0
+finished 0.21s
+suite: tests/test_sensitive_path_warning.rs (target/debug/deps/test_sensitive_path_warning-cad59d3ca4f3693d)
+ok: 3
+dotenv_reference_prints_the_command_output_and_no_warning
+ordinary_command_prints_no_warning
+ssh_key_reference_prints_no_warning
+failed: 0
+finished 0.02s
+suite: tests/test_session.rs (target/debug/deps/test_session-adbcca7b60fff0f9)
+ok: 9
+test_append_event_creates_and_appends
+test_current_session_malformed_json_returns_defaults
+test_current_session_missing_returns_none
+test_current_session_roundtrip
+test_home_dir_returns_nonempty
+test_new_session_filename_format
+test_unix_to_date
+test_unix_to_date_epoch_zero
+test_unix_to_date_leap_year
+failed: 0
+finished 0.01s
+suite: tests/test_session_contexts.rs (target/debug/deps/test_session_contexts-8de315b2d06a0f9d)
+ok: 3
+keyed_paths_are_distinct_and_unkeyed_is_legacy
+latest_and_prune
+two_sessions_keep_their_own_counters
+failed: 0
+finished 0.02s
+suite: tests/test_session_key_wrap.rs (target/debug/deps/test_session_key_wrap-61ee030194583917)
+ok: 1
+wrapped_command_carries_the_session
+failed: 0
+finished 0.00s
+suite: tests/test_session_stats.rs (target/debug/deps/test_session_stats-584829c53aa107c7)
+ok: 4
+intensity_ultra_increments_counter
+legacy_json_without_stat_fields_loads_with_zero
+stat_counters_survive_json_round_trip
+summarize_trigger_increments_counter
+failed: 0
+finished 0.00s
+suite: tests/test_sig_mode.rs (target/debug/deps/test_sig_mode-0c7ff9fdad2e642a)
+ok: 17
+bat_on_json_file_no_sig_mode
+config_sig_mode_defaults
+config_sig_mode_parsed_from_ini
+doc_comment_lines_are_not_promoted_above_signatures
+head_command_triggers_sig_mode
+indented_sig_cap_limits_indented_count
+indented_sig_mode_off_by_default_no_impl_methods
+python_500_lines_sig_mode_fires
+python_decorator_above_signature_is_kept
+rust_1000_lines_sig_mode_fires
+rust_attribute_above_signature_is_kept
+rust_impl_methods_captured_when_include_indented_enabled
+short_rs_below_threshold_untouched
+sig_mode_disabled_skips_compression
+tail_command_triggers_sig_mode
+ts_class_methods_captured_when_include_indented_enabled
+txt_file_not_compressed
+failed: 0
+finished 0.03s
+suite: tests/test_smart_filter.rs (target/debug/deps/test_smart_filter-4423408cfe4cb4e9)
+ok: 11
+passthrough_normal_lines
+removes_ansi_codes
+removes_blank_lines
+removes_git_hints
+removes_next_lint_deprecation
+removes_node_modules_stack_frames
+removes_npm_deprecation
+removes_progress_bars
+removes_spinner_frames
+removes_vite_tsconfig_paths_warning_block
+strips_log_timestamps
+failed: 0
+finished 0.02s
+suite: tests/test_stateless_output.rs (target/debug/deps/test_stateless_output-abcc03f06db124aa)
+ok: 3
+a_reread_returns_the_full_text_with_no_pointer_and_no_hunk
+output_is_the_same_after_the_context_state_is_deleted
+same_command_twice_in_one_session_gives_identical_output
+failed: 0
+finished 0.86s
+suite: tests/test_testcase_csv.rs (target/debug/deps/test_testcase_csv-26ddfe33622430cf)
+ok: 20
+a_crlf_inside_quotes_is_kept_as_data
+a_crlf_outside_quotes_is_rejected
+a_doubled_quote_is_one_quote
+a_duplicate_command_flag_and_original_fails
+a_duplicate_name_fails_with_both_rows
+a_filter_matching_no_row_is_an_error
+a_flag_is_key_value_pairs_over_the_defaults_and_the_column_sets_the_mode
+a_flag_item_without_equals_fails
+a_mismatch_is_reported_with_its_row_column_and_both_outputs
+a_newline_inside_a_field_is_kept_exactly
+a_quoted_comma_stays_in_one_field
+a_row_with_the_wrong_column_count_names_its_row
+an_empty_flag_cell_is_allowed_and_means_defaults
+an_empty_required_cell_fails_for_each_required_column
+an_unclosed_quote_and_a_missing_final_lf_fail
+every_original_is_a_real_capture_with_provenance
+every_row_matches_its_normal_and_ultra_cells
+every_synthetic_row_is_listed_with_its_reason_and_every_listed_name_is_a_row
+the_filter_keeps_rows_whose_command_contains_it
+the_seed_rows_are_in_the_file
+failed: 0
+finished 0.56s
+suite: tests/test_track.rs (target/debug/deps/test_track-3175e5f3e4ef8560)
+ok: 5
+test_track_accumulates_tokens
+test_track_appends_event
+test_track_no_session_is_noop
+test_track_non_numeric_bytes_no_panic
+test_track_zero_bytes_adds_zero_tokens
+failed: 0
+finished 0.03s
+suite: tests/test_track_filter.rs (target/debug/deps/test_track_filter-116d66aa162743a7)
+ok: 3
+compressed_output_counts_as_saved
+no_session_is_a_silent_no_op
+output_left_as_is_counts_tokens_but_no_savings
+failed: 0
+finished 0.02s
+suite: tests/test_track_result.rs (target/debug/deps/test_track_result-554b3eb5a1b49b68)
+ok: 11
+empty_input_no_error
+extracts_errors_from_content
+extracts_paths_from_content_body
+grep_tool_no_panic
+malformed_json_exits_zero
+read_of_ordinary_path_queues_no_warning
+read_of_sensitive_path_queues_warning
+read_tool_records_file_path
+subagent_stop_empty_message_exits_cleanly
+subagent_stop_extracts_last_assistant_message
+subagent_stop_with_tool_result_content_works_too
+failed: 0
+finished 0.01s
+suite: tests/test_transcript_window.rs (target/debug/deps/test_transcript_window-8fbbb0b67601b40b)
+ok: 4
+identity_at_the_head_survives_a_transcript_longer_than_the_tail_read
+missing_transcript_returns_none
+sonnet_1m_session_detects_1m_not_the_200k_floor
+sonnet_standard_session_stays_at_200k
+failed: 0
+finished 0.02s
+suite: tests/test_truncation.rs (target/debug/deps/test_truncation-11ae59dfa626a0f3)
+ok: 3
+no_truncation_under_limit
+truncates_head
+truncates_tail
+failed: 0
+finished 0.00s
+suite: tests/test_update.rs (target/debug/deps/test_update-0c8f067496fc3093)
+ok: 7
+current_version_matches_cargo
+find_expected_sha_missing_returns_none
+find_expected_sha_skips_comments_and_blank
+find_expected_sha_two_column_format
+install_atomic_writes_target_with_content
+verify_sha256_known_vector_when_hasher_present
+verify_sha256_mismatch_is_false
+failed: 0
+finished 0.01s
+suite: tests/test_update_refresh.rs (target/debug/deps/test_update_refresh-8f9b298c62482d93)
+ok: 2
+a_failed_refresh_is_reported_not_swallowed
+refresh_runs_the_installed_binary
+failed: 0
+finished 0.00s
+suite: tests/test_update_refresh_install.rs (target/debug/deps/test_update_refresh_install-7c15bd350f1d48e0)
+ok: 1
+refresh_replaces_stale_hook_scripts
+failed: 0
+finished 0.00s
+suite: tests/test_wrangler.rs (target/debug/deps/test_wrangler-b01a14d875ea6021)
+ok: 2
+d1_execute_keeps_row_summary
+drops_upload_progress_keeps_errors_and_url
+failed: 0
+finished 0.00s
+suite: tests/test_wrap_integration.rs (target/debug/deps/test_wrap_integration-c9232e95b478c9ae)
+ok: 23
+degenerate_empty_compression_emits_original_not_nothing
+net_win_gate_suppresses_header_on_noop_call
+no_squeez_bypasses_compression
+refused_stash_ships_original_uncompressed_with_notice
+retired_show_header_key_is_ignored_and_the_header_follows_compression
+test_extract_errors_capped_at_three
+test_extract_errors_multiple_prefixes
+test_extract_errors_no_match_returns_empty
+test_extract_file_paths_deduplicates
+test_extract_file_paths_from_output
+test_extract_file_paths_http_urls_filtered
+test_extract_file_paths_no_extension_filtered
+test_extract_git_events_non_ascii_safe
+test_extract_git_events_non_git_cmd_returns_empty
+test_extract_git_events_six_hex_chars_rejected
+test_extract_test_summary_cargo
+test_extract_test_summary_no_match_returns_empty
+test_extract_test_summary_pytest_format
+timeout_returns_124_even_when_a_descendant_keeps_the_pipes_open
+wrap_bypassed_command_runs_and_exits_zero
+wrap_forwards_exit_code
+wrap_handles_pipes_via_sh
+wrap_runs_and_shows_header
+failed: 0
+finished 1.22s
+suite: tests/test_wrap_process.rs (target/debug/deps/test_wrap_process-ee8c0159a5d4193d)
+ok: 2
+a_background_process_holding_the_output_does_not_outlast_the_ceiling
+timeout_keeps_the_output_printed_before_the_hang
+failed: 0
+finished 2.00s
+suite: tests/test_write_race.rs (target/debug/deps/test_write_race-bdedad8d7908d0fd)
+ok: 4
+concurrent_init_processes_keep_the_owner_rules
+legacy_binary_loses_the_owner_rules_in_the_same_race
+lock_holder_child
+lock_of_a_killed_process_does_not_block_the_next_writer
+failed: 0
+finished 1.84s
+suite: Doc-tests squeez
+ok: 0
+failed: 0
+finished 0.00s
+total: ok 2051 | fail: 0 | 31.42s

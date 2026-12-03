@@ -50,7 +50,7 @@ fn state_dir(root: &Path, n: usize) -> PathBuf {
 /// replaces the file while the other writers contend for it.
 fn write_config(root: &Path, round: usize) {
     let ini = format!(
-        "auto_compress_md = false\ncompact_threshold_tokens = {}\n",
+        "persona = off\ncompact_threshold_tokens = {}\n",
         100_000 + round * 8_000
     );
     for dir in [root.join("xdg-state/squeez/opencode"), root.join("config/opencode/squeez")] {

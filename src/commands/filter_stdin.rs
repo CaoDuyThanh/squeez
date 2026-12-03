@@ -8,7 +8,11 @@ pub fn run(hint: &str) -> i32 {
         eprintln!("squeez filter: failed to read stdin");
         return 1;
     }
-    let config = Config::load();
+    // Same level as the wrap path: the mode from config, with its caps scaled
+    // (Ultra ×0.3, Normal unchanged). `pre_pass` does this for wrap.
+    let loaded = Config::load();
+    let level = crate::context::intensity::for_mode(&loaded);
+    let config = crate::context::intensity::scale(&loaded, level);
     let lines: Vec<String> = input.lines().map(String::from).collect();
     let compressed = filter::compress(hint, lines, &config);
     if !compressed.is_empty() {

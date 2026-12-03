@@ -1,0 +1,4 @@
+error: 1 | warn: 2
+bad.c:5:5 expected ',' or ';' before 'return'
+warn -Wunused-variable x1 (bad.c:4:9)
+warn -Wreturn-type x1 (bad.c:6:1)

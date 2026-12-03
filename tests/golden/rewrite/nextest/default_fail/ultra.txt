@@ -1,0 +1,14 @@
+ok: 5 | fail: 5 | skipped: 1 | 0.006s
+FAIL nt tests::add_0_0_1  src/lib.rs:50:5
+  assertion `left == right` failed
+  left: 0 | right: 1
+FAIL nt tests::fails_assert_eq  src/lib.rs:20:9
+  assertion `left == right` failed: two plus two
+  left: 4 | right: 5
+FAIL nt tests::panics_index  src/lib.rs:6:5
+  index out of bounds: the len is 0 but the index is 0
+FAIL nt tests::prints_then_fails  src/lib.rs:32:9
+  assertion failed: add(1, 2) == 4
+FAIL nt::it integ_fail  tests/it.rs:10:5
+  assertion `left == right` failed: integration sum
+  left: 5 | right: 6

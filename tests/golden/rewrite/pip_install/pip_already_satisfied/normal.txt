@@ -1,0 +1,5 @@
+installed | no changes
+satisfied in ./pyvenv/lib/python3.13/site-packages: requests 2.34.2; charset_normalizer<4,>=2 (from requests) 3.5.3; idna<4,>=2.5 (from requests) 3.20; urllib3<3,>=1.26 (from requests) 2.8.0; certifi>=2023.5.7 (from requests) 2026.11.20
+Looking in indexes: https://pypi.org/simple, https://<redacted-credential>@packagecloud.io/carrirodeli-dev/kaibo/pypi/simple
+[notice] A new release of pip is available: 25.3 -> 26.3
+[notice] To update, run: /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/install/pyvenv/bin/python3 -m pip install --upgrade pip

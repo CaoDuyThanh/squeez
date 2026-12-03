@@ -26,7 +26,7 @@ fn az_workitem_extracts_system_fields_and_drops_links() {
     assert!(!result.iter().any(|l| l.contains("_links")));
     assert!(!result.iter().any(|l| l.contains("Hierarchy-Reverse")));
     assert!(!result.iter().any(|l| l.contains("Custom.SomeField")));
-    assert!(result[0].contains("[squeez: az"));
+    assert!(!result.iter().any(|l| l.contains("[squeez")), "no notice in tool output");
 }
 
 #[test]

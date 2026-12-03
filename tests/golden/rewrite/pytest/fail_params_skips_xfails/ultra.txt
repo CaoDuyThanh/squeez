@@ -1,0 +1,8 @@
+ok: 3 | fail: 2 | skipped: 1 | xfailed: 1 | xpassed: 1 | warnings: 1 | 0.12s
+FAIL tests/test_math.py::test_add[0-0-1]  line 10
+  E       assert 0 == 1
+  E        +  where 0 = add(0, 0)
+FAIL tests/test_math.py::test_prints_and_fails  line 30
+  E       AssertionError: sum is wrong
+  E       assert 5 == 6
+  E        +  where 5 = add(2, 3)

@@ -1,0 +1,34 @@
+items{from,to,lang}:
+  because,b/c,en
+  without,w/o,en
+  com,c/,pt-BR
+  para,p/,pt-BR
+  sem,s/,pt-BR
+  with,w/,en
+  between,btw,en
+  você,vc,pt-BR
+  argument,arg,en
+  arguments,args,en
+  configuration,config,en
+  directory,dir,en
+  documentation,docs,en
+  function,fn,en
+  funções,fns,pt-BR
+  parameter,param,en
+  porque,pq,pt-BR
+  repository,repo,en
+  approximately,~,en
+  também,tb,pt-BR
+  função,fn,pt-BR
+  versus,vs,en
+  por que,pq,pt-BR
+  argumento,arg,pt-BR
+  argumentos,args,pt-BR
+  documentação,docs,pt-BR
+  diretório,dir,pt-BR
+  aproximadamente,~,pt-BR
+  configuração,config,pt-BR
+  configurações,configs,pt-BR
+  parâmetro,param,pt-BR
+  parâmetros,params,pt-BR
+  repositório,repo,pt-BR

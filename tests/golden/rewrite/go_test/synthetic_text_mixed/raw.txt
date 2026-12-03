@@ -1,0 +1,11 @@
+--- FAIL: TestAdd (0.00s)
+    add_test.go:12: expected 4, got 5
+--- FAIL: TestTable (0.00s)
+    --- FAIL: TestTable/case_2 (0.00s)
+        table_test.go:20: want 3 got 4
+    --- SKIP: TestTable/case_3 (0.00s)
+        table_test.go:24: not today
+FAIL
+FAIL	example.com/m/mathx	0.015s
+ok  	example.com/m/strx	0.004s
+?   	example.com/m/empty	[no test files]

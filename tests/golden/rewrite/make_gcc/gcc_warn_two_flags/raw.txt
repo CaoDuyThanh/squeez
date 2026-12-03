@@ -1,0 +1,7 @@
+warn.c: In function 'scale':
+warn.c:6:15: warning: comparison of integer expressions of different signedness: 'int' and 'unsigned int' [-Wsign-compare]
+    6 |     if (count < limit)
+      |               ^
+warn.c:5:9: warning: unused variable 'unused' [-Wunused-variable]
+    5 |     int unused = 7;
+      |         ^~~~~~

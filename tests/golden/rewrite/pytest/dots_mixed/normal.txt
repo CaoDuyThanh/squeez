@@ -1,0 +1,115 @@
+platform linux -- Python 3.8.10, pytest-8.3.5, pluggy-1.5.0
+rootdir: /tmp/ptedge
+plugins: asyncio-0.24.0, cov-5.0.0, anyio-4.5.2, hydra-core-1.3.2
+asyncio: mode=strict, default_loop_scope=None
+collected 19 items
+
+tests/test_calc.py .F..FsxXF [47%]
+tests/test_ut.py s.F [63%]
+tests/test_diff.py F [68%]
+tests/test_err.py E. [78%]
+tests/test_warn.py . [84%]
+tests/test_ids.py FF. [100%]
+
+== ERRORS
+__ ERROR at setup of test_uses_broken
+
+    @pytest.fixture
+    def broken():
+>       raise RuntimeError("fixture failed")
+E       RuntimeError: fixture failed
+
+tests/test_err.py:5: RuntimeError
+== FAILURES
+__ test_add_negative
+
+    def test_add_negative():
+>       assert add(-2, -3) == -6
+E       assert -5 == -6
+E        +  where -5 = add(-2, -3)
+
+tests/test_calc.py:8: AssertionError
+__ test_parse[[x]-3]
+
+text = '[x]', expected = 3
+
+    @pytest.mark.parametrize("text,expected", [("1", 1), (" 2 ", 2), ("[x]", 3)])
+    def test_parse(text, expected):
+>       assert parse(text) == expected
+
+tests/test_calc.py:12:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = '[x]'
+
+    def parse(s):
+>       return int(s.strip())
+E       ValueError: invalid literal for int() with base 10: '[x]'
+
+pkg/__init__.py:5: ValueError
+__ test_mean
+
+    def test_mean():
+>       assert mean([1, 2, 4]) == 2
+E       assert 2.3333333333333335 == 2
+E        +  where 2.3333333333333335 = mean([1, 2, 4])
+
+tests/test_calc.py:27: AssertionError
+__ MeanTests.test_mean
+
+self = <test_ut.MeanTests testMethod=test_mean>
+
+    def test_mean(self):
+>       self.assertEqual(mean([2, 4]), 4)
+E       AssertionError: 3.0 != 4
+
+tests/test_ut.py:14: AssertionError
+__ test_long_diff
+
+    def test_long_diff():
+>       assert [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 11]
+E       assert [1, 2, 3, 4, 5, 6, ...] == [1, 2, 3, 4, 5, 6, ...]
+E
+E         At index 9 diff: 10 != 11
+E         Use -v to get more diff
+
+tests/test_diff.py:2: AssertionError
+__ test_it[a b]
+
+s = 'a b'
+
+    @pytest.mark.parametrize("s", ["a b", "x - y", "ok"])
+    def test_it(s):
+>       assert s == "ok"
+E       AssertionError: assert 'a b' == 'ok'
+E
+E         - ok
+E         + a b
+
+tests/test_ids.py:5: AssertionError
+__ test_it[x - y]
+
+s = 'x - y'
+
+    @pytest.mark.parametrize("s", ["a b", "x - y", "ok"])
+    def test_it(s):
+>       assert s == "ok"
+E       AssertionError: assert 'x - y' == 'ok'
+E
+E         - ok
+E         + x - y
+
+tests/test_ids.py:5: AssertionError
+== warnings summary
+tests/test_warn.py::test_warns
+  /tmp/ptedge/tests/test_warn.py:4: UserWarning: careful
+    warnings.warn("careful", UserWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+== short test summary info
+FAILED tests/test_calc.py::test_parse[[x]-3] - ValueError: invalid literal fo...
+FAILED tests/test_diff.py::test_long_diff - assert [1, 2, 3, 4, 5, 6, ...] ==...
+FAILED tests/test_ids.py::test_it[x - y] - AssertionError: assert 'x - y' == ...
+7 failed, 7 passed, 2 skipped, 1 xfailed, 1 xpassed, 1 warning, 1 error in 0.08s
+/home/thanh/.local/lib/python3.8/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"

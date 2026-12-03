@@ -1,0 +1,9 @@
+findings: 5 in 2 files
+errcheck x2  main.go:10, main.go:14
+  Error return value of `f.Close` is not checked
+ineffassign x1  main.go:6
+  ineffectual assignment to x
+revive x1  util/strs.go:4
+  exported function Trim should have comment or be unexported
+typecheck x1  util/strs.go:9
+  undefined: strings.Foo

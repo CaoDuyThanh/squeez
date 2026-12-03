@@ -1,0 +1,4 @@
+> demo@1.0.0 test | node --test
+5 tests | 3 pass | 1 fail | 1 skipped | 56.86 ms
+FAIL adds negatives  /tmp/njfix/test/math.test.js:6:1
+  Expected values to be strictly equal: -5 !== -6

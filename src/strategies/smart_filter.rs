@@ -3,7 +3,7 @@ const SPINNER_CHARS: &[char] = &['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦'
 pub fn apply(lines: Vec<String>) -> Vec<String> {
     lines
         .into_iter()
-        .map(strip_ansi)
+        .map(|s| strip_ansi(&s))
         .map(|s| s.replace('\r', ""))
         .filter(|l| !l.trim().is_empty())
         .filter(|l| !is_spinner(l))
@@ -16,7 +16,7 @@ pub fn apply(lines: Vec<String>) -> Vec<String> {
         .collect()
 }
 
-fn strip_ansi(s: String) -> String {
+pub fn strip_ansi(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {

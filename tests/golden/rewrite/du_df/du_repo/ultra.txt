@@ -1,0 +1,16 @@
+25 entries
+6,5M tests
+5,6M tests/golden
+5,5M tests/golden/rewrite
+2,4M src
+1,6M bench
+1,6M assets
+1,5M bench/fixtures
+892K src/commands
+664K src/rewrite
+220K src/context
+192K src/hosts
+164K assets/buddy
+152K src/economy
+100K src/strategies
+80K src/commands/wrap

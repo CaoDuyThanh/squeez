@@ -1,0 +1,9 @@
+Progress: resolved 0, reused 1, downloaded 0, added 0
+Packages: +6
+++++++
+Progress: resolved 7, reused 4, downloaded 3, added 6, done
+
+dependencies:
++ chalk 4.1.2 (6.0.1 is available)
+
+Done in 751ms using pnpm v10.8.0

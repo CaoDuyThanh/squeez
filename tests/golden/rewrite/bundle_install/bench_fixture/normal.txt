@@ -1,0 +1,5 @@
+installed: 84 gems | 18 Gemfile dependencies
+using: rake 1.2.3, concurrent-ruby 1.2.3, i18n 1.2.3, minitest 1.2.3, tzinfo 1.2.3, zeitwerk 1.2.3, activesupport 1.2.3, builder 1.2.3, erubi 1.2.3, racc 1.2.3, nokogiri 1.2.3, crass 1.2.3, loofah 1.2.3, rails-html-sanitizer 1.2.3
+fetching: nokogiri 1.16.0
+added: nokogiri 1.16.0 (native extensions)
+Fetching gem metadata from https://rubygems.org/...

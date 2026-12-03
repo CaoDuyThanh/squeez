@@ -1,0 +1,10 @@
+error: 1 | warn: 5 in 2 files | fixable: 6
+dir: src/
+lint/suspicious/noDoubleEquals x1  b.js:6
+  Using == may be unsafe if you are relying on type coercion.
+lint/correctness/noUnusedVariables x1  a.js:1
+  This variable unused is unused.
+lint/style/useConst x2  a.js:2, a.js:5
+  This let declares a variable that is only assigned once.
+lint/suspicious/noConsole x2  a.js:3, b.js:2
+  Don't use console.

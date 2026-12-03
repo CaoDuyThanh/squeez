@@ -1,0 +1,300 @@
+UID          PID    PPID  C STIME TTY          TIME CMD
+root           1       0  0 Dec01 ?        00:00:06 /sbin/init splash
+root           2       0  0 Dec01 ?        00:00:00 [kthreadd]
+root           3       2  0 Dec01 ?        00:00:00 [rcu_gp]
+root           4       2  0 Dec01 ?        00:00:00 [rcu_par_gp]
+root           5       2  0 Dec01 ?        00:00:00 [slub_flushwq]
+root           6       2  0 Dec01 ?        00:00:00 [netns]
+root           8       2  0 Dec01 ?        00:00:00 [kworker/0:0H-events_highpri]
+root          10       2  0 Dec01 ?        00:00:00 [mm_percpu_wq]
+root          11       2  0 Dec01 ?        00:00:00 [rcu_tasks_rude_]
+root          12       2  0 Dec01 ?        00:00:00 [rcu_tasks_trace]
+root          13       2  0 Dec01 ?        00:00:05 [ksoftirqd/0]
+root          14       2  0 Dec01 ?        00:01:40 [rcu_sched]
+root          15       2  0 Dec01 ?        00:00:00 [migration/0]
+root          16       2  0 Dec01 ?        00:00:00 [idle_inject/0]
+root          18       2  0 Dec01 ?        00:00:00 [cpuhp/0]
+root          19       2  0 Dec01 ?        00:00:00 [cpuhp/1]
+root          20       2  0 Dec01 ?        00:00:00 [idle_inject/1]
+root          21       2  0 Dec01 ?        00:00:00 [migration/1]
+root          22       2  0 Dec01 ?        00:00:05 [ksoftirqd/1]
+root          24       2  0 Dec01 ?        00:00:00 [kworker/1:0H-events_highpri]
+root          25       2  0 Dec01 ?        00:00:00 [cpuhp/2]
+root          26       2  0 Dec01 ?        00:00:00 [idle_inject/2]
+root          27       2  0 Dec01 ?        00:00:00 [migration/2]
+root          28       2  0 Dec01 ?        00:00:05 [ksoftirqd/2]
+root          30       2  0 Dec01 ?        00:00:00 [kworker/2:0H-events_highpri]
+root          31       2  0 Dec01 ?        00:00:00 [cpuhp/3]
+root          32       2  0 Dec01 ?        00:00:00 [idle_inject/3]
+root          33       2  0 Dec01 ?        00:00:00 [migration/3]
+root          34       2  0 Dec01 ?        00:00:04 [ksoftirqd/3]
+root          36       2  0 Dec01 ?        00:00:00 [kworker/3:0H-events_highpri]
+root          37       2  0 Dec01 ?        00:00:00 [cpuhp/4]
+root          38       2  0 Dec01 ?        00:00:00 [idle_inject/4]
+root          39       2  0 Dec01 ?        00:00:00 [migration/4]
+root          40       2  0 Dec01 ?        00:00:04 [ksoftirqd/4]
+root          42       2  0 Dec01 ?        00:00:00 [kworker/4:0H-kblockd]
+root          43       2  0 Dec01 ?        00:00:00 [cpuhp/5]
+root          44       2  0 Dec01 ?        00:00:00 [idle_inject/5]
+root          45       2  0 Dec01 ?        00:00:00 [migration/5]
+root          46       2  0 Dec01 ?        00:00:05 [ksoftirqd/5]
+root          48       2  0 Dec01 ?        00:00:00 [kworker/5:0H-events_highpri]
+root          49       2  0 Dec01 ?        00:00:00 [cpuhp/6]
+root          50       2  0 Dec01 ?        00:00:00 [idle_inject/6]
+root          51       2  0 Dec01 ?        00:00:00 [migration/6]
+root          52       2  0 Dec01 ?        00:00:05 [ksoftirqd/6]
+root          54       2  0 Dec01 ?        00:00:00 [kworker/6:0H-events_highpri]
+root          55       2  0 Dec01 ?        00:00:00 [cpuhp/7]
+root          56       2  0 Dec01 ?        00:00:00 [idle_inject/7]
+root          57       2  0 Dec01 ?        00:00:00 [migration/7]
+root          58       2  0 Dec01 ?        00:00:06 [ksoftirqd/7]
+root          60       2  0 Dec01 ?        00:00:00 [kworker/7:0H-events_highpri]
+root          61       2  0 Dec01 ?        00:00:00 [cpuhp/8]
+root          62       2  0 Dec01 ?        00:00:00 [idle_inject/8]
+root          63       2  0 Dec01 ?        00:00:00 [migration/8]
+root          64       2  0 Dec01 ?        00:00:04 [ksoftirqd/8]
+root          66       2  0 Dec01 ?        00:00:00 [kworker/8:0H-kblockd]
+root          67       2  0 Dec01 ?        00:00:00 [cpuhp/9]
+root          68       2  0 Dec01 ?        00:00:00 [idle_inject/9]
+root          69       2  0 Dec01 ?        00:00:00 [migration/9]
+root          70       2  0 Dec01 ?        00:00:04 [ksoftirqd/9]
+root          72       2  0 Dec01 ?        00:00:00 [kworker/9:0H-events_highpri]
+root          73       2  0 Dec01 ?        00:00:00 [cpuhp/10]
+root          74       2  0 Dec01 ?        00:00:00 [idle_inject/10]
+root          75       2  0 Dec01 ?        00:00:00 [migration/10]
+root          76       2  0 Dec01 ?        00:00:05 [ksoftirqd/10]
+root          78       2  0 Dec01 ?        00:00:00 [kworker/10:0H-events_highpri]
+root          79       2  0 Dec01 ?        00:00:00 [cpuhp/11]
+root          80       2  0 Dec01 ?        00:00:00 [idle_inject/11]
+root          81       2  0 Dec01 ?        00:00:00 [migration/11]
+root          82       2  0 Dec01 ?        00:00:05 [ksoftirqd/11]
+root          84       2  0 Dec01 ?        00:00:00 [kworker/11:0H-events_highpri]
+root          85       2  0 Dec01 ?        00:00:00 [kdevtmpfs]
+root          86       2  0 Dec01 ?        00:00:00 [inet_frag_wq]
+root          87       2  0 Dec01 ?        00:00:00 [kauditd]
+root          88       2  0 Dec01 ?        00:00:00 [khungtaskd]
+root          89       2  0 Dec01 ?        00:00:00 [oom_reaper]
+root          90       2  0 Dec01 ?        00:00:00 [writeback]
+root          91       2  0 Dec01 ?        00:01:04 [kcompactd0]
+root          92       2  0 Dec01 ?        00:00:00 [ksmd]
+root          93       2  0 Dec01 ?        00:00:00 [khugepaged]
+root         140       2  0 Dec01 ?        00:00:00 [kintegrityd]
+root         141       2  0 Dec01 ?        00:00:00 [kblockd]
+root         142       2  0 Dec01 ?        00:00:00 [blkcg_punt_bio]
+root         143       2  0 Dec01 ?        00:00:00 [tpm_dev_wq]
+root         144       2  0 Dec01 ?        00:00:00 [ata_sff]
+root         145       2  0 Dec01 ?        00:00:00 [md]
+root         146       2  0 Dec01 ?        00:00:00 [edac-poller]
+root         147       2  0 Dec01 ?        00:00:00 [devfreq_wq]
+root         148       2  0 Dec01 ?        00:00:00 [watchdogd]
+root         159       2  0 Dec01 ?        00:00:01 [kworker/1:1H-kblockd]
+root         161       2  0 Dec01 ?        00:01:01 [kswapd0]
+root         162       2  0 Dec01 ?        00:00:00 [ecryptfs-kthrea]
+root         164       2  0 Dec01 ?        00:00:00 [kthrotld]
+root         165       2  0 Dec01 ?        00:00:00 [acpi_thermal_pm]
+root         167       2  0 Dec01 ?        00:00:00 [vfio-irqfd-clea]
+root         168       2  0 Dec01 ?        00:00:00 [mld]
+root         169       2  0 Dec01 ?        00:00:01 [kworker/9:1H-kblockd]
+root         170       2  0 Dec01 ?        00:00:00 [ipv6_addrconf]
+root         179       2  0 Dec01 ?        00:00:00 [kstrp]
+root         182       2  0 Dec01 ?        00:00:00 [zswap-shrink]
+root         183       2  0 Dec01 ?        00:00:00 [kworker/u25:0]
+root         188       2  0 Dec01 ?        00:00:00 [charger_manager]
+root         210       2  0 Dec01 ?        00:00:01 [kworker/10:1H-kblockd]
+root         233       2  0 Dec01 ?        00:00:01 [kworker/6:1H-kblockd]
+root         255       2  0 Dec01 ?        00:00:00 [cryptd]
+root         285       2  0 Dec01 ?        00:00:07 [kworker/7:1H-kblockd]
+root         289       2  0 Dec01 ?        00:00:00 [nv_queue]
+root         290       2  0 Dec01 ?        00:00:00 [nv_queue]
+root         291       2  0 Dec01 ?        00:00:00 [nv_open_q]
+root         292       2  0 Dec01 ?        00:00:00 [scsi_eh_0]
+root         293       2  0 Dec01 ?        00:00:00 [scsi_tmf_0]
+root         294       2  0 Dec01 ?        00:00:00 [scsi_eh_1]
+root         295       2  0 Dec01 ?        00:00:00 [scsi_tmf_1]
+root         296       2  0 Dec01 ?        00:00:00 [scsi_eh_2]
+root         297       2  0 Dec01 ?        00:00:00 [scsi_tmf_2]
+root         298       2  0 Dec01 ?        00:00:00 [scsi_eh_3]
+root         299       2  0 Dec01 ?        00:00:00 [scsi_tmf_3]
+root         300       2  0 Dec01 ?        00:00:00 [scsi_eh_4]
+root         301       2  0 Dec01 ?        00:00:00 [scsi_tmf_4]
+root         302       2  0 Dec01 ?        00:00:00 [scsi_eh_5]
+root         303       2  0 Dec01 ?        00:00:00 [scsi_tmf_5]
+root         316       2  0 Dec01 ?        00:00:01 [kworker/5:1H-kblockd]
+root         317       2  0 Dec01 ?        00:01:35 [nvidia-modeset/]
+root         318       2  0 Dec01 ?        00:00:00 [nvidia-modeset/]
+root         319       2  0 Dec01 ?        00:00:00 [irq/126-nvidia]
+root         320       2  0 Dec01 ?        00:00:00 [nvidia]
+root         321       2  0 Dec01 ?        00:00:00 [nv_queue]
+root         322       2  0 Dec01 ?        00:00:01 [kworker/3:1H-kblockd]
+root         326       2  0 Dec01 ?        00:00:01 [kworker/0:1H-kblockd]
+root         405       2  0 Dec01 ?        00:00:02 [kworker/8:1H-kblockd]
+root         534       2  0 Dec01 ?        00:00:00 [kdmflush]
+root         539       2  0 Dec01 ?        00:00:00 [kcryptd_io/253:]
+root         540       2  0 Dec01 ?        00:00:00 [kcryptd/253:0]
+root         541       2  0 Dec01 ?        00:00:25 [dmcrypt_write/2]
+root         546       2  0 Dec01 ?        00:00:00 [kdmflush]
+root         548       2  0 Dec01 ?        00:00:00 [kdmflush]
+root         556       2  0 Dec01 ?        00:00:01 [kworker/11:1H-kblockd]
+root         591       2  0 Dec01 ?        00:00:22 [jbd2/dm-1-8]
+root         592       2  0 Dec01 ?        00:00:00 [ext4-rsv-conver]
+root         613       2  0 Dec01 ?        00:00:01 [kworker/4:1H-kblockd]
+root         643       2  0 Dec01 ?        00:00:01 [kworker/2:1H-kblockd]
+root         646       1  0 Dec01 ?        00:00:24 /lib/systemd/systemd-journald
+root         709       1  0 Dec01 ?        00:00:00 /lib/systemd/systemd-udevd
+root         790       2  0 Dec01 ?        00:00:00 [irq/127-mei_me]
+root        1213       2  0 Dec01 ?        00:00:00 [jbd2/sda5-8]
+root        1214       2  0 Dec01 ?        00:00:00 [ext4-rsv-conver]
+systemd+    1304       1  0 Dec01 ?        00:00:09 /lib/systemd/systemd-resolved
+systemd+    1305       1  0 Dec01 ?        00:00:00 /lib/systemd/systemd-timesyncd
+root        1343       1  0 Dec01 ?        00:00:03 /usr/lib/accountsservice/accounts-daemon
+root        1344       1  0 Dec01 ?        00:00:01 /usr/sbin/acpid
+avahi       1347       1  0 Dec01 ?        00:00:51 avahi-daemon: running [thanh.local]
+root        1348       1  0 Dec01 ?        00:00:00 /usr/sbin/cron -f
+message+    1350       1  0 Dec01 ?        00:00:07 /usr/bin/dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+root        1351       1  0 Dec01 ?        00:00:10 /usr/sbin/NetworkManager --no-daemon
+root        1359       1  0 Dec01 ?        00:00:07 /usr/sbin/irqbalance --foreground
+root        1361       1  0 Dec01 ?        00:00:00 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+root        1364       1  0 Dec01 ?        00:00:07 /usr/lib/policykit-1/polkitd --no-debug
+syslog      1366       1  0 Dec01 ?        00:00:05 /usr/sbin/rsyslogd -n -iNONE
+root        1384       1  0 Dec01 ?        00:00:15 /usr/lib/snapd/snapd
+root        1386       1  0 Dec01 ?        00:00:00 /usr/libexec/switcheroo-control
+root        1388       1  0 Dec01 ?        00:00:00 /usr/bin/nvidia-persistenced --verbose
+root        1392       1  0 Dec01 ?        00:00:01 /lib/systemd/systemd-logind
+root        1398       1  0 Dec01 ?        00:00:03 /usr/sbin/thermald --systemd --dbus-enable --adaptive
+root        1401       1  0 Dec01 ?        00:00:14 /usr/lib/udisks2/udisksd
+root        1402       1  0 Dec01 ?        00:00:00 /sbin/wpa_supplicant -u -s -O /run/wpa_supplicant
+avahi       1408    1347  0 Dec01 ?        00:00:00 avahi-daemon: chroot helper
+colord      1476       1  0 Dec01 ?        00:00:00 /usr/libexec/colord
+memcache    1478       1  0 Dec01 ?        00:00:20 /usr/bin/memcached -m 64 -p 11211 -u memcache -l 127.0.0.1 -P /var/run/memcached/memcached.pid
+root        1485       1  0 Dec01 ?        00:00:00 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+root        1487       1  0 Dec01 ?        00:00:00 /usr/sbin/ModemManager
+root        1489       1  0 Dec01 ?        00:00:58 /usr/bin/containerd
+root        1490       1  0 Dec01 ?        00:00:07 /usr/bin/anydesk --service
+root        1499       1  0 Dec01 ?        00:00:00 /usr/sbin/gdm3
+root        1514       1  0 Dec01 ?        00:00:00 sshd: /usr/sbin/sshd -D [listener] 0 of 10-100 startups
+root        1528    1499  0 Dec01 ?        00:00:00 gdm-session-worker [pam/gdm-launch-environment]
+gdm         1640       1  0 Dec01 ?        00:00:00 /lib/systemd/systemd --user
+gdm         1642    1640  0 Dec01 ?        00:00:00 (sd-pam)
+gdm         1713    1640  0 Dec01 ?        00:00:00 /usr/bin/pulseaudio --daemonize=no --log-target=journal
+gdm         1715    1640  0 Dec01 ?        00:00:00 /usr/libexec/tracker-miner-fs
+gdm         1719    1528  0 Dec01 tty1     00:00:00 /usr/lib/gdm3/gdm-x-session dbus-run-session -- gnome-session --autostart /usr/share/gdm/greeter/autostart
+gdm         1721    1719  0 Dec01 tty1     00:00:02 /usr/lib/xorg/Xorg vt1 -displayfd 3 -auth /run/user/126/gdm/Xauthority -background none -noreset -keeptty -verbose 3
+rtkit       1726       1  0 Dec01 ?        00:00:00 /usr/libexec/rtkit-daemon
+gdm         1731    1640  0 Dec01 ?        00:00:00 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+root        1737       1  0 Dec01 ?        00:01:51 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+nx          1742       1  0 Dec01 ?        00:04:01 /usr/NX/bin/nxserver.bin --daemon
+whoopsie    1744       1  0 Dec01 ?        00:00:00 /usr/bin/whoopsie -f
+kernoops    1751       1  0 Dec01 ?        00:00:04 /usr/sbin/kerneloops --test
+kernoops    1753       1  0 Dec01 ?        00:00:04 /usr/sbin/kerneloops
+gdm         1779    1640  0 Dec01 ?        00:00:00 /usr/libexec/gvfsd
+gdm         1799    1640  0 Dec01 ?        00:00:00 /usr/libexec/gvfsd-fuse /run/user/126/gvfs -f -o big_writes
+gdm         1807    1640  0 Dec01 ?        00:00:04 /usr/libexec/gvfs-udisks2-volume-monitor
+gdm         1812    1640  0 Dec01 ?        00:00:02 /usr/libexec/gvfs-afc-volume-monitor
+gdm         1817    1640  0 Dec01 ?        00:00:00 /usr/libexec/gvfs-gphoto2-volume-monitor
+gdm         1823    1640  0 Dec01 ?        00:00:00 /usr/libexec/gvfs-goa-volume-monitor
+gdm         1827    1640  0 Dec01 ?        00:00:00 /usr/libexec/goa-daemon
+gdm         1841    1640  0 Dec01 ?        00:00:05 /usr/libexec/goa-identity-service
+gdm         1847    1640  0 Dec01 ?        00:00:00 /usr/libexec/gvfs-mtp-volume-monitor
+root        1855       1  0 Dec01 ?        00:00:00 /usr/lib/upower/upowerd
+gdm         1938    1719  0 Dec01 tty1     00:00:00 dbus-run-session -- gnome-session --autostart /usr/share/gdm/greeter/autostart
+gdm         1939    1938  0 Dec01 tty1     00:00:00 dbus-daemon --nofork --print-address 4 --session
+gdm         1940    1938  0 Dec01 tty1     00:00:00 /usr/libexec/gnome-session-binary --systemd --autostart /usr/share/gdm/greeter/autostart
+gdm         1944       1  0 Dec01 tty1     00:00:00 /usr/libexec/at-spi-bus-launcher
+gdm         1949    1944  0 Dec01 tty1     00:00:00 /usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 3
+gdm         1982    1940  0 Dec01 tty1     00:00:31 /usr/bin/gnome-shell
+root        2087       2  0 Dec01 ?        00:00:00 bpfilter_umh
+nx          2091    1742  0 Dec01 ?        00:00:00 /usr/NX/bin/nxd
+root        2155       2  0 Dec01 ?        00:00:00 [nvidia-drm/time]
+root        2550       1  0 Dec01 ?        00:00:11 /usr/bin/containerd-shim-runc-v2 -namespace moby -id a879127a01531fb4ed1f85b26402f6d7f9c743bc8a3c035af0abd8c6bb8df820 -address /run/containerd/containerd.sock
+root        2552       1  0 Dec01 ?        00:00:11 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 608c0db912aada5af8966c39bbd9ac1499ec19e2108c4b30f3fd58fe4100589f -address /run/containerd/containerd.sock
+root        2553       1  0 Dec01 ?        00:00:10 /usr/bin/containerd-shim-runc-v2 -namespace moby -id 0f29ed898198c63d77265547d93eddcedf4057369bc22ede9cdee7e93b7f483d -address /run/containerd/containerd.sock
+systemd+    2653    2550  0 Dec01 ?        00:08:24 redis-server *:6379
+root        2654    2552  0 Dec01 ?        00:00:00 /bin/sh /rabbitmq_config.sh
+systemd+    2655    2553  0 Dec01 ?        00:09:51 mongod --replSet my-mongodb-set --bind_ip_all
+root        2811    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip 0.0.0.0 -host-port 6379 -container-ip 172.18.0.2 -container-port 6379 -use-listen-fd
+root        2845    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip 0.0.0.0 -host-port 27017 -container-ip 172.18.0.3 -container-port 27017 -use-listen-fd
+root        2867    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip :: -host-port 27017 -container-ip 172.18.0.3 -container-port 27017 -use-listen-fd
+root        2870    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip :: -host-port 6379 -container-ip 172.18.0.2 -container-port 6379 -use-listen-fd
+root        2900    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip 0.0.0.0 -host-port 5672 -container-ip 172.18.0.4 -container-port 5672 -use-listen-fd
+root        2907    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip :: -host-port 5672 -container-ip 172.18.0.4 -container-port 5672 -use-listen-fd
+root        2916    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip 0.0.0.0 -host-port 15672 -container-ip 172.18.0.4 -container-port 15672 -use-listen-fd
+root        2923    1737  0 Dec01 ?        00:00:00 /usr/bin/docker-proxy -proto tcp -host-ip :: -host-port 15672 -container-ip 172.18.0.4 -container-port 15672 -use-listen-fd
+root        3001    2654  0 Dec01 ?        00:00:00 /bin/sh /opt/rabbitmq/sbin/rabbitmq-server
+root        3009    3001  0 Dec01 ?        00:05:47 /usr/local/lib/erlang/erts-12.3.2.1/bin/beam.smp -W w -MBas ageffcbf -MHas ageffcbf -MBlmbcs 512 -MHlmbcs 512 -MMmcs 30 -P 1048576 -t 5000000 -stbt db -zdbbl 128000 -sbwt none -sbwtdcpu none -sbwtdio none -B i -- -root /usr/local/lib/erlang -progname erl -- -home /var/lib/rabbitmq -- -pa  -noshell -noinput -s rabbit boot -boot start_sasl -lager crash_log false -lager handlers []
+root        3057    3009  0 Dec01 ?        00:00:02 erl_child_setup 1048576
+gdm         3131    1982  0 Dec01 tty1     00:00:00 ibus-daemon --panel disable --xim
+gdm         3136    3131  0 Dec01 tty1     00:00:00 /usr/libexec/ibus-memconf
+gdm         3139       1  0 Dec01 tty1     00:00:00 /usr/libexec/ibus-x11 --kill-daemon
+gdm         3146       1  0 Dec01 tty1     00:00:00 /usr/libexec/ibus-portal
+gdm         3153       1  0 Dec01 tty1     00:00:00 /usr/libexec/at-spi2-registryd --use-gnome-session
+root        3167    2654  0 Dec01 ?        00:00:01 /usr/local/lib/erlang/erts-12.3.2.1/bin/epmd -daemon
+root        3323    3057  0 Dec01 ?        00:00:00 inet_gethost 4
+root        3324    3323  0 Dec01 ?        00:00:00 inet_gethost 4
+gdm         3326       1  0 Dec01 tty1     00:00:00 /usr/libexec/xdg-permission-store
+gdm         3335       1  0 Dec01 tty1     00:00:00 /usr/bin/gjs /usr/share/gnome-shell/org.gnome.Shell.Notifications
+gdm         3354    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-sharing
+gdm         3356    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-wacom
+gdm         3357    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-color
+gdm         3358    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-keyboard
+gdm         3359    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-print-notifications
+gdm         3360    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-rfkill
+gdm         3362    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-smartcard
+gdm         3363    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-datetime
+gdm         3364    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-media-keys
+gdm         3365    3131  0 Dec01 tty1     00:00:00 /usr/libexec/ibus-engine-simple
+gdm         3366    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-screensaver-proxy
+gdm         3367    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-sound
+gdm         3368    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-a11y-settings
+gdm         3369    1940  0 Dec01 tty1     00:00:07 /usr/libexec/gsd-housekeeping
+gdm         3370    1940  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-power
+gdm         3422       1  0 Dec01 tty1     00:00:00 /usr/libexec/gsd-printer
+root        3526    1499  0 Dec01 ?        00:00:00 gdm-session-worker [pam/gdm-password]
+thanh       3540       1  0 Dec01 ?        00:00:20 /lib/systemd/systemd --user
+thanh       3541    3540  0 Dec01 ?        00:00:00 (sd-pam)
+thanh       3550    3540  0 Dec01 ?        00:10:12 /usr/bin/pulseaudio --daemonize=no --log-target=journal
+thanh       3552    3540  0 Dec01 ?        00:03:35 /usr/libexec/tracker-miner-fs
+thanh       3556    3540  0 Dec01 ?        00:00:51 /usr/bin/dbus-daemon --session --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+thanh       3571    3540  0 Dec01 ?        00:00:00 /usr/libexec/gvfsd
+thanh       3576    3540  0 Dec01 ?        00:00:00 /usr/libexec/gvfsd-fuse /run/user/1000/gvfs -f -o big_writes
+thanh       3584    3540  0 Dec01 ?        00:00:03 /usr/libexec/gvfs-udisks2-volume-monitor
+thanh       3591       1  0 Dec01 ?        00:00:01 /usr/bin/gnome-keyring-daemon --daemonize --login
+thanh       3595    3540  0 Dec01 ?        00:00:02 /usr/libexec/gvfs-afc-volume-monitor
+thanh       3600    3540  0 Dec01 ?        00:00:00 /usr/libexec/gvfs-gphoto2-volume-monitor
+thanh       3604    3540  0 Dec01 ?        00:00:00 /usr/libexec/gvfs-goa-volume-monitor
+thanh       3609    3540  0 Dec01 ?        00:00:00 /usr/libexec/goa-daemon
+thanh       3616    3540  0 Dec01 ?        00:00:04 /usr/libexec/goa-identity-service
+thanh       3622    3540  0 Dec01 ?        00:00:00 /usr/libexec/gvfs-mtp-volume-monitor
+thanh       3683    3526  0 Dec01 tty2     00:00:00 /usr/lib/gdm3/gdm-x-session --run-script env GNOME_SHELL_SESSION_MODE=ubuntu /usr/bin/gnome-session --systemd --session=ubuntu
+thanh       3685    3683  1 Dec01 tty2     00:18:10 /usr/lib/xorg/Xorg vt2 -displayfd 3 -auth /run/user/1000/gdm/Xauthority -background none -noreset -keeptty -verbose 3
+thanh       3877    3683  0 Dec01 tty2     00:00:00 /usr/libexec/gnome-session-binary --systemd --systemd --session=ubuntu
+thanh       3959    3877  0 Dec01 ?        00:00:00 /usr/bin/ssh-agent /usr/bin/im-launch env GNOME_SHELL_SESSION_MODE=ubuntu /usr/bin/gnome-session --systemd --session=ubuntu
+thanh       3976    3540  0 Dec01 ?        00:00:00 /usr/libexec/at-spi-bus-launcher
+thanh       3981    3976  0 Dec01 ?        00:00:00 /usr/bin/dbus-daemon --config-file=/usr/share/defaults/at-spi2/accessibility.conf --nofork --print-address 3
+thanh       3988    3540  0 Dec01 ?        00:00:00 /usr/libexec/gnome-session-ctl --monitor
+thanh       3995    3540  0 Dec01 ?        00:00:00 /usr/libexec/gnome-session-binary --systemd-service --session=ubuntu
+thanh       4009    3540  5 Dec01 ?        01:14:24 /usr/bin/gnome-shell
+thanh       4036    4009  0 Dec01 ?        00:01:09 ibus-daemon --panel disable --xim
+thanh       4040    4036  0 Dec01 ?        00:00:00 /usr/libexec/ibus-memconf
+thanh       4041    4036  0 Dec01 ?        00:00:17 /usr/libexec/ibus-extension-gtk3
+thanh       4045    3540  0 Dec01 ?        00:00:00 /usr/libexec/ibus-x11 --kill-daemon
+thanh       4048    3540  0 Dec01 ?        00:00:01 /usr/libexec/ibus-portal
+thanh       4057    3540  0 Dec01 ?        00:00:04 /usr/libexec/at-spi2-registryd --use-gnome-session
+thanh       4061    3540  0 Dec01 ?        00:00:00 /usr/libexec/xdg-permission-store
+thanh       4063    3540  0 Dec01 ?        00:00:00 /usr/libexec/gnome-shell-calendar-server
+thanh       4074    3540  0 Dec01 ?        00:00:00 /usr/libexec/evolution-source-registry
+thanh       4082    3540  0 Dec01 ?        00:00:49 /usr/bin/nautilus --gapplication-service
+thanh       4083    3540  0 Dec01 ?        00:00:00 /usr/libexec/evolution-calendar-factory
+thanh       4102    3571  0 Dec01 ?        00:00:00 /usr/libexec/gvfsd-trash --spawner :1.3 /org/gtk/gvfs/exec_spaw/0
+thanh       4108    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-a11y-settings
+thanh       4109    3540  0 Dec01 ?        00:00:01 /usr/libexec/gsd-color
+thanh       4110    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-datetime
+thanh       4114    3540  0 Dec01 ?        00:00:07 /usr/libexec/gsd-housekeeping
+thanh       4116    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-keyboard
+thanh       4118    3540  0 Dec01 ?        00:00:01 /usr/libexec/gsd-media-keys
+thanh       4120    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-power
+thanh       4125    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-print-notifications
+thanh       4126    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-rfkill
+thanh       4128    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-screensaver-proxy
+thanh       4129    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-sharing
+thanh       4131    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-smartcard
+thanh       4132    3540  0 Dec01 ?        00:00:00 /usr/libexec/gsd-sound

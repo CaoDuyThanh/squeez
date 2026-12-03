@@ -14,8 +14,8 @@ fn snippet_stored_on_first_occurrence() {
 fn snippet_not_duplicated_on_repeat_error() {
     let mut ctx = SessionContext::default();
     let err = "error[E0308]: mismatched types".to_string();
-    ctx.note_errors(&[err.clone()]);
-    ctx.note_errors(&[err.clone()]);
+    ctx.note_errors(std::slice::from_ref(&err));
+    ctx.note_errors(std::slice::from_ref(&err));
     assert_eq!(ctx.seen_errors.len(), 1, "fingerprint deduped");
     assert_eq!(ctx.error_snippets.len(), 1, "snippet deduped");
 }

@@ -1,0 +1,45 @@
+warning: function `unused_helper` is never used
+ --> src/lib.rs:5:4
+  |
+5 | fn unused_helper() -> i32 {
+  |    ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nt` (lib) generated 1 warning
+warning: `nt` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+────────────
+ Nextest run ID 5edb9ada-8d22-4dd7-a397-155e5a0adc5f with nextest profile: default
+    Starting 6 tests across 2 binaries (5 tests skipped)
+        PASS [   0.004s] (1/6) nt tests::add_1_2_3
+        PASS [   0.004s] (2/6) nt tests::add_neg
+        PASS [   0.004s] (3/6) nt::it integ_ok
+        PASS [   0.004s] (4/6) nt tests::add_0_0_0
+        PASS [   0.005s] (5/6) nt tests::passes
+        FAIL [   0.004s] (6/6) nt tests::add_0_0_1
+  stdout ───
+
+    running 1 test
+    test tests::add_0_0_1 ... FAILED
+
+    failures:
+
+    failures:
+        tests::add_0_0_1
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::add_0_0_1' (1108471) panicked at src/lib.rs:54:5:
+    assertion `left == right` failed
+      left: 0
+     right: 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure
+────────────
+     Summary [   0.005s] 6 tests run: 5 passed, 1 failed, 5 skipped
+        FAIL [   0.004s] (6/6) nt tests::add_0_0_1
+error: test run failed

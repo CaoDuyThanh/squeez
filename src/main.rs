@@ -1,4 +1,11 @@
 fn main() {
+    // Rust ignores SIGPIPE, so a write to a closed stdout (`squeez filter ... | head`)
+    // would panic with "Broken pipe". Restore the default action: the process ends
+    // quietly, as every Unix filter does.
+    #[cfg(unix)]
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("--version") | Some("-V") => {
@@ -52,16 +59,6 @@ fn main() {
             };
             std::process::exit(exit_code);
         }
-        Some("compact-summary") => {
-            // Dense session state that survives /compact, delivered from the
-            // SessionStart hook (source=compact). See commands/compact.rs.
-            let code = if args.get(2).map(String::as_str) == Some("--session-start") {
-                squeez::commands::compact::run_session_start()
-            } else {
-                squeez::commands::compact::run()
-            };
-            std::process::exit(code);
-        }
         Some("should-wrap") => {
             // PreToolUse hook gate (#150): exit 0 → safe to rewrite to
             // `squeez wrap '…'`; exit 1 → leave the command alone so the host's
@@ -109,6 +106,13 @@ fn main() {
             let tool = args.get(2).map(String::as_str).unwrap_or("unknown");
             std::process::exit(squeez::commands::compress_output::run(tool));
         }
+        Some("retrieve") => {
+            // Bash fallback for the squeez_retrieve MCP tool (verbatim output).
+            std::process::exit(squeez::commands::retrieve_cmd::run_retrieve(&args[2..]));
+        }
+        Some("stash-search") => {
+            std::process::exit(squeez::commands::retrieve_cmd::run_stash_search(&args[2..]));
+        }
         Some("mcp") => {
             // JSON-RPC 2.0 server over stdin/stdout, exposing read-only access
             // to session memory + the protocol payload. See `commands/mcp_server.rs`.
@@ -125,6 +129,10 @@ fn main() {
         }
         Some("doctor") => {
             std::process::exit(squeez::commands::doctor::run());
+        }
+        Some("status") => {
+            // Advisories this session + calls left. For the person, not the model.
+            std::process::exit(squeez::commands::status::run());
         }
         Some("prune") => {
             // On-demand cleanup for the blob store + session memory (#201) —
@@ -178,9 +186,9 @@ fn main() {
             eprintln!("       squeez protocol                  — print the auto-teach payload");
             eprintln!("       squeez discover                  — rank commands worth a custom filter-DSL rule");
             eprintln!("       squeez filter-test                — run inline tests from .squeez/filters.ini");
-            eprintln!("       squeez compact-summary [--session-start] — re-inject session state after /compact");
             eprintln!("       squeez calibrate                 — auto-tune config from benchmarks");
             eprintln!("       squeez doctor                    — self-health check (hooks, config, tracking)");
+            eprintln!("       squeez status                    — this session's advisories and calls left");
             eprintln!("       squeez prune                     — clear expired stashed blobs + old session summaries");
             eprintln!(
                 "       squeez budget-params <tool>        — output JSON budget patch for tool"

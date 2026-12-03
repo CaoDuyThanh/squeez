@@ -18,14 +18,13 @@ use crate::json_util::JsonValue;
 use crate::memory::Summary;
 use crate::session::home_dir;
 
-use super::{memory_file, memory_size, settings_json, HostAdapter, HostCaps};
+use super::memory_file::{self, strip_squeez_block};
+use super::{settings_json, write_hook, HostAdapter, HostCaps};
 
 const PRETOOLUSE_SCRIPT: &str = include_str!("../../hooks/pretooluse.sh");
 const SESSION_START_SCRIPT: &str = include_str!("../../hooks/session-start.sh");
 const POSTTOOLUSE_SCRIPT: &str = include_str!("../../hooks/posttooluse.sh");
 const SUBAGENT_STOP_SCRIPT: &str = include_str!("../../hooks/subagent-stop.sh");
-const PRECOMPACT_SCRIPT: &str = include_str!("../../hooks/precompact.sh");
-const POSTCOMPACT_SCRIPT: &str = include_str!("../../hooks/postcompact.sh");
 /// `/squeez` slash command — drives `squeez config` in natural language.
 const SQUEEZ_COMMAND: &str = include_str!("../../assets/squeez-command.md");
 /// `/buddy` slash command — draws the vendored pato-buddy in the conversation.
@@ -34,14 +33,12 @@ const BUDDY_COMMAND_PT_BR: &str = include_str!("../../assets/buddy-command.pt-BR
 
 /// Embedded hook sources keyed by installed filename — lets `squeez doctor`
 /// detect drift between the running binary and the installed hook scripts.
-pub fn hooks_manifest() -> [(&'static str, &'static str); 6] {
+pub fn hooks_manifest() -> [(&'static str, &'static str); 4] {
     [
         ("pretooluse.sh", PRETOOLUSE_SCRIPT),
         ("session-start.sh", SESSION_START_SCRIPT),
         ("posttooluse.sh", POSTTOOLUSE_SCRIPT),
         ("subagent-stop.sh", SUBAGENT_STOP_SCRIPT),
-        ("precompact.sh", PRECOMPACT_SCRIPT),
-        ("postcompact.sh", POSTCOMPACT_SCRIPT),
     ]
 }
 
@@ -53,14 +50,21 @@ const PRETOOLUSE_MATCHER: &str = "Bash|Read|Grep|Glob|Agent|Task";
 /// Events squeez has ever registered at the top level of settings.json.
 /// Claude Code expects them under `settings["hooks"]`; early squeez versions
 /// wrote them top-level, so install migrates any stragglers.
-const SQUEEZ_EVENTS: [&str; 6] = [
-    "PreToolUse",
-    "SessionStart",
-    "PostToolUse",
-    "SubagentStop",
-    "PreCompact",
-    "PostCompact",
+const SQUEEZ_EVENTS: [&str; 4] = ["PreToolUse", "SessionStart", "PostToolUse", "SubagentStop"];
+
+/// Hooks squeez no longer registers: PreCompact and PostCompact. Install
+/// strips squeez's own entries for them and deletes their scripts, so an
+/// existing install is cleaned up by `squeez setup`. Other hooks under the same
+/// event are left alone.
+const RETIRED_HOOKS: [(&str, &str); 2] = [
+    ("PreCompact", "precompact.sh"),
+    ("PostCompact", "postcompact.sh"),
 ];
+
+/// Whether `cmd` is squeez's own core hook `script`, not a user's wrapper.
+fn is_retired_cmd(cmd: &str, script: &str) -> bool {
+    settings_json::normalize_sep(cmd).contains(&format!("/squeez/hooks/{script}"))
+}
 
 fn hook_cmd(hooks_dir: &Path, script: &str) -> String {
     format!("bash {}", settings_json::shell_arg(&hooks_dir.join(script)))
@@ -82,8 +86,10 @@ fn entry_commands(entry: &JsonValue) -> Vec<&str> {
 fn take_legacy_events(settings: &mut JsonValue) -> Vec<(&'static str, Vec<JsonValue>)> {
     SQUEEZ_EVENTS
         .iter()
+        .copied()
+        .chain(RETIRED_HOOKS.iter().map(|(event, _)| *event))
         .filter_map(|event| match settings.remove(event) {
-            Some(JsonValue::Arr(items)) => Some((*event, items)),
+            Some(JsonValue::Arr(items)) => Some((event, items)),
             _ => None,
         })
         .collect()
@@ -307,8 +313,6 @@ fn patch_settings(
         ("SessionStart", "session-start.sh", None),
         ("PostToolUse", "posttooluse.sh", None),
         ("SubagentStop", "subagent-stop.sh", None),
-        ("PreCompact", "precompact.sh", None),
-        ("PostCompact", "postcompact.sh", None),
     ] {
         settings_json::upgrade_squeez_hook(
             hooks_root,
@@ -317,6 +321,9 @@ fn patch_settings(
             matcher,
             &hook_cmd(hooks_dir, script),
         );
+    }
+    for (event, script) in RETIRED_HOOKS {
+        settings_json::strip_hook_commands(hooks_root, event, |cmd| is_retired_cmd(cmd, script));
     }
 
     match buddy_dir {
@@ -341,6 +348,9 @@ fn unpatch_settings(settings_path: &Path) -> std::io::Result<()> {
     if let Some(root) = settings.get_mut("hooks").filter(|h| h.is_obj()) {
         for event in &events {
             settings_json::strip_squeez(root, event);
+        }
+        for (event, script) in RETIRED_HOOKS {
+            settings_json::strip_hook_commands(root, event, |cmd| is_retired_cmd(cmd, script));
         }
     }
     if settings.get("hooks").is_some_and(|h| h.obj_is_empty()) {
@@ -399,18 +409,6 @@ fn bin_dir_for(data_dir: &Path) -> PathBuf {
     data_dir.join("bin")
 }
 
-fn write_hook(dir: &Path, name: &str, body: &str) -> std::io::Result<()> {
-    std::fs::create_dir_all(dir)?;
-    let path = dir.join(name);
-    std::fs::write(&path, body)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755));
-    }
-    Ok(())
-}
-
 impl HostAdapter for ClaudeCodeAdapter {
     fn name(&self) -> &'static str {
         "claude-code"
@@ -451,8 +449,10 @@ impl HostAdapter for ClaudeCodeAdapter {
         write_hook(&hooks, "session-start.sh", SESSION_START_SCRIPT)?;
         write_hook(&hooks, "posttooluse.sh", POSTTOOLUSE_SCRIPT)?;
         write_hook(&hooks, "subagent-stop.sh", SUBAGENT_STOP_SCRIPT)?;
-        write_hook(&hooks, "precompact.sh", PRECOMPACT_SCRIPT)?;
-        write_hook(&hooks, "postcompact.sh", POSTCOMPACT_SCRIPT)?;
+        // Scripts of the retired PreCompact/PostCompact hooks.
+        for (_, script) in RETIRED_HOOKS {
+            let _ = std::fs::remove_file(hooks.join(script));
+        }
 
         // Remove orphan statusline.sh artifacts left by earlier installs. The
         // status line is no longer registered (see PATCH_SCRIPT) and the
@@ -521,56 +521,91 @@ impl HostAdapter for ClaudeCodeAdapter {
         let path = format!("{}/CLAUDE.md", claude_dir);
         std::fs::create_dir_all(&claude_dir)?;
 
-        let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
-        // persona=off + focus=off means there is nothing to inject at all;
-        // focus alone is still worth a block.
-        if persona_text.is_empty() && cfg.focus == focus::Focus::Off {
+        if !wants_block(cfg) {
             return Ok(());
         }
 
         let file = memory_file::open(std::path::Path::new(&path))?;
         let existing = file.existing().to_string();
 
-        let mut block = String::from("<!-- squeez:start -->\n");
-        if let Some(banner) =
-            memory_size::size_warning(&existing, "CLAUDE.md", cfg.memory_file_warn_tokens)
-        {
-            block.push_str(&banner);
-        }
-        block.push_str("## squeez — always-on compression\n\n");
-        block.push_str(&format!(
-            "Persona: {}{} | Bash compression: ON | Memory: ON\n\n",
-            persona::as_str(cfg.persona),
-            focus::banner_suffix(cfg.focus)
-        ));
-        block.push_str(persona_text);
-        if !persona_text.ends_with('\n') {
-            block.push('\n');
-        }
-        let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
-        if !focus_text.is_empty() {
-            block.push('\n');
-            block.push_str(focus_text);
-            if !focus_text.ends_with('\n') {
-                block.push('\n');
-            }
-        }
-        block.push_str("<!-- squeez:end -->\n");
-
+        let block = squeez_block(cfg);
         let cleaned = strip_squeez_block(&existing);
         let contents = format!("{}\n{}", block, cleaned.trim_start());
         file.commit(&contents)
     }
 }
 
-fn strip_squeez_block(s: &str) -> String {
-    if !s.contains("<!-- squeez:start -->") {
-        return s.to_string();
+/// Whether the instruction block is written at all. It is skipped only when
+/// there is nothing to say: persona and focus both off, and squeez itself off.
+/// With squeez on, the block always carries the retrieval teaching line, so
+/// the model can expand a compressed output even with persona and focus off.
+pub(crate) fn wants_block(cfg: &Config) -> bool {
+    cfg.enabled
+        || cfg.focus != focus::Focus::Off
+        || !persona::text_with_lang(cfg.persona, &cfg.lang).is_empty()
+}
+
+/// The squeez block text (`<!-- squeez:start -->` … `<!-- squeez:end -->`).
+pub(crate) fn squeez_block(cfg: &Config) -> String {
+    let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
+    let mut block = String::from("<!-- squeez:start -->\n");
+    block.push_str("## squeez — always-on compression\n\n");
+    block.push_str(&format!(
+        "Persona: {}{} | Bash compression: ON | Memory: ON\n\n",
+        persona::as_str(cfg.persona),
+        focus::banner_suffix(cfg.focus)
+    ));
+    block.push_str(persona_text);
+    if !persona_text.is_empty() && !persona_text.ends_with('\n') {
+        block.push('\n');
     }
-    let start = s.find("<!-- squeez:start -->").unwrap_or(0);
-    let end = s
-        .find("<!-- squeez:end -->")
-        .map(|i| i + "<!-- squeez:end -->".len() + 1)
-        .unwrap_or(start);
-    format!("{}{}", &s[..start], &s[end.min(s.len())..])
+    let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
+    if !focus_text.is_empty() {
+        block.push('\n');
+        block.push_str(focus_text);
+        if !focus_text.ends_with('\n') {
+            block.push('\n');
+        }
+    }
+    block.push_str(&crate::commands::retrieve_cmd::teach_line(
+        &crate::commands::retrieve_cmd::squeez_bin(),
+    ));
+    block.push_str("<!-- squeez:end -->\n");
+    block
+}
+
+#[cfg(test)]
+mod teach_gate_tests {
+    use super::*;
+    use crate::commands::persona::Persona;
+
+    fn cfg(persona: Persona, focus: focus::Focus, enabled: bool) -> Config {
+        
+        Config { persona, focus, enabled, ..Config::default() }
+    }
+
+    #[test]
+    fn persona_on_block_carries_the_teach_line() {
+        let c = cfg(Persona::Ultra, focus::Focus::Off, true);
+        assert!(wants_block(&c));
+        let block = squeez_block(&c);
+        assert!(block.contains("retrieve K |"), "{block}");
+        assert!(block.contains("MCP squeez_retrieve"), "{block}");
+        assert!(block.ends_with("<!-- squeez:end -->\n"));
+    }
+
+    #[test]
+    fn persona_off_and_focus_off_still_writes_the_teach_line_when_squeez_is_on() {
+        let c = cfg(Persona::Off, focus::Focus::Off, true);
+        assert!(wants_block(&c), "squeez on must write a block even with persona and focus off");
+        let block = squeez_block(&c);
+        assert!(block.contains("MCP squeez_retrieve"), "{block}");
+        assert!(block.contains("stash-search WORDS"), "{block}");
+    }
+
+    #[test]
+    fn squeez_off_with_persona_and_focus_off_writes_nothing() {
+        let c = cfg(Persona::Off, focus::Focus::Off, false);
+        assert!(!wants_block(&c));
+    }
 }

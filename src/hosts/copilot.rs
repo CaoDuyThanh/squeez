@@ -2,13 +2,12 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::commands::focus;
-use crate::commands::persona;
 use crate::config::Config;
 use crate::memory::Summary;
 use crate::session::home_dir;
 
-use super::{memory_file, memory_size, settings_json, HostAdapter, HostCaps};
+use super::memory_file::{self, strip_squeez_block};
+use super::{build_memory_block, settings_json, write_hook, HostAdapter, HostCaps};
 
 const PRETOOLUSE_SCRIPT: &str = include_str!("../../hooks/copilot-pretooluse.sh");
 const SESSION_START_SCRIPT: &str = include_str!("../../hooks/copilot-session-start.sh");
@@ -83,18 +82,6 @@ impl CopilotCliAdapter {
     fn instructions_path() -> PathBuf {
         Self::copilot_dir().join("copilot-instructions.md")
     }
-}
-
-fn write_hook(dir: &Path, name: &str, body: &str) -> std::io::Result<()> {
-    std::fs::create_dir_all(dir)?;
-    let path = dir.join(name);
-    std::fs::write(&path, body)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755));
-    }
-    Ok(())
 }
 
 impl HostAdapter for CopilotCliAdapter {
@@ -175,55 +162,10 @@ impl HostAdapter for CopilotCliAdapter {
         let file = memory_file::open(&path)?;
         let existing = file.existing().to_string();
 
-        let mut block = String::from("<!-- squeez:start -->\n");
-        if let Some(banner) = memory_size::size_warning(
-            &existing,
-            "copilot-instructions.md",
-            cfg.memory_file_warn_tokens,
-        ) {
-            block.push_str(&banner);
-        }
-        block.push_str("## squeez — session context\n");
-        let budget_k = cfg.compact_threshold_tokens * 5 / 4 / 1000;
-        block.push_str(&format!(
-            "Context budget: ~{}K tokens | Compression: {} | Memory: ON | Persona: {}{}\n",
-            budget_k,
-            cfg.compression_status_label(),
-            persona::as_str(cfg.persona),
-            focus::banner_suffix(cfg.focus)
-        ));
-        for s in summaries {
-            block.push_str(&format!("- {}\n", s.display_line()));
-        }
-        if summaries.is_empty() {
-            block.push_str("- No prior sessions recorded yet.\n");
-        }
-        let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
-        if !persona_text.is_empty() {
-            block.push('\n');
-            block.push_str(persona_text);
-        }
-        let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
-        if !focus_text.is_empty() {
-            block.push('\n');
-            block.push_str(focus_text);
-        }
-        block.push_str("<!-- squeez:end -->\n");
+        let block = build_memory_block(cfg, summaries, "copilot-instructions.md", &existing, "");
 
         let cleaned = strip_squeez_block(&existing);
         let contents = format!("{}\n{}", block, cleaned.trim_start());
         file.commit(&contents)
     }
-}
-
-fn strip_squeez_block(s: &str) -> String {
-    if !s.contains("<!-- squeez:start -->") {
-        return s.to_string();
-    }
-    let start = s.find("<!-- squeez:start -->").unwrap_or(0);
-    let end = s
-        .find("<!-- squeez:end -->")
-        .map(|i| i + "<!-- squeez:end -->".len() + 1)
-        .unwrap_or(start);
-    format!("{}{}", &s[..start], &s[end.min(s.len())..])
 }

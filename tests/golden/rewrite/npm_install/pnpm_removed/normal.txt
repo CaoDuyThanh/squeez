@@ -1,0 +1,3 @@
+installed | 47 removed | 594ms
+removed: request@2.88.2
+using pnpm v10.8.0

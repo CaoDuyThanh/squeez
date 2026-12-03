@@ -57,15 +57,10 @@ pub fn compress(input: &str, cfg: &Config) -> String {
     }
 
     // Head-truncate to budget
+    // No truncation notice: the prompt is what the model reads, and squeez
+    // advisory text is not allowed in tool output.
     let max_chars = cfg.agent_prompt_max_tokens * 4;
-    let notice = format!(
-        "\n[squeez: agent prompt truncated from {} to {} tokens — pass --no-squeez in the prompt to disable]",
-        orig_tokens,
-        cfg.agent_prompt_max_tokens,
-    );
-    let available_chars = max_chars.saturating_sub(notice.len());
-    let truncated = char_truncate(&compressed, available_chars);
-    format!("{}{}", truncated, notice)
+    char_truncate(&compressed, max_chars).to_string()
 }
 
 fn read_stdin() -> String {
@@ -79,15 +74,8 @@ fn char_truncate(s: &str, max_chars: usize) -> &str {
     if s.chars().count() <= max_chars {
         return s;
     }
-    let mut idx = 0;
-    let mut count = 0;
-    for (byte_idx, _) in s.char_indices() {
-        if count == max_chars {
-            idx = byte_idx;
-            break;
-        }
-        count += 1;
-    }
+    // Past the length check above, there is a (max_chars + 1)th character.
+    let idx = s.char_indices().nth(max_chars).map_or(0, |(byte_idx, _)| byte_idx);
     &s[..idx]
 }
 
@@ -145,15 +133,8 @@ mod tests {
         let input = "abcdefghij".repeat(20); // 200 chars = 50 tokens
         let max_tokens = 10usize;
         let max_chars = max_tokens * 4;
-        let notice = format!(
-            "\n[squeez: agent prompt truncated from {} to {} tokens — pass --no-squeez in the prompt to disable]",
-            input.chars().count() / 4,
-            max_tokens,
-        );
-        let available = max_chars.saturating_sub(notice.len());
-        let truncated = char_truncate(&input, available);
-        let output = format!("{}{}", truncated, notice);
-        assert!(output.contains("[squeez: agent prompt truncated"));
-        assert!(output.len() < input.len() + notice.len() + 10);
+        let output = char_truncate(&input, max_chars);
+        assert!(output.len() <= max_chars, "truncated to {} chars, budget {max_chars}", output.len());
+        assert!(!output.contains("[squeez"), "no notice in the prompt: {output}");
     }
 }

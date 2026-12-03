@@ -3,15 +3,14 @@ use squeez::commands::benchmark::{
 };
 
 #[test]
-fn efficiency_proof_returns_six_cases() {
+fn efficiency_proof_returns_three_cases() {
+    // The three sig-mode cases were retired (the sig-mode on/off comparison no
+    // longer exists); `single_file_view_vs_raw` replaces them.
     let results = run_efficiency_proof();
-    assert_eq!(results.len(), 6, "expected exactly 6 proof cases, got {}", results.len());
+    assert_eq!(results.len(), 3, "expected exactly 3 proof cases, got {}", results.len());
 
     let expected_labels = [
-        "sig_mode_rust_1000",
-        "sig_mode_python_1000",
-        "sig_mode_delta_vs_pipeline",
-        "structured_vs_prose",
+        "single_file_view_vs_raw",
         "hypothesis_c6_vs_c0",
         "header_overhead_50call_session",
     ];
@@ -57,17 +56,14 @@ fn efficiency_json_envelope_is_valid() {
     assert!(json.contains("\"efficiency_proof\":"), "JSON missing efficiency_proof array");
 
     for label in &[
-        "sig_mode_rust_1000",
-        "sig_mode_python_1000",
-        "sig_mode_delta_vs_pipeline",
-        "structured_vs_prose",
+        "single_file_view_vs_raw",
         "hypothesis_c6_vs_c0",
         "header_overhead_50call_session",
     ] {
         assert!(json.contains(label), "JSON missing label: {}", label);
     }
 
-    for feature in &["US-001", "US-003", "US-004", "E1"] {
+    for feature in &["US-001", "US-004", "E1"] {
         assert!(json.contains(feature), "JSON missing feature: {}", feature);
     }
 
@@ -137,21 +133,21 @@ fn cache_aware_json_represents_negative_savings() {
 }
 
 #[test]
-fn sig_mode_rust_savings_above_floor() {
+fn single_file_view_above_floor() {
     let results = run_efficiency_proof();
     let entry = results
         .iter()
-        .find(|r| r.label == "sig_mode_rust_1000")
-        .expect("sig_mode_rust_1000 result not found");
+        .find(|r| r.label == "single_file_view_vs_raw")
+        .expect("single_file_view_vs_raw result not found");
 
     eprintln!(
-        "sig_mode_rust_1000: baseline={}tk compressed={}tk reduction={:.2}%",
+        "single_file_view_vs_raw: baseline={}tk compressed={}tk reduction={:.2}%",
         entry.baseline_tokens, entry.compressed_tokens, entry.reduction_pct
     );
 
     assert!(
-        entry.reduction_pct > 80.0,
-        "sig_mode_rust_1000 reduction {:.2}% is not above 80.0% floor",
+        entry.reduction_pct >= 60.0,
+        "single_file_view_vs_raw reduction {:.2}% is not at least the 60.0% floor",
         entry.reduction_pct
     );
 }
@@ -172,10 +168,8 @@ fn showcase_names_resolve_to_real_scenarios() {
     for name in [
         "xcode_build",
         "summarize_huge",
-        "read_reread_distant",
         "ps_aux",
         "high_context_adaptive",
-        "crosscall_redundancy_3x",
     ] {
         assert!(text.contains(name), "showcase dropped '{name}':\n{text}");
     }

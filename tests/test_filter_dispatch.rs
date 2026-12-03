@@ -1,22 +1,21 @@
 // Verifies that new tool/command names added to filter::detect() route without
 // panic and produce reasonable output. We test via filter::compress() since
 // detect() is private.
+mod common;
 use squeez::config::Config;
+use common::text_lines;
 use squeez::filter;
 
 fn cfg() -> Config {
-    Config::default()
+    squeez::config::Config { mode: squeez::config::Mode::Ultra, ..squeez::config::Config::default() }
 }
 
-fn lines(s: &str) -> Vec<String> {
-    s.lines().map(String::from).collect()
-}
 
 #[test]
 fn bfs_routes_without_panic() {
     let out = filter::compress(
         "bfs /tmp -name '*.rs'",
-        lines("/tmp/src/main.rs\n/tmp/src/lib.rs"),
+        text_lines("/tmp/src/main.rs\n/tmp/src/lib.rs"),
         &cfg(),
     );
     assert!(!out.is_empty(), "bfs should return output, not panic");
@@ -26,7 +25,7 @@ fn bfs_routes_without_panic() {
 fn ugrep_routes_without_panic() {
     let out = filter::compress(
         "ugrep -r 'fn main' src/",
-        lines("src/main.rs:1:fn main() {}\nsrc/lib.rs:5:fn main() {}"),
+        text_lines("src/main.rs:1:fn main() {}\nsrc/lib.rs:5:fn main() {}"),
         &cfg(),
     );
     assert!(!out.is_empty(), "ugrep should return output, not panic");
@@ -36,7 +35,7 @@ fn ugrep_routes_without_panic() {
 fn monitor_routes_without_panic() {
     let out = filter::compress(
         "monitor",
-        lines("event: heartbeat\nevent: progress\nevent: done"),
+        text_lines("event: heartbeat\nevent: progress\nevent: done"),
         &cfg(),
     );
     assert!(!out.is_empty(), "monitor should return output, not panic");
@@ -79,7 +78,7 @@ fn generic_output_is_not_collapsed_to_modified_count() {
     // Regression for #165: the generic handler must not collapse arbitrary
     // non-path output (prose, logs) into a "N modified" count — that destroys
     // the payload and can swallow error lines. An unknown command routes to
-    // GenericHandler.
+    // the generic renderer.
     let mut lines: Vec<String> = (0..10)
         .map(|i| format!("the system processed batch number {i} successfully"))
         .collect();
@@ -95,28 +94,59 @@ fn generic_output_is_not_collapsed_to_modified_count() {
     );
 }
 
+fn cfg_normal() -> Config {
+    squeez::config::Config { mode: squeez::config::Mode::Normal, ..squeez::config::Config::default() }
+}
+
 #[test]
-fn long_find_listing_is_truncated_not_grouped() {
-    // A genuinely long listing is bounded by truncation (visible head + a
-    // truncation marker), never collapsed to a single dir count.
+fn long_find_listing_is_counted_and_bounded_in_ultra() {
+    // `find` is a rewrite family (docs/command-formats.md section 2.4): Ultra is the
+    // count, the first 30 paths, then the busiest directories. No truncation notice.
     let files: Vec<String> = (0..120).map(|i| format!("deep/dir/f{i}.rs")).collect();
     let out = filter::compress("find deep -type f", files, &cfg());
-    assert!(out.len() < 120, "long listing should be bounded");
+    assert_eq!(out[0], "120 paths");
+    assert_eq!(out[1], "deep/dir/f0.rs");
+    assert_eq!(out[31], "+90 more");
+    assert_eq!(out.last().unwrap(), "dirs: deep/dir (120)");
     assert!(
-        out.iter().any(|l| l.contains("truncated")),
-        "expected a truncation marker, got: {out:?}"
+        !out.iter().any(|l| l.contains("truncated") || l.contains("modified") || l.contains("[squeez grouped]")),
+        "{out:?}"
     );
-    assert!(
-        !out.iter().any(|l| l.contains("modified") || l.contains("[squeez grouped]")),
-        "must truncate, not group: {out:?}"
-    );
-    // The first names are still visible verbatim.
-    assert_eq!(out[0], "deep/dir/f0.rs");
+}
+
+#[test]
+fn long_find_listing_is_grouped_under_its_directory_in_normal() {
+    // Normal keeps every path, grouped under its directory heading.
+    let files: Vec<String> = (0..120).map(|i| format!("deep/dir/f{i}.rs")).collect();
+    let out = filter::compress("find deep -type f", files, &cfg_normal());
+    assert_eq!(out[0], "deep/dir/");
+    assert_eq!(out[1], "  f0.rs");
+    assert_eq!(out.len(), 121, "every path is kept");
+}
+
+#[test]
+fn a_compound_command_is_read_by_the_family_of_its_last_program() {
+    // `cd pkg && ps aux` renders as `ps aux` does: the family is named by the
+    // segment that produced the output.
+    let ps: Vec<String> = include_str!("golden/rewrite/ps_table/ps_real/raw.txt").lines().map(String::from).collect();
+    let plain = filter::compress("ps aux", ps.clone(), &cfg_normal());
+    let compound = filter::compress("cd pkg && ps aux", ps.clone(), &cfg_normal());
+    assert_eq!(compound, plain);
+    assert_ne!(plain, ps, "the ps family rewrote the listing");
+}
+
+#[test]
+fn a_compound_docker_ps_is_read_by_the_docker_family() {
+    let docker: Vec<String> = include_str!("golden/rewrite/docker_table/docker_ps/raw.txt").lines().map(String::from).collect();
+    let plain = filter::compress("docker ps", docker.clone(), &cfg_normal());
+    let compound = filter::compress("cd pkg; docker ps", docker.clone(), &cfg_normal());
+    assert_eq!(compound, plain);
+    assert_ne!(plain, docker, "the docker family rewrote the table");
 }
 
 #[test]
 fn ugrep_output_handled_like_grep() {
-    let grep_output = lines(
+    let grep_output = text_lines(
         "src/main.rs:10:fn run() {}\nsrc/main.rs:20:fn stop() {}\nsrc/lib.rs:5:fn init() {}",
     );
     let out = filter::compress("ugrep -n 'fn ' src/", grep_output, &cfg());
@@ -127,26 +157,10 @@ fn ugrep_output_handled_like_grep() {
 fn unknown_command_still_returns_output() {
     let out = filter::compress(
         "some-new-unknown-tool --flag",
-        lines("line one\nline two"),
+        text_lines("line one\nline two"),
         &cfg(),
     );
-    assert!(!out.is_empty(), "unknown commands should fall through to GenericHandler");
+    assert!(!out.is_empty(), "unknown commands should fall through to the generic renderer");
 }
 
-#[test]
-fn next_lint_routes_to_typescript_handler() {
-    // `next lint` wraps eslint; with eslint --format json output the
-    // structured reporter must condense it (GenericHandler would pass the
-    // raw JSON through untouched).
-    let json = r#"[{"filePath":"/app/page.tsx","messages":[{"ruleId":"no-unused-vars","severity":2,"message":"'x' is defined but never used.","line":3,"column":7}],"errorCount":1,"warningCount":0}]"#;
-    let out = filter::compress("next lint --format json", lines(json), &cfg());
-    let joined = out.join("\n");
-    assert!(
-        joined.contains("no-unused-vars"),
-        "eslint reporter should keep the rule id, got: {joined}"
-    );
-    assert!(
-        !joined.contains("filePath\":"),
-        "raw JSON should have been condensed, got: {joined}"
-    );
-}
+

@@ -1,0 +1,105 @@
+[1m[91mF401[0m [[1m[96m*[0m][1m `os` imported but unused[0m
+ [1m[94m--> [0mapp/models.py:1:8
+  [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m import os
+  [1m[94m|[0m        [1m[91m^^[0m
+[1m[94m2[0m [1m[94m|[0m import sys
+[1m[94m3[0m [1m[94m|[0m from typing import List
+  [1m[94m|[0m
+[1m[96mhelp[0m[1m: Remove unused import: `os`[0m
+[1m[94m [0m [1m[94m|[0m
+[1m[94m [0m [1m[31m-[0m [31mimport os
+[0m[1m[94m1[0m [1m[94m|[0m import sys
+[1m[94m [0m [1m[94m|[0m
+
+[1m[91mF401[0m [[1m[96m*[0m][1m `sys` imported but unused[0m
+ [1m[94m--> [0mapp/models.py:2:8
+  [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m import os
+[1m[94m2[0m [1m[94m|[0m import sys
+  [1m[94m|[0m        [1m[91m^^^[0m
+[1m[94m3[0m [1m[94m|[0m from typing import List
+  [1m[94m|[0m
+[1m[96mhelp[0m[1m: Remove unused import: `sys`[0m
+[1m[94m [0m [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m import os
+[1m[94m [0m [1m[31m-[0m [31mimport sys
+[0m[1m[94m2[0m [1m[94m|[0m from typing import List
+[1m[94m [0m [1m[94m|[0m
+
+[1m[91mUP035[0m[1m `typing.List` is deprecated, use `list` instead[0m
+ [1m[94m--> [0mapp/models.py:3:1
+  [1m[94m|[0m
+[1m[94m1[0m [1m[94m|[0m import os
+[1m[94m2[0m [1m[94m|[0m import sys
+[1m[94m3[0m [1m[94m|[0m from typing import List
+  [1m[94m|[0m [1m[91m^^^^^^^^^^^^^^^^^^^^^^^[0m
+
+[1m[91mSIM115[0m[1m Use a context manager for opening files[0m
+ [1m[94m--> [0mapp/models.py:7:12
+  [1m[94m|[0m
+[1m[94m6[0m [1m[94m|[0m def load(path):
+[1m[94m7[0m [1m[94m|[0m     data = open(path).read()
+  [1m[94m|[0m            [1m[91m^^^^[0m
+[1m[94m8[0m [1m[94m|[0m     if data == None:
+[1m[94m9[0m [1m[94m|[0m         return []
+  [1m[94m|[0m
+
+[1m[91mUP006[0m [[1m[96m*[0m][1m Use `list` instead of `List` for type annotation[0m
+  [1m[94m--> [0mapp/models.py:10:13
+   [1m[94m|[0m
+[1m[94m 8[0m [1m[94m|[0m     if data == None:
+[1m[94m 9[0m [1m[94m|[0m         return []
+[1m[94m10[0m [1m[94m|[0m     items = List()
+   [1m[94m|[0m             [1m[91m^^^^[0m
+[1m[94m11[0m [1m[94m|[0m     print("loaded", len(data))
+[1m[94m12[0m [1m[94m|[0m     return items
+   [1m[94m|[0m
+[1m[96mhelp[0m[1m: Replace with `list`[0m
+[1m[94m  [0m [1m[94m|[0m
+[1m[94m9 [0m [1m[94m|[0m         return []
+[1m[94m  [0m [1m[31m-[0m [31m    items = [0m[1m[31mList()[0m[0m[31m
+[0m[1m[94m10[0m [1m[32m+[0m [32m    items = [0m[1m[32mlist()[0m[0m[32m
+[0m[1m[94m11[0m [1m[94m|[0m     print("loaded", len(data))
+[1m[94m  [0m [1m[94m|[0m
+
+[1m[91mB006[0m[1m Do not use mutable data structures for argument defaults[0m
+  [1m[94m--> [0mapp/models.py:15:22
+   [1m[94m|[0m
+[1m[94m15[0m [1m[94m|[0m def unused_default(x=[]):
+   [1m[94m|[0m                      [1m[91m^^[0m
+[1m[94m16[0m [1m[94m|[0m     try:
+[1m[94m17[0m [1m[94m|[0m         return int(x)
+   [1m[94m|[0m
+[1m[96mhelp[0m[1m: Replace with `None`; initialize within function[0m
+[1m[94m  [0m [1m[94m|[0m
+[1m[94m14[0m [1m[94m|[0m
+[1m[94m  [0m [1m[31m-[0m [31mdef unused_default(x=[]):
+[0m[1m[94m15[0m [1m[32m+[0m [32mdef unused_default(x=None):
+[0m[1m[94m16[0m [1m[32m+[0m [32m    if x is None:
+[0m[1m[94m17[0m [1m[32m+[0m [32m        x = []
+[0m[1m[94m18[0m [1m[94m|[0m     try:
+[1m[94m  [0m [1m[94m|[0m
+[1m[33mnote[0m[1m: This is an unsafe fix and may change runtime behavior[0m
+
+[1m[91mE722[0m[1m Do not use bare `except`[0m
+  [1m[94m--> [0mapp/models.py:18:5
+   [1m[94m|[0m
+[1m[94m16[0m [1m[94m|[0m     try:
+[1m[94m17[0m [1m[94m|[0m         return int(x)
+[1m[94m18[0m [1m[94m|[0m     except:
+   [1m[94m|[0m     [1m[91m^^^^^^[0m
+[1m[94m19[0m [1m[94m|[0m         pass
+   [1m[94m|[0m
+
+[1m[91mS110[0m[1m `try`-`except`-`pass` detected, consider logging the exception[0m
+  [1m[94m--> [0mapp/models.py:18:5
+   [1m[94m|[0m
+[1m[94m16[0m [1m[94m|[0m       try:
+[1m[94m17[0m [1m[94m|[0m           return int(x)
+[1m[94m18[0m [1m[94m|[0m [1m[91m/[0m     except:
+[1m[94m19[0m [1m[94m|[0m [1m[91m|[0m         pass
+   [1m[94m|[0m [1m[91m|____________^[0m
+
+Found 8 errors.
+[[36m*[0m] 3 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).

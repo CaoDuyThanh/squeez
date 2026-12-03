@@ -33,20 +33,6 @@ pub fn extract_u64(json: &str, key: &str) -> Option<u64> {
     s[..end].parse().ok()
 }
 
-/// Extract a bool value from a flat JSON object: {"key":true,...}
-pub fn extract_bool(json: &str, key: &str) -> Option<bool> {
-    let pat = format!("\"{}\":", key);
-    let start = json.find(&pat)? + pat.len();
-    let s = json[start..].trim_start();
-    if s.starts_with("true") {
-        Some(true)
-    } else if s.starts_with("false") {
-        Some(false)
-    } else {
-        None
-    }
-}
-
 /// Split a JSON array interior into items respecting quoted strings.
 fn split_json_array_items(inner: &str) -> Vec<&str> {
     let mut items = Vec::new();
@@ -378,7 +364,7 @@ pub fn map_u64_array(map: &HashMap<&str, &str>, key: &str) -> Vec<u64> {
 // ── Recursive JSON value parser ──────────────────────────────────────────
 //
 // The extractors above only handle flat objects (one level of array
-// nesting). Reporters for nested test-runner JSON (jest/vitest --json,
+// nesting). Parsers for nested test-runner JSON (jest/vitest --json,
 // eslint --format json) need arbitrary object/array nesting — this is a
 // small recursive-descent parser over `Vec<char>` (not bytes, so multi-byte
 // UTF-8 in test names/messages is handled correctly without slicing mid-codepoint).

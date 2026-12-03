@@ -50,23 +50,20 @@ mod tests {
 
     #[test]
     fn read_budget_disabled_when_zero() {
-        let mut cfg = Config::default();
-        cfg.read_max_lines = 0;
+        let cfg = Config { read_max_lines: 0, ..Config::default() };
         assert!(budget_params("Read", &cfg).is_none());
     }
 
     #[test]
     fn read_budget_enabled() {
-        let mut cfg = Config::default();
-        cfg.read_max_lines = 500;
+        let cfg = Config { read_max_lines: 500, ..Config::default() };
         let json = budget_params("Read", &cfg).unwrap();
         assert_eq!(json, "{\"limit\":500}");
     }
 
     #[test]
     fn grep_budget_enabled() {
-        let mut cfg = Config::default();
-        cfg.grep_max_results = 100;
+        let cfg = Config { grep_max_results: 100, ..Config::default() };
         let json = budget_params("Grep", &cfg).unwrap();
         assert_eq!(json, "{\"head_limit\":100}");
     }

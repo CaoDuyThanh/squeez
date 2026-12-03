@@ -1,0 +1,2 @@
+     Loaded: loaded (/lib/systemd/system/nginx.service; enabled; vendor preset: enabled)
+     Active: active (running) since Mon 2026-08-10 09:14:02 UTC; 3 days ago

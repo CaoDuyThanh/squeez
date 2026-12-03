@@ -1,0 +1,8 @@
+
+Error: Reference to undeclared resource
+
+  on broken.tf line 2, in resource "terraform_data" "bad":
+   2:   input = terraform_data.nothing_here.output
+
+A managed resource "terraform_data" "nothing_here" has not been declared in
+the root module.

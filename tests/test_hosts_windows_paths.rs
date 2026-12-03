@@ -147,11 +147,11 @@ fn upgrade_leaves_foreign_hooks_alone() {
 #[test]
 fn upgrade_matches_on_the_script_not_just_on_squeez() {
     let mut root = obj("{}");
-    let a = "bash \"/h/.claude/squeez/hooks/precompact.sh\"";
-    let b = "bash \"/h/.claude/squeez/hooks/postcompact.sh\"";
-    upgrade_squeez_hook(&mut root, "PreCompact", "precompact.sh", None, a);
-    upgrade_squeez_hook(&mut root, "PreCompact", "postcompact.sh", None, b);
-    assert_eq!(commands(&root, "PreCompact"), vec![a.to_string(), b.to_string()]);
+    let a = "bash \"/h/.claude/squeez/hooks/pretooluse.sh\"";
+    let b = "bash \"/h/.claude/squeez/hooks/posttooluse.sh\"";
+    upgrade_squeez_hook(&mut root, "PreToolUse", "pretooluse.sh", None, a);
+    upgrade_squeez_hook(&mut root, "PreToolUse", "posttooluse.sh", None, b);
+    assert_eq!(commands(&root, "PreToolUse"), vec![a.to_string(), b.to_string()]);
 }
 
 #[test]

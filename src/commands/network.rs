@@ -124,7 +124,7 @@ mod tests {
         );
         let out = NetworkHandler.compress("curl https://api.example.com/data", vec![blob], &Config::default());
         let joined = out.join("\n");
-        assert!(joined.contains("condensed"), "{joined}");
+        assert!(!joined.contains("[squeez"), "{joined}");
         assert!(joined.contains("deadbeef123"), "{joined}");
     }
 

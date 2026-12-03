@@ -1,0 +1,376 @@
+src
+├── commands
+│   ├── benchmark.rs
+│   ├── build.rs
+│   ├── cloud.rs
+│   ├── compress_md
+│   │   ├── locale.rs
+│   │   ├── locales
+│   │   └── mod.rs
+│   ├── compress_output.rs
+│   ├── compress_prompt.rs
+│   ├── config_cmd.rs
+│   ├── data_tool.rs
+│   ├── database.rs
+│   ├── discover.rs
+│   ├── discover_suggest.rs
+│   ├── docker.rs
+│   ├── doctor.rs
+│   ├── export.rs
+│   ├── filter_packs.rs
+│   ├── filter_stdin.rs
+│   ├── flag_force.rs
+│   ├── focus.rs
+│   ├── fs.rs
+│   ├── gateway_sim.rs
+│   ├── git.rs
+│   ├── hook
+│   │   ├── canary.rs
+│   │   ├── lifecycle.rs
+│   │   ├── mod.rs
+│   │   ├── shell.rs
+│   │   └── statusline.rs
+│   ├── image_diet.rs
+│   ├── init.rs
+│   ├── mcp_server.rs
+│   ├── mod.rs
+│   ├── network.rs
+│   ├── next_build.rs
+│   ├── package_mgr.rs
+│   ├── persona.rs
+│   ├── playwright.rs
+│   ├── protocol.rs
+│   ├── prune.rs
+│   ├── receipt.rs
+│   ├── retrieve_cmd.rs
+│   ├── runtime.rs
+│   ├── setup.rs
+│   ├── status.rs
+│   ├── text_proc.rs
+│   ├── track.rs
+│   ├── track_result.rs
+│   ├── uninstall.rs
+│   ├── update.rs
+│   ├── wrangler.rs
+│   ├── wrap
+│   │   ├── extract.rs
+│   │   ├── mod.rs
+│   │   ├── shell.rs
+│   │   └── spawn.rs
+│   └── wrap_win32.rs
+├── config.rs
+├── context
+│   ├── cache.rs
+│   ├── factsheet.rs
+│   ├── hash.rs
+│   ├── intensity.rs
+│   ├── mod.rs
+│   ├── retrieve.rs
+│   ├── sensitive.rs
+│   ├── single_file.rs
+│   ├── stash_index.rs
+│   └── transcript.rs
+├── economy
+│   ├── advisories.rs
+│   ├── agent_tracker.rs
+│   ├── auto_mode.rs
+│   ├── budget.rs
+│   ├── budget_advisor.rs
+│   ├── burn_rate.rs
+│   ├── calibrate.rs
+│   ├── efficiency.rs
+│   ├── enterprise.rs
+│   ├── handler_stats.rs
+│   ├── mod.rs
+│   ├── nudge.rs
+│   └── preservation.rs
+├── filter.rs
+├── filter_dsl.rs
+├── hosts
+│   ├── buddy.rs
+│   ├── claude_code.rs
+│   ├── codex.rs
+│   ├── copilot.rs
+│   ├── gemini.rs
+│   ├── hermes.rs
+│   ├── memory_file.rs
+│   ├── memory_size.rs
+│   ├── mod.rs
+│   ├── opencode.rs
+│   ├── pi.rs
+│   └── settings_json.rs
+├── json_util.rs
+├── lib.rs
+├── main.rs
+├── memory.rs
+├── rewrite
+│   ├── biome.rs
+│   ├── bundle_install.rs
+│   ├── cargo_build.rs
+│   ├── cargo_test.rs
+│   ├── cat_view.rs
+│   ├── columns.rs
+│   ├── curl.rs
+│   ├── docker_build.rs
+│   ├── docker_table.rs
+│   ├── dsl_pack.rs
+│   ├── du_df.rs
+│   ├── env_listing.rs
+│   ├── eslint.rs
+│   ├── find_paths.rs
+│   ├── generic.rs
+│   ├── git_common.rs
+│   ├── git_diff.rs
+│   ├── git_log.rs
+│   ├── git_ops.rs
+│   ├── git_refs.rs
+│   ├── git_status.rs
+│   ├── go_test.rs
+│   ├── golangci_lint.rs
+│   ├── gradle_mvn.rs
+│   ├── grep.rs
+│   ├── jest.rs
+│   ├── json_data.rs
+│   ├── kubectl_get.rs
+│   ├── logs_tail.rs
+│   ├── ls_listing.rs
+│   ├── make_gcc.rs
+│   ├── mod.rs
+│   ├── mypy.rs
+│   ├── nextest.rs
+│   ├── npm_install.rs
+│   ├── pip_install.rs
+│   ├── ps_table.rs
+│   ├── pytest.rs
+│   ├── ruff.rs
+│   ├── shellcheck.rs
+│   ├── terraform.rs
+│   ├── tree_view.rs
+│   ├── tsc.rs
+│   ├── vitest.rs
+│   ├── wget.rs
+│   └── xcodebuild.rs
+├── session.rs
+├── spawn.rs
+├── strategies
+│   ├── dedup.rs
+│   ├── grouping.rs
+│   ├── log_template.rs
+│   ├── mod.rs
+│   ├── normal.rs
+│   ├── smart_filter.rs
+│   ├── toon.rs
+│   └── truncation.rs
+└── tokens.rs
+tests
+├── common
+│   ├── mod.rs
+│   ├── rewrite.rs
+│   └── testcase.rs
+├── golden
+│   ├── memory
+│   │   ├── claude-code_fresh.txt
+│   │   ├── claude-code_rerun.txt
+│   │   ├── codex_fresh.txt
+│   │   ├── codex_rerun.txt
+│   │   ├── copilot_fresh.txt
+│   │   ├── copilot_rerun.txt
+│   │   ├── gemini_fresh.txt
+│   │   ├── gemini_rerun.txt
+│   │   ├── hermes_fresh.txt
+│   │   ├── hermes_rerun.txt
+│   │   ├── opencode_fresh.txt
+│   │   ├── opencode_rerun.txt
+│   │   ├── pi_fresh.txt
+│   │   └── pi_rerun.txt
+│   └── rewrite
+│       ├── biome
+│       ├── bundle_install
+│       ├── cargo_build
+│       ├── cargo_test
+│       ├── cat_view
+│       ├── curl
+│       ├── docker_build
+│       ├── docker_table
+│       ├── dsl_pack
+│       ├── du_df
+│       ├── env_listing
+│       ├── eslint
+│       ├── find_paths
+│       ├── git_diff
+│       ├── git_log
+│       ├── git_ops
+│       ├── git_refs
+│       ├── git_status
+│       ├── go_test
+│       ├── golangci_lint
+│       ├── gradle_mvn
+│       ├── grep
+│       ├── jest
+│       ├── json_data
+│       ├── kubectl_get
+│       ├── logs_tail
+│       ├── ls_listing
+│       ├── make_gcc
+│       ├── mypy
+│       ├── nextest
+│       ├── npm_install
+│       ├── pip_install
+│       ├── ps_table
+│       ├── pytest
+│       ├── ruff
+│       ├── shellcheck
+│       ├── terraform
+│       ├── tree_view
+│       ├── tsc
+│       ├── vitest
+│       ├── wget
+│       └── xcodebuild
+├── opencode_plugin.test.mjs
+├── test_agent_burst.rs
+├── test_agent_compress_output.rs
+├── test_agent_guard.rs
+├── test_agent_measurement.rs
+├── test_benchmark_hypothesis.rs
+├── test_broken_pipe.rs
+├── test_build.rs
+├── test_builtin_filters.rs
+├── test_cache_stability.rs
+├── test_call_rate_spike.rs
+├── test_cloud.rs
+├── test_compress_md.rs
+├── test_compress_md_i18n.rs
+├── test_compress_md_skills.rs
+├── test_compress_output.rs
+├── test_compress_prompt.rs
+├── test_config.rs
+├── test_config_cmd.rs
+├── test_config_tunables.rs
+├── test_context_cache.rs
+├── test_cross_agent_dedup.rs
+├── test_database.rs
+├── test_dedup.rs
+├── test_dispatch_cloudflare.rs
+├── test_docker.rs
+├── test_doctor.rs
+├── test_efficiency_proof.rs
+├── test_emission_guard.rs
+├── test_error_snippets.rs
+├── test_factsheet.rs
+├── test_file_access_types.rs
+├── test_filter_dispatch.rs
+├── test_filter_dsl_integration.rs
+├── test_flag_force.rs
+├── test_focus.rs
+├── test_fs.rs
+├── test_generic_fallback.rs
+├── test_git.rs
+├── test_git_diff_layout.rs
+├── test_grouping.rs
+├── test_handler_stats.rs
+├── test_hook_scripts.rs
+├── test_hosts_buddy.rs
+├── test_hosts_claude_code.rs
+├── test_hosts_codex.rs
+├── test_hosts_copilot.rs
+├── test_hosts_gemini.rs
+├── test_hosts_memory_golden.rs
+├── test_hosts_opencode.rs
+├── test_hosts_pi.rs
+├── test_hosts_registry.rs
+├── test_hosts_windows_paths.rs
+├── test_idle_guard.rs
+├── test_image_diet.rs
+├── test_init.rs
+├── test_init_md_untouched.rs
+├── test_intensity.rs
+├── test_json_util.rs
+├── test_loop_nudges.rs
+├── test_ls_layout.rs
+├── test_markdown_viewer.rs
+├── test_marker_allowlist.rs
+├── test_mcp_server.rs
+├── test_memory.rs
+├── test_memory_file_warn.rs
+├── test_memory_fixes.rs
+├── test_memory_structured.rs
+├── test_network.rs
+├── test_next_build.rs
+├── test_normal_mode.rs
+├── test_nudge.rs
+├── test_package_mgr.rs
+├── test_persona.rs
+├── test_plan_mode.rs
+├── test_playwright.rs
+├── test_prune.rs
+├── test_repo_memory.rs
+├── test_retrieve_cli.rs
+├── test_rewrite_biome.rs
+├── test_rewrite_bundle_install.rs
+├── test_rewrite_cargo_build.rs
+├── test_rewrite_cargo_test.rs
+├── test_rewrite_cat_view.rs
+├── test_rewrite_curl.rs
+├── test_rewrite_docker_build.rs
+├── test_rewrite_docker_table.rs
+├── test_rewrite_dsl_pack.rs
+├── test_rewrite_du_df.rs
+├── test_rewrite_env_listing.rs
+├── test_rewrite_eslint.rs
+├── test_rewrite_find_paths.rs
+├── test_rewrite_git_diff.rs
+├── test_rewrite_git_log.rs
+├── test_rewrite_git_ops.rs
+├── test_rewrite_git_refs.rs
+├── test_rewrite_git_status.rs
+├── test_rewrite_go_test.rs
+├── test_rewrite_golangci_lint.rs
+├── test_rewrite_gradle_mvn.rs
+├── test_rewrite_grep.rs
+├── test_rewrite_jest.rs
+├── test_rewrite_json_data.rs
+├── test_rewrite_kubectl_get.rs
+├── test_rewrite_logs_tail.rs
+├── test_rewrite_ls_listing.rs
+├── test_rewrite_make_gcc.rs
+├── test_rewrite_mypy.rs
+├── test_rewrite_nextest.rs
+├── test_rewrite_npm_install.rs
+├── test_rewrite_pip_install.rs
+├── test_rewrite_ps_table.rs
+├── test_rewrite_pytest.rs
+├── test_rewrite_ruff.rs
+├── test_rewrite_shellcheck.rs
+├── test_rewrite_sweep.rs
+├── test_rewrite_terraform.rs
+├── test_rewrite_tree_view.rs
+├── test_rewrite_tsc.rs
+├── test_rewrite_vitest.rs
+├── test_rewrite_wget.rs
+├── test_rewrite_xcodebuild.rs
+├── test_runtime.rs
+├── test_sensitive.rs
+├── test_sensitive_path_warning.rs
+├── test_session.rs
+├── test_session_contexts.rs
+├── test_session_key_wrap.rs
+├── test_session_stats.rs
+├── test_sig_mode.rs
+├── test_smart_filter.rs
+├── test_stateless_output.rs
+├── test_testcase_csv.rs
+├── test_track.rs
+├── test_track_filter.rs
+├── test_track_result.rs
+├── test_transcript_window.rs
+├── test_truncation.rs
+├── test_update.rs
+├── test_update_refresh.rs
+├── test_update_refresh_install.rs
+├── test_wrangler.rs
+├── test_wrap_integration.rs
+├── test_wrap_process.rs
+├── test_write_race.rs
+└── testcase.csv
+
+56 directories, 316 files

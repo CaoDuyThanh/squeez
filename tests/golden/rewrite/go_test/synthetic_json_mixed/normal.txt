@@ -1,0 +1,13 @@
+ok: 1 package | fail: 1
+=== RUN   TestAdd
+    add_test.go:12: expected 4, got 5
+--- FAIL: TestAdd (0.00s)
+=== RUN   TestTable
+    === RUN   TestTable/case_2
+        table_test.go:20: want 3 got 4
+    --- FAIL: TestTable/case_2 (0.00s)
+--- FAIL: TestTable (0.00s)
+FAIL
+FAIL	example.com/m/mathx	0.015s
+ok example.com/m/strx 0.004s
+  TestUpper 0.00s

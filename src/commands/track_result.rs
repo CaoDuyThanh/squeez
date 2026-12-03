@@ -1,6 +1,6 @@
 // PostToolUse observer — extracts artifacts (file paths, errors) and feeds
-// them into SessionContext so future calls can dedup against already-seen
-// state. Output rewriting (updatedToolOutput) is handled by compress_output.rs,
+// them into SessionContext for the session stats and advisories (nothing is
+// deduplicated against them; T-263). Output rewriting (updatedToolOutput) is handled by compress_output.rs,
 // which runs as a separate step in posttooluse.sh for Read/Grep/Glob.
 
 use std::io::Read;
@@ -39,7 +39,7 @@ pub fn run_with_dir_cfg(tool: &str, raw: &str, sessions_dir: &Path, cfg: &Config
     // hook script, so extract_content() already handles it. For direct calls
     // (e.g. tests) also check last_assistant_message at the top level.
     let content = extract_content(raw)
-        .or_else(|| extract_string_field(raw, "last_assistant_message").map(|s| unescape(&s)));
+        .or_else(|| extract_string_field(raw, "last_assistant_message").map(|s| crate::json_util::unescape_str(&s)));
 
     let mut ctx = SessionContext::load(sessions_dir);
 
@@ -48,7 +48,7 @@ pub fn run_with_dir_cfg(tool: &str, raw: &str, sessions_dir: &Path, cfg: &Config
     // measured context size. This is what lets adaptive intensity fire in
     // MCP/image-heavy sessions whose tokens never pass through squeez.
     if let Some(tp) = extract_string_field(raw, "transcript_path") {
-        let tp = unescape(&tp);
+        let tp = crate::json_util::unescape_str(&tp);
         let path = Path::new(&tp);
         if let Some(tokens) = crate::context::transcript::last_context_tokens(path) {
             ctx.real_ctx_tokens = tokens;
@@ -104,7 +104,7 @@ pub fn run_with_dir_cfg(tool: &str, raw: &str, sessions_dir: &Path, cfg: &Config
         && (tool.contains("navigate") || tool.ends_with("new_page"))
     {
         if let Some(url) = extract_string_field(raw, "url") {
-            let url = unescape(&url);
+            let url = crate::json_util::unescape_str(&url);
             if let Some(elapsed) = ctx.record_screenshot(
                 &url,
                 ctx.last_activity_ts,
@@ -295,7 +295,7 @@ fn extract_content(raw: &str) -> Option<String> {
     // Try plain string first
     if let Some(s) = extract_string_field(raw, "content") {
         if !s.trim().is_empty() {
-            return Some(unescape(&s));
+            return Some(crate::json_util::unescape_str(&s));
         }
     }
     // Try `"text":"…"` (Anthropic content-block format)
@@ -306,7 +306,7 @@ fn extract_content(raw: &str) -> Option<String> {
         let after = after.trim_start();
         if let Some(stripped) = after.strip_prefix('"') {
             if let Some(end) = stripped.find('"') {
-                out.push_str(&unescape(&stripped[..end]));
+                out.push_str(&crate::json_util::unescape_str(&stripped[..end]));
                 out.push('\n');
             }
         }
@@ -319,12 +319,6 @@ fn extract_content(raw: &str) -> Option<String> {
     }
 }
 
-fn unescape(s: &str) -> String {
-    s.replace("\\n", "\n")
-        .replace("\\t", "\t")
-        .replace("\\\"", "\"")
-        .replace("\\\\", "\\")
-}
 
 #[cfg(test)]
 mod tests {

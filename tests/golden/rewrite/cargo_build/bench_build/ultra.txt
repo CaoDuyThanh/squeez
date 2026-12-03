@@ -1,0 +1,7 @@
+error: 2 | warn: 5
+E0432 src/main.rs:3:5 unresolved import `crate::commands::nonexistent`: no `nonexistent` in `commands`
+E0308 src/filter.rs:42:10 mismatched types: expected `usize`, found `String`
+warn unused_variables x2 (src/commands/wrap.rs:45:9)
+warn unused import: `crate::context::cache` x1 (src/commands/wrap.rs:5:5)
+warn unused import: `std::collections::HashMap` x1 (src/filter.rs:2:5)
+warn function `format_duration` is never used x1 (src/commands/generic.rs:88:4)

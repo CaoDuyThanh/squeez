@@ -1,4 +1,6 @@
+pub mod advisories;
 pub mod agent_tracker;
+pub mod auto_mode;
 pub mod budget;
 pub mod budget_advisor;
 pub mod burn_rate;

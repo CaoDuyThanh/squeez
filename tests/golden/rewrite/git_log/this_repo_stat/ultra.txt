@@ -1,0 +1,21 @@
+20 commits 2026-11-23..2026-11-27 | Thanh Cao 4, github-actions[bot] 3, claudioemmanuel 13
+ca6fb39 fix(retrieve): absolute CLI path in the teach line; teach line whenever squeez is on
+44ad470 feat(wrap): one-line header; raw output when not compressed
+294813f feat(retrieve): CLI fallback for squeez_retrieve and a one-line teach
+4927403 refactor(compress-md): remove automatic session-start markdown compression
+a7e0ab2 docs: update changelog and benchmarks for v1.50.0
+12a3816 docs: update changelog and benchmarks for v1.50.0
+eed2ca4 chore(release): bump version to 1.50.0 [squeez-release-bot]
+670f216 M Merge pull request #296 from claudioemmanuel/feat/innovation-roadmap
+c6e56a9 M Merge branch 'main' into feat/innovation-roadmap
+d444a7a docs: renew the README and update the repo guide for the new features
+460702c feat(gateway-sim): measure what an API-level gateway would add, read-only
+a0f3265 feat(wrap): signal AI_AGENT to wrapped commands
+c5366fb feat(memory): session-start memory scoped to the repo, across hosts
+6cd3a4b feat(export): content-free team metrics as JSON or OTLP
+ed69825 feat(budget): advise before an expensive command in a nearly full window
+e5ff247 feat(filters): installable filter-DSL packs with a test gate
+cbee82a feat(discover): suggest a filter-DSL rule from a weak command's output
+fd924e0 feat(read): send a hunk, not the file, when a re-read changed little
+2aa8931 feat(retrieve): learn from squeez_retrieve which handlers cut too much
+fab332a style(receipt): use is_multiple_of for digit grouping

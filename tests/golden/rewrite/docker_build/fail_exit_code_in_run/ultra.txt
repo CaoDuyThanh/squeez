@@ -1,0 +1,17 @@
+fail: built | 1.60s
+ERROR [3/4] RUN sh -c "echo compiling >&2; echo error[E0308]: mismatched types >&2; exit 3"  Dockerfile:3
+  process "/bin/sh -c sh -c \"echo compiling >&2; echo error[E0308]: mismatched types >&2; exit 3\"" did not complete successfully: exit code: 3
+------
+ > [3/4] RUN sh -c "echo compiling >&2; echo error[E0308]: mismatched types >&2; exit 3":
+0.741 compiling
+0.741 error[E0308]: mismatched types
+------
+Dockerfile:3
+--------------------
+   1 |     FROM rust:1-bookworm
+   2 |     RUN echo before-failure
+   3 | >>> RUN sh -c "echo compiling >&2; echo error[E0308]: mismatched types >&2; exit 3"
+   4 |     RUN echo never
+   5 |
+--------------------
+ERROR: failed to solve: process "/bin/sh -c sh -c \"echo compiling >&2; echo error[E0308]: mismatched types >&2; exit 3\"" did not complete successfully: exit code: 3

@@ -5,7 +5,6 @@
 //   session_start          → squeez init --host=pi
 //   tool_call              → mutates bash command → squeez wrap <cmd>
 //   tool_result            → pipes text through squeez filter, returns compressed
-//   session_before_compact → squeez track PreCompact <size>
 import { spawnSync } from "child_process";
 import { accessSync, constants } from "fs";
 import { homedir } from "os";
@@ -71,14 +70,5 @@ export default function (pi: any) {
     if (result.status === 0 && result.stdout) {
       return { content: [{ type: "text", text: result.stdout as string }] };
     }
-  });
-
-  pi.on("session_before_compact", async (_event: any, _ctx: any) => {
-    const sq = squeezBin();
-    spawnSync(sq, ["track", "PreCompact", "0"], {
-      env: { ...process.env, SQUEEZ_DIR },
-      timeout: 3000,
-      windowsHide: true,
-    });
   });
 }

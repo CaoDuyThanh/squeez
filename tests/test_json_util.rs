@@ -32,13 +32,6 @@ fn test_extract_u64_missing() {
 }
 
 #[test]
-fn test_extract_bool_true_false() {
-    let s = r#"{"enabled":true,"flag":false}"#;
-    assert_eq!(squeez::json_util::extract_bool(s, "enabled"), Some(true));
-    assert_eq!(squeez::json_util::extract_bool(s, "flag"), Some(false));
-}
-
-#[test]
 fn test_extract_str_array_basic() {
     let s = r#"{"files":["src/foo.rs","src/bar.rs"]}"#;
     let v = squeez::json_util::extract_str_array(s, "files");

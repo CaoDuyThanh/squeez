@@ -42,7 +42,6 @@ fn test_current_session_roundtrip() {
         total_tokens: 42_000,
         tokens_saved: 0,
         total_calls: 0,
-        compact_warned: true,
         state_warned: false,
         start_ts: 1_774_656_000,
         overhead_tokens: 0,
@@ -53,7 +52,6 @@ fn test_current_session_roundtrip() {
     let loaded = squeez::session::CurrentSession::load(&dir).unwrap();
     assert_eq!(loaded.session_file, "2026-03-23-14.jsonl");
     assert_eq!(loaded.total_tokens, 42_000);
-    assert!(loaded.compact_warned);
     assert_eq!(loaded.start_ts, 1_774_656_000);
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -88,7 +86,6 @@ fn test_current_session_malformed_json_returns_defaults() {
     assert!(result.is_some(), "malformed JSON should not panic — returns default struct");
     let s = result.unwrap();
     assert_eq!(s.total_tokens, 0);
-    assert!(!s.compact_warned);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

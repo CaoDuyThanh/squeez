@@ -154,13 +154,7 @@ fn is_num_unit(s: &str) -> bool {
 /// A short, single-line example of the raw line for the collapsed marker.
 fn sample(line: &str) -> String {
     const MAX: usize = 100;
-    let t = line.trim();
-    if t.chars().count() <= MAX {
-        t.to_string()
-    } else {
-        let cut: String = t.chars().take(MAX).collect();
-        format!("{cut}…")
-    }
+    crate::rewrite::columns::elide(line.trim(), MAX)
 }
 
 #[cfg(test)]

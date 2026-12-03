@@ -80,8 +80,6 @@ fn write_lang_to_config(config_path: &str, lang: &str) {
 pub struct CalibrationProfile {
     pub max_lines: usize,
     pub dedup_min: usize,
-    pub summarize_threshold_lines: usize,
-    pub auto_compress_md: bool,
     pub ultra_trigger_pct: f32,
     pub adaptive_intensity: bool,
     pub read_max_lines: usize,
@@ -93,8 +91,6 @@ impl CalibrationProfile {
         Self {
             max_lines: 120,
             dedup_min: 2,
-            summarize_threshold_lines: 300,
-            auto_compress_md: true,
             ultra_trigger_pct: 0.70,
             adaptive_intensity: true,
             read_max_lines: 300,
@@ -106,8 +102,6 @@ impl CalibrationProfile {
         Self {
             max_lines: 200,
             dedup_min: 3,
-            summarize_threshold_lines: 500,
-            auto_compress_md: true,
             ultra_trigger_pct: 0.80,
             adaptive_intensity: true,
             read_max_lines: 0,
@@ -119,8 +113,6 @@ impl CalibrationProfile {
         Self {
             max_lines: 350,
             dedup_min: 5,
-            summarize_threshold_lines: 800,
-            auto_compress_md: false,
             ultra_trigger_pct: 0.90,
             adaptive_intensity: true,
             read_max_lines: 0,
@@ -161,8 +153,6 @@ fn profile_pairs(profile: &CalibrationProfile) -> Vec<(&'static str, String)> {
     let mut p: Vec<(&'static str, String)> = vec![
         ("max_lines", profile.max_lines.to_string()),
         ("dedup_min", profile.dedup_min.to_string()),
-        ("summarize_threshold_lines", profile.summarize_threshold_lines.to_string()),
-        ("auto_compress_md", profile.auto_compress_md.to_string()),
         ("ultra_trigger_pct", format!("{:.2}", profile.ultra_trigger_pct)),
         ("adaptive_intensity", profile.adaptive_intensity.to_string()),
     ];
@@ -343,12 +333,13 @@ fn quick_analysis() -> BenchmarkAnalysis {
 
 /// Generate a synthetic git status output for calibration testing.
 fn generate_test_output() -> String {
-    let mut lines = Vec::new();
-    lines.push("On branch main".to_string());
-    lines.push("Your branch is up to date with 'origin/main'.".to_string());
-    lines.push("".to_string());
-    lines.push("Changes not staged for commit:".to_string());
-    lines.push("  (use \"git add <file>...\" to update what will be committed)".to_string());
+    let mut lines = vec![
+        "On branch main".to_string(),
+        "Your branch is up to date with 'origin/main'.".to_string(),
+        "".to_string(),
+        "Changes not staged for commit:".to_string(),
+        "  (use \"git add <file>...\" to update what will be committed)".to_string(),
+    ];
     for i in 0..30 {
         lines.push(format!("\tmodified:   src/file_{}.rs", i));
     }

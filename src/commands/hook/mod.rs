@@ -58,10 +58,7 @@ impl HookEnv {
         // SQUEEZ_DIR: SubagentStop releases slots from this exact path.
         let ledger =
             PathBuf::from(session::home_dir()).join(".claude/squeez/sessions/inflight_agents");
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs() as i64)
-            .unwrap_or(0);
+        let now = crate::session::unix_now() as i64;
         HookEnv {
             squeez_bin,
             ledger,
@@ -192,24 +189,35 @@ pub fn pre_tool_use(raw: &str, env: &HookEnv, cfg: &Config) -> Option<String> {
     }
 }
 
+/// Budget advisor for this program, recorded as an advisory (once per handler
+/// per session, see `budget_advisor::advise_once`). Never returned to the model.
+fn record_budget_advice(env: &HookEnv, cmd: &str, cfg: &Config) {
+    let n = crate::filter::dispatch_name(cmd);
+    let n = if n.is_empty() { cmd.split_whitespace().next().unwrap_or("").to_string() } else { n };
+    isolated(|| {
+        if let Some(text) = crate::economy::budget_advisor::advise_once(&env.sessions_dir, &n, cfg) {
+            crate::economy::advisories::record(
+                &env.sessions_dir,
+                "budget_advice",
+                &text,
+                crate::session::unix_now(),
+            );
+        }
+        0
+    });
+}
+
 pub(super) fn pre_bash(d: &mut JsonValue, env: &HookEnv, cfg: &Config) -> Option<String> {
     let input = d.get_mut("tool_input").filter(|v| v.is_obj())?;
     let cmd = input.get("command")?.as_str()?.to_string();
     if cmd.starts_with(&env.squeez_bin) {
         return None;
     }
-    // Budget advisor: a nearly full window and a program that has been
-    // expensive here before. Rides with this call's result.
-    let advice = {
-        let n = crate::filter::dispatch_name(&cmd);
-        let n = if n.is_empty() { cmd.split_whitespace().next().unwrap_or("").to_string() } else { n };
-        let mut out = None;
-        isolated(|| {
-            out = crate::economy::budget_advisor::advise_once(&env.sessions_dir, &n, cfg);
-            0
-        });
-        out
-    };
+    // The budget advisor (a nearly full window before an expensive program) is
+    // advisory text, not tool output: it is recorded for the statusline and
+    // `squeez status`, and never added to the hook context.
+    record_budget_advice(env, &cmd, cfg);
+    let advice: Option<String> = None;
     if let Some(rest) = cmd.strip_prefix("--no-squeez ") {
         input.set("command", JsonValue::Str(rest.to_string()));
         return Some(with_context(allow(input), advice.as_deref()));
@@ -464,9 +472,8 @@ fn text_len(c: &JsonValue) -> u64 {
             if let Some(text) = c.get("text") {
                 return text_len(text);
             }
-            // Binary blocks carry no text. Image dedup runs off `image_fp` in
-            // compress-output; counting base64 as prose would turn every
-            // screenshot into a fake 100K result.
+            // Binary blocks carry no text. Counting base64 as prose would turn
+            // every screenshot into a fake 100K result.
             let binary = matches!(c.get_str("type"), "image" | "video" | "audio" | "document");
             if binary || c.get("source").is_some() {
                 return 0;

@@ -1,0 +1,198 @@
+On branch main
+Your branch is ahead of 'origin/main' by 4 commits.
+  (use "git push" to publish your local commits)
+
+Changes not staged for commit:
+  (use "git add/rm <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   .gitignore
+	modified:   CLAUDE.md
+	modified:   README.md
+	modified:   assets/buddy/test/squeez.test.js
+	deleted:    bench/fixtures/context_crosscall_1.txt
+	deleted:    bench/fixtures/context_crosscall_2.txt
+	deleted:    bench/fixtures/context_crosscall_3.txt
+	modified:   bench/report.md
+	modified:   bench/run.sh
+	deleted:    bench/run_context.sh
+	modified:   bench/verify_tokens.py
+	modified:   hooks/pi-extension.ts
+	deleted:    hooks/postcompact.sh
+	deleted:    hooks/precompact.sh
+	modified:   hooks/session-start.sh
+	deleted:    scripts/statusline.sh
+	modified:   src/commands/benchmark.rs
+	modified:   src/commands/cloud.rs
+	deleted:    src/commands/compact.rs
+	modified:   src/commands/compress_md/mod.rs
+	modified:   src/commands/compress_output.rs
+	modified:   src/commands/compress_prompt.rs
+	modified:   src/commands/config_cmd.rs
+	modified:   src/commands/database.rs
+	modified:   src/commands/doctor.rs
+	modified:   src/commands/export.rs
+	modified:   src/commands/filter_stdin.rs
+	modified:   src/commands/flag_force.rs
+	modified:   src/commands/focus.rs
+	modified:   src/commands/fs.rs
+	modified:   src/commands/gateway_sim.rs
+	modified:   src/commands/hook/mod.rs
+	modified:   src/commands/hook/statusline.rs
+	modified:   src/commands/image_diet.rs
+	modified:   src/commands/init.rs
+	modified:   src/commands/mcp_server.rs
+	modified:   src/commands/mod.rs
+	modified:   src/commands/network.rs
+	modified:   src/commands/persona.rs
+	modified:   src/commands/protocol.rs
+	modified:   src/commands/receipt.rs
+	modified:   src/commands/reporters/cargo_test.rs
+	modified:   src/commands/reporters/eslint_json.rs
+	modified:   src/commands/reporters/git_status.rs
+	modified:   src/commands/reporters/pytest.rs
+	modified:   src/commands/reporters/ruff_json.rs
+	modified:   src/commands/retrieve_cmd.rs
+	modified:   src/commands/setup.rs
+	modified:   src/commands/text_proc.rs
+	modified:   src/commands/track.rs
+	modified:   src/commands/track_result.rs
+	deleted:    src/commands/wrap.rs
+	modified:   src/config.rs
+	modified:   src/context/cache.rs
+	modified:   src/context/intensity.rs
+	modified:   src/context/mod.rs
+	deleted:    src/context/read_diff.rs
+	deleted:    src/context/redundancy.rs
+	modified:   src/context/retrieve.rs
+	modified:   src/context/stash_index.rs
+	modified:   src/context/summarize.rs
+	modified:   src/economy/agent_tracker.rs
+	modified:   src/economy/budget.rs
+	modified:   src/economy/calibrate.rs
+	modified:   src/economy/efficiency.rs
+	modified:   src/economy/enterprise.rs
+	modified:   src/economy/mod.rs
+	modified:   src/economy/preservation.rs
+	modified:   src/filter.rs
+	modified:   src/filter_dsl.rs
+	modified:   src/hosts/claude_code.rs
+	modified:   src/hosts/codex.rs
+	modified:   src/hosts/copilot.rs
+	modified:   src/hosts/gemini.rs
+	modified:   src/hosts/hermes.rs
+	modified:   src/hosts/memory_file.rs
+	modified:   src/hosts/memory_size.rs
+	modified:   src/hosts/mod.rs
+	modified:   src/hosts/opencode.rs
+	modified:   src/hosts/pi.rs
+	modified:   src/hosts/settings_json.rs
+	modified:   src/json_util.rs
+	modified:   src/lib.rs
+	modified:   src/main.rs
+	modified:   src/memory.rs
+	modified:   src/session.rs
+	modified:   src/strategies/grouping.rs
+	modified:   src/strategies/mod.rs
+	modified:   src/strategies/smart_filter.rs
+	modified:   src/strategies/toon.rs
+	modified:   src/strategies/truncation.rs
+	modified:   tests/test_agent_burst.rs
+	modified:   tests/test_agent_compress_output.rs
+	modified:   tests/test_agent_guard.rs
+	modified:   tests/test_agent_measurement.rs
+	deleted:    tests/test_amplification.rs
+	modified:   tests/test_call_rate_spike.rs
+	modified:   tests/test_cloud.rs
+	deleted:    tests/test_compact_summary.rs
+	modified:   tests/test_compress_md_i18n.rs
+	modified:   tests/test_compress_output.rs
+	deleted:    tests/test_compress_output_skill.rs
+	modified:   tests/test_config.rs
+	modified:   tests/test_config_tunables.rs
+	modified:   tests/test_context_cache.rs
+	modified:   tests/test_dispatch_cloudflare.rs
+	modified:   tests/test_docker.rs
+	modified:   tests/test_doctor.rs
+	modified:   tests/test_efficiency_proof.rs
+	modified:   tests/test_emission_guard.rs
+	modified:   tests/test_error_snippets.rs
+	modified:   tests/test_filter_dispatch.rs
+	modified:   tests/test_filter_dsl_integration.rs
+	modified:   tests/test_flag_force.rs
+	modified:   tests/test_focus.rs
+	modified:   tests/test_fs.rs
+	modified:   tests/test_generic.rs
+	modified:   tests/test_hosts_buddy.rs
+	modified:   tests/test_hosts_claude_code.rs
+	modified:   tests/test_hosts_codex.rs
+	modified:   tests/test_hosts_windows_paths.rs
+	modified:   tests/test_idle_guard.rs
+	modified:   tests/test_init.rs
+	modified:   tests/test_intensity.rs
+	modified:   tests/test_json_util.rs
+	modified:   tests/test_loop_nudges.rs
+	modified:   tests/test_mcp_server.rs
+	modified:   tests/test_memory_file_warn.rs
+	modified:   tests/test_memory_fixes.rs
+	modified:   tests/test_memory_structured.rs
+	modified:   tests/test_nudge.rs
+	modified:   tests/test_persona.rs
+	modified:   tests/test_plan_mode.rs
+	deleted:    tests/test_read_dedup.rs
+	deleted:    tests/test_read_diff.rs
+	deleted:    tests/test_redundancy.rs
+	deleted:    tests/test_redundancy_shingle.rs
+	deleted:    tests/test_repro_mcp_fuzzy.rs
+	modified:   tests/test_sensitive.rs
+	modified:   tests/test_sensitive_path_warning.rs
+	modified:   tests/test_session.rs
+	modified:   tests/test_session_contexts.rs
+	modified:   tests/test_session_stats.rs
+	modified:   tests/test_sig_mode.rs
+	modified:   tests/test_success_collapse.rs
+	modified:   tests/test_summarize.rs
+	modified:   tests/test_summary_structured.rs
+	modified:   tests/test_track.rs
+	modified:   tests/test_track_filter.rs
+	modified:   tests/test_truncation.rs
+	modified:   tests/test_update.rs
+	modified:   tests/test_update_refresh.rs
+	modified:   tests/test_wrap_integration.rs
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.claude/
+	.mcp.json
+	bench/fixtures/cargo_test_fail.txt
+	bench/fixtures/cargo_test_multi.txt
+	bench/fixtures/cargo_test_ok.txt
+	bench/fixtures/cargo_test_real_multicrate.raw.txt
+	bench/fixtures/git_diff_large.txt
+	bench/fixtures/grep_rg.txt
+	bench/normal_proxy.py
+	src/commands/status.rs
+	src/commands/wrap/
+	src/context/single_file.rs
+	src/economy/advisories.rs
+	src/economy/auto_mode.rs
+	src/rewrite/
+	src/strategies/normal.rs
+	src/strategies/normal_families.rs
+	tests/common/
+	tests/golden/
+	tests/test_hosts_memory_golden.rs
+	tests/test_markdown_viewer.rs
+	tests/test_marker_allowlist.rs
+	tests/test_normal_mode.rs
+	tests/test_rewrite_cargo_build.rs
+	tests/test_rewrite_cargo_test.rs
+	tests/test_rewrite_go_test.rs
+	tests/test_rewrite_jest.rs
+	tests/test_rewrite_make_gcc.rs
+	tests/test_rewrite_nextest.rs
+	tests/test_rewrite_pytest.rs
+	tests/test_rewrite_vitest.rs
+	tests/test_stateless_output.rs
+	tests/test_update_refresh_install.rs
+
+no changes added to commit (use "git add" and/or "git commit -a")

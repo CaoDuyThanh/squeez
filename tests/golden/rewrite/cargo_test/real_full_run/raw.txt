@@ -1,0 +1,3028 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/deps/squeez-bb6190a860abb1f3)
+
+running 973 tests
+test commands::benchmark::review_path_tests::review_shell_path_preserves_unix_backslashes ... ok
+test commands::benchmark::review_path_tests::review_shell_path_quotes_spaces_and_shell_metacharacters ... ok
+test commands::cloud::tests::sniff_requires_json_start_and_size ... ok
+test commands::cloud::tests::detects_json_request_flags ... ok
+test commands::compress_md::locale::tests::detect_english_prose ... ok
+test commands::compress_md::locale::tests::detect_falls_back_to_en_when_marker_free ... ok
+test commands::cloud::tests::small_cloud_json_untouched ... ok
+test commands::compress_md::locale::tests::detect_portuguese_prose ... ok
+test commands::compress_md::tests::count_code_blocks_pairs_fences ... ok
+test commands::compress_md::locale::tests::detect_follows_the_dominant_half_of_a_mixed_file ... ok
+test commands::compress_md::tests::fillers_removed ... ok
+test commands::compress_md::tests::heading_count_unchanged ... ok
+test commands::compress_md::tests::inline_code_preserved ... ok
+test commands::compress_md::tests::idempotent_on_already_compressed ... ok
+test commands::compress_md::tests::fenced_code_preserved_verbatim ... ok
+test commands::compress_md::tests::safe_false_when_url_dropped ... ok
+test commands::compress_md::tests::integrity_check_on_real_input ... ok
+test commands::compress_md::tests::table_preserved_verbatim ... ok
+test commands::compress_md::tests::pleasantries_removed ... ok
+test commands::compress_md::tests::ultra_does_not_touch_code_block ... ok
+test commands::compress_md::tests::markdown_link_url_preserved ... ok
+test commands::compress_md::tests::ultra_no_longer_substitutes_en_words ... ok
+test commands::compress_md::tests::text_after_managed_block_is_compressed_again ... ok
+test commands::compress_md::tests::url_preserved_inline ... ok
+test commands::compress_output::tests::json_escape_handles_special_chars ... ok
+test commands::compress_output::tests::non_read_rewrite_stays_string ... ok
+test commands::compress_output::tests::edit_preamble_is_stripped ... ok
+test commands::compress_output::tests::edit_without_preamble_passes_through ... ok
+test commands::compress_output::tests::strip_edit_preamble_helper_handles_missing_anchor ... ok
+test commands::compress_output::tests::edit_strip_disabled_by_config ... ok
+test commands::compress_output::tests::read_rewrite_is_object_shaped ... ok
+test commands::compress_prompt::tests::short_prompt_passes_through_unchanged ... ok
+test commands::compress_output::tests::read_is_never_summarized_even_with_error_marker ... ok
+test commands::compress_prompt::tests::truncation_appends_notice ... ok
+test commands::config_cmd::escape_tests::surrogate_pair_unescapes_to_the_astral_char ... ok
+test commands::config_cmd::escape_tests::values_with_cr_tab_and_control_chars_round_trip_as_valid_json ... ok
+test commands::compress_output::tests::small_content_not_compressed ... ok
+test commands::config_cmd::tests::auto_keys_are_readable_with_their_defaults ... ok
+test commands::compress_output::tests::no_content_field_exits_cleanly ... ok
+test commands::config_cmd::tests::schema_covered_by_field_value ... ok
+test commands::config_cmd::tests::auto_keys_reject_zero_negative_above_one_and_non_numbers ... ok
+test commands::config_cmd::tests::validate_accepts_and_normalizes ... ok
+test commands::config_cmd::tests::validate_rejects_unknown_and_bad_values ... ok
+test commands::data_tool::tests::jq_drops_empty_lines ... ok
+test commands::data_tool::tests::terraform_drops_unchanged_and_keeps_plan_line ... ok
+test commands::config_cmd::tests::auto_keys_accept_values_in_zero_one_and_are_written ... ok
+test commands::discover::tests::discover_excludes_well_compressed_known_handlers ... ok
+test commands::discover::tests::discover_ranks_by_tokens_emitted_descending ... ok
+test commands::discover::tests::discover_ranks_generic_heavy ... ok
+test commands::discover::tests::format_table_handles_empty ... ok
+test commands::compress_output::tests::empty_input_exits_cleanly ... ok
+test commands::config_cmd::tests::stale_generator_header_is_replaced_on_set ... ok
+test commands::discover::tests::discover_ranks_low_reduction_non_generic ... ok
+test commands::doctor::tests::a_backslash_path_containing_a_space_is_still_reported ... ok
+test commands::doctor::tests::a_relative_foreign_command_is_not_blamed_on_squeez ... ok
+test commands::doctor::tests::drive_qualified_paths_are_still_checked_for_existence ... ok
+test commands::discover_suggest::tests::a_literal_seen_in_an_error_is_never_stripped ... ok
+test commands::discover::tests::discover_respects_top_n_cap ... ok
+test commands::doctor::tests::is_executable_needs_a_regular_file_with_an_execute_bit ... ok
+test commands::config_cmd::tests::set_get_round_trips_and_preserves_comments ... ok
+test commands::doctor::tests::healthy_host_registration_is_ok ... ok
+test commands::doctor::tests::missing_script_is_reported ... ok
+test commands::doctor::tests::quoted_forward_slash_command_is_accepted ... ok
+test commands::doctor::tests::duplicate_chain_on_another_host_is_reported ... ok
+test commands::cloud::tests::summarize_json_preserves_keys_and_ids ... ok
+test commands::doctor::tests::registered_commands_are_collected_from_both_shapes_and_deduped ... ok
+test commands::doctor::tests::non_plain_commands_are_left_alone ... ok
+test commands::doctor::tests::host_never_set_up_yields_no_line ... ok
+test commands::benchmark::review_path_tests::review_shell_path_is_literal_when_executed_by_bash ... ok
+test commands::doctor::tests::lost_registration_on_a_set_up_host_fails ... ok
+test commands::doctor::tests::unquoted_backslash_command_is_reported_even_when_the_file_exists ... ok
+test commands::compress_md::tests::managed_block_survives_compression_verbatim ... ok
+test commands::flag_force::tests::agent_signal_never_overrides_and_forwards_the_host ... ok
+test commands::focus::tests::adhd_text_is_lang_selected ... ok
+test commands::focus::tests::default_is_off ... ok
+test commands::focus::tests::from_str_case_insensitive ... ok
+test commands::doctor::tests::retrieval_check_passes_on_either_route_and_warns_only_when_both_fail ... ok
+test commands::focus::tests::from_str_round_trip ... ok
+test commands::focus::tests::from_str_unknown_is_off ... ok
+test commands::focus::tests::off_text_is_empty ... ok
+test commands::filter_packs::tests::untested_or_failing_rules_are_refused ... ok
+test commands::hook::canary::tests::current_payloads_pass ... ok
+test commands::hook::canary::tests::legacy_tool_result_is_flagged ... ok
+test commands::export::tests::posts_to_a_plain_http_collector ... ok
+test commands::filter_packs::tests::local_pack_installs_lists_layers_and_removes ... ok
+test commands::hook::lifecycle::tests::release_drops_the_oldest_stamp_only ... ok
+test commands::compress_md::tests::list_marker_preserved ... ok
+test commands::export::tests::json_and_otlp_carry_numbers_never_content ... ok
+test commands::discover_suggest::tests::repeated_noise_becomes_strips_and_errors_survive ... ok
+test commands::hook::lifecycle::tests::subagent_message_becomes_a_tool_result ... ok
+test commands::hook::lifecycle::tests::session_context_wraps_or_stays_silent ... ok
+test commands::hook::canary::tests::missing_fields_and_garbage_are_flagged ... ok
+test commands::cloud::tests::bare_az_json_condensed_without_flag ... ok
+test commands::hook::shell::tests::risky_commands_are_left_to_the_host ... ok
+test commands::hook::shell::tests::copilot_has_no_agent_branch ... ok
+test commands::hook::shell::tests::gemini_reads_input_or_cmd_and_answers_top_level ... ok
+test commands::hook::shell::tests::bypass_strips_any_whitespace_and_guards_skip ... ok
+test commands::hook::shell::tests::codex_wraps_every_shell_tool_name_and_nests_the_output ... ok
+test commands::hook::tests::response_len_covers_real_payload_shapes ... ok
+test commands::hook::tests::shell_quote_matches_python_shlex ... ok
+test commands::gateway_sim::tests::counts_hooked_results_and_gateway_savings ... ok
+test commands::image_diet::tests::base64_round_trips ... ok
+test commands::gateway_sim::tests::image_cost_uses_pixels_and_the_diet_rule ... ok
+test commands::image_diet::tests::reads_png_and_jpeg_dimensions ... ok
+test commands::image_diet::tests::small_images_and_non_mcp_tools_pass_through ... ok
+test commands::mcp_server::tests::extract_id_raw_handles_number ... ok
+test commands::mcp_server::tests::extract_id_raw_handles_string ... ok
+test commands::mcp_server::tests::extract_id_raw_returns_none_for_notification ... ok
+test commands::mcp_server::tests::handle_initialize_returns_protocol_version ... ok
+test commands::mcp_server::tests::handle_notification_returns_none ... ok
+test commands::mcp_server::tests::handle_tools_call_unknown_returns_error ... ok
+test commands::mcp_server::tests::handle_tools_call_protocol_returns_payload ... ok
+test commands::mcp_server::tests::handle_unknown_method_returns_error ... ok
+test commands::mcp_server::tests::ping_returns_empty_result ... ok
+test commands::mcp_server::tests::tool_retrieve_handles_missing_and_bad_keys ... ok
+test commands::mcp_server::tests::handle_tools_list_returns_all_tools ... ok
+test commands::network::tests::graphql_error_still_extracted ... ok
+test commands::hook::statusline::tests::no_session_prints_nothing ... ok
+test commands::network::tests::small_json_body_untouched ... ok
+test commands::persona::tests::default_is_ultra ... ok
+test commands::persona::tests::from_str_case_insensitive ... ok
+test commands::persona::tests::from_str_round_trip ... ok
+test commands::persona::tests::from_str_unknown_falls_back_to_default ... ok
+test commands::persona::tests::off_text_is_empty ... ok
+test commands::persona::tests::ultra_text_contains_ultra_marker ... ok
+test commands::protocol::tests::full_payload_includes_both ... ok
+test commands::protocol::tests::payload_documents_all_mcp_tools ... ok
+test commands::protocol::tests::payload_documents_e4_stash_search ... ok
+test commands::protocol::tests::payload_documents_us001_sig_mode_marker ... ok
+test commands::protocol::tests::payload_documents_us002_memory_file_warning ... ok
+test commands::protocol::tests::payload_documents_us003_structured_summary_json ... ok
+test commands::protocol::tests::payload_under_3kb ... ok
+test commands::protocol::tests::protocol_is_nonempty ... ok
+test commands::receipt::tests::prices_match_longest_prefix ... ok
+test commands::receipt::tests::sums_window_and_skips_old_and_summarised_current ... ok
+test commands::receipt::tests::unknown_model_and_rendering ... ok
+test commands::retrieve_cmd::tests::parses_key_with_optional_slice ... ok
+test commands::retrieve_cmd::tests::rejects_missing_key_bad_numbers_and_unknown_flags ... ok
+test commands::retrieve_cmd::tests::squeez_bin_is_absolute ... ok
+test commands::retrieve_cmd::tests::teach_line_names_the_mcp_tool_and_the_absolute_cli_path ... ok
+test commands::setup::host_selection_tests::flag_list_env_and_default ... ok
+test commands::text_proc::tests::collapses_many_matches_from_same_file ... ok
+test commands::hook::statusline::tests::renders_every_segment_with_python_rounding ... ok
+test commands::text_proc::tests::passthrough_when_few_matches ... ok
+test commands::hook::tests::budget_never_overrides_an_explicit_value ... ok
+test commands::hook::statusline::tests::advisories_recorded_this_session_add_a_segment ... ok
+test commands::hook::tests::bash_guards_and_no_squeez ... ok
+test commands::hook::statusline::tests::broken_files_degrade_to_the_bare_name ... ok
+test commands::network::tests::large_json_body_condensed ... ok
+test commands::track_result::tests::grep_input_no_panic_on_pattern ... ok
+test commands::hook::canary::tests::records_once_per_session_and_doctor_can_read_it ... ok
+test commands::hook::tests::spawn_ceiling_denies_when_full_and_prunes_stale_stamps ... ok
+test commands::track_result::tests::extracts_errors_from_content ... ok
+test commands::track_result::tests::malformed_json_exits_zero ... ok
+test commands::update::tests::detect_target_returns_known ... ok
+test commands::update::tests::find_expected_sha_parses_standard_format ... ok
+test commands::update::tests::find_expected_sha_skips_blank_and_comments ... ok
+test commands::track_result::tests::subagent_small_result_no_warning ... ok
+test commands::track_result::tests::extracts_paths_from_content_body ... ok
+test commands::update::tests::install_atomic_writes_target ... ok
+test commands::track_result::tests::mcp_quota_error_queues_warning_on_second_hit ... ok
+test commands::wrap::tests::a_blank_override_is_ignored ... ok
+test commands::wrap::tests::a_saving_smaller_than_the_marker_is_a_net_loss ... ok
+test commands::wrap::tests::a_saving_that_clears_both_marker_and_threshold_passes ... ok
+test commands::wrap::tests::header_is_one_line_and_carries_the_key_only_when_stashed ... ok
+test commands::wrap::tests::long_or_backslashed_commands_are_staged_for_a_windows_posix_shell ... ok
+test commands::wrap::tests::only_cmd_is_a_cmd_shell ... ok
+test commands::wrap::tests::only_lossy_output_is_stashed_and_only_while_retrieval_is_on ... ok
+test commands::wrap::tests::ordinary_commands_keep_the_dash_c_argument ... ok
+test commands::track_result::tests::repeated_navigate_queues_screenshot_advisory ... ok
+test commands::wrap::tests::noise_strip_and_repeat_collapse_are_lossless_other_transforms_are_not ... ok
+test commands::hook::lifecycle::tests::settings_check_warns_only_when_squeez_is_absent_from_a_walkable_object ... ok
+test commands::wrap::tests::path_scan_ignores_relative_entries ... ok
+test commands::track_result::tests::transcript_path_syncs_real_context ... ok
+test commands::wrap::tests::path_scan_returns_none_when_nothing_matches ... ok
+test commands::wrap::tests::path_scan_skips_the_windows_apps_alias_and_takes_git_bash ... ok
+test commands::wrap::tests::path_scan_skips_the_wsl_launcher_and_takes_git_bash ... ok
+test commands::wrap::tests::rooted_covers_both_platforms_regardless_of_host ... ok
+test commands::wrap::tests::saturating_arithmetic_survives_an_inflating_call ... ok
+test commands::wrap::tests::squeez_shell_overrides_every_platform ... ok
+test commands::wrap::tests::squeez_shell_pointing_at_cmd_gets_the_cmd_flag ... ok
+test commands::track_result::tests::read_input_records_file_path ... ok
+test commands::wrap::tests::staging_is_limited_to_windows_and_to_shells_that_run_script_files ... ok
+test commands::wrap::tests::the_marker_is_expensive_enough_to_matter ... ok
+test commands::wrap::tests::unix_always_uses_sh ... ok
+test commands::wrap::tests::windows_accepts_sh_when_bash_is_absent ... ok
+test commands::wrap::tests::staged_script_holds_the_command_and_is_removed_afterwards ... ok
+test commands::wrap::tests::windows_falls_back_to_cmd_without_a_posix_shell ... ok
+test commands::wrap::tests::windows_prefers_bash_when_it_is_on_path ... ok
+test commands::wrap::tests::windows_returns_the_resolved_path_not_the_bare_name ... ok
+test commands::wrap::tests::wsl_app_execution_alias_stub_is_recognised ... ok
+test commands::wrap::tests::wsl_launcher_is_recognised ... ok
+test commands::wrap::tests::zero_threshold_disables_the_gate ... ok
+test config::wrap_safety_tests::auto_step_up_defaults_to_a_tenth ... ok
+test config::wrap_safety_tests::bypass_does_not_match_unrelated_compound_command ... ok
+test config::wrap_safety_tests::bypass_matches_segment_after_cd_and ... ok
+test config::wrap_safety_tests::bypass_matches_segment_after_semicolon ... ok
+test config::wrap_safety_tests::bypassed_commands_are_not_wrapped ... ok
+test config::wrap_safety_tests::compression_status_reflects_config ... ok
+test commands::compress_prompt::tests::markdown_heavy_prompt_shrinks ... ok
+test config::wrap_safety_tests::disabling_wrap_bash_stops_all_wrapping ... ok
+test config::wrap_safety_tests::explicit_auto_step_up_in_ini_overrides_the_default ... ok
+test config::wrap_safety_tests::retired_preservation_keys_are_ignored ... ok
+test config::wrap_safety_tests::ordinary_commands_are_wrapped ... ok
+test config::wrap_safety_tests::retired_session_start_compress_key_is_ignored ... ok
+test config::wrap_safety_tests::risky_commands_are_not_wrapped ... ok
+test context::cache::tests::normalize_replaces_digits_paths_hex ... ok
+test context::cache::tests::from_json_roundtrip_extract_all ... ok
+test context::cache::tests::json_round_trip ... ok
+test context::cache::tests::old_context_json_without_shot_fields_loads_clean ... ok
+test context::cache::tests::quota_error_detection ... ok
+test context::cache::tests::queue_warning_sanitizes_dedups_and_drains ... ok
+test context::cache::tests::corrupted_backslash_runs_heal_on_load ... ok
+test context::cache::tests::legacy_dedup_fields_load_and_are_dropped_on_save ... ok
+test context::cache::tests::normalize_url_path_strips_scheme_query_and_www ... ok
+test context::cache::tests::record_call_drops_oldest_at_33rd ... ok
+test context::cache::tests::record_screenshot_silent_outside_window_and_when_disabled ... ok
+test context::cache::tests::real_ctx_tokens_survives_roundtrip ... ok
+test context::cache::tests::record_screenshot_warns_once_within_window ... ok
+test context::factsheet::tests::all_digit_token_is_large_int_not_hex ... ok
+test context::cache::tests::legacy_header_tag_fields_load_and_are_dropped_on_save ... ok
+test context::factsheet::tests::bulk_versions_are_noise_but_opaque_ids_survive ... ok
+test context::factsheet::tests::caps_at_max_facts ... ok
+test context::factsheet::tests::caps_joined_length ... ok
+test context::factsheet::tests::empty_input_empty_vec ... ok
+test context::cache::tests::save_load_round_trip_via_disk ... ok
+test context::factsheet::tests::dedups_exact_duplicates ... ok
+test context::factsheet::tests::deterministic_across_runs ... ok
+test context::factsheet::tests::extracts_git_sha ... ok
+test context::factsheet::tests::extracts_version_and_ticket_and_large_int ... ok
+test context::factsheet::tests::hex_requires_a_digit ... ok
+test context::factsheet::tests::rejects_small_numbers_and_plain_words ... ok
+test context::factsheet::tests::substring_collapse_keeps_most_specific ... ok
+test context::factsheet::tests::trims_surrounding_punctuation ... ok
+test context::hash::tests::different_inputs_differ ... ok
+test context::hash::tests::empty_input_is_offset_basis ... ok
+test context::hash::tests::jaccard_disjoint_is_zero ... ok
+test context::hash::tests::jaccard_identical_is_one ... ok
+test context::hash::tests::known_vector ... ok
+test context::factsheet::tests::extracts_uuid ... ok
+test context::hash::tests::shingle_minhash_is_whitespace_invariant ... ok
+test context::hash::tests::jaccard_one_token_changed_is_high ... ok
+test context::hash::tests::shingle_minhash_short_text_is_empty ... ok
+test context::hash::tests::short_hex_length ... ok
+test context::intensity::tests::default_200k_window_is_assumed ... ok
+test context::intensity::tests::default_budget_floors_at_modern_window ... ok
+test context::intensity::tests::default_mode_is_normal ... ok
+test context::intensity::tests::floors_enforced ... ok
+test context::intensity::tests::observed_long_window_is_proven_not_assumed ... ok
+test context::intensity::tests::pinned_window_is_never_assumed ... ok
+test context::intensity::tests::scale_normal_is_identity ... ok
+test context::intensity::tests::scale_ultra_shrinks_caps_to_thirty_percent ... ok
+test context::intensity::tests::ultra_mode_selects_ultra ... ok
+test context::intensity::tests::window_override_replaces_budget_formula ... ok
+test context::cache::tests::note_files_dedup_and_caps ... ok
+test context::hash::tests::shingle_minhash_is_sorted_and_capped ... ok
+test context::retrieve::tests::first_retrieve_credits_origin_once ... ok
+test context::retrieve::tests::fetch_credited_credits_origin_once_through_the_shared_path ... ok
+test context::cache::tests::windows_paths_survive_repeated_round_trips_unchanged ... ok
+test context::retrieve::tests::rejects_path_traversal_and_bad_ids ... ok
+test context::retrieve::tests::prune_keeps_fresh_blobs ... ok
+test context::retrieve::tests::prune_removes_expired_blobs_and_reports_stats ... ok
+test context::retrieve::tests::retrieve_checked_returns_not_found_for_missing_id ... ok
+test context::retrieve::tests::retrieve_checked_returns_found_for_intact_blob ... ok
+test context::retrieve::tests::sensitive_private_key_is_not_stashed ... ok
+test context::retrieve::tests::squeez_retrieval_commands_are_recognised_wherever_the_binary_lives ... ok
+test context::retrieve::tests::retrieve_checked_detects_corruption ... ok
+test context::sensitive::tests::detects_aws_access_key ... ok
+test context::retrieve::tests::sensitive_dotenv_body_is_not_stashed ... ok
+test context::sensitive::tests::detects_bearer_token ... ok
+test context::sensitive::tests::detects_dotenv_bulk_secrets ... ok
+test context::sensitive::tests::detects_github_pat_classic ... ok
+test commands::update::tests::verify_sha256_known_vector ... ok
+test context::sensitive::tests::detects_github_pat_fine_grained ... ok
+test commands::update::tests::asset_name_windows_has_exe ... ok
+test context::sensitive::tests::detects_openai_style_key ... ok
+test context::sensitive::tests::detects_private_key_block ... ok
+test context::retrieve::tests::clean_content_still_round_trips_through_store_guarded ... ok
+test context::sensitive::tests::detects_slack_bot_token ... ok
+test context::retrieve::tests::identical_content_is_content_addressed ... ok
+test context::sensitive::tests::ignores_akia_prefix_too_short ... ok
+test context::sensitive::tests::ignores_clean_env_dump ... ok
+test context::sensitive::tests::ignores_prose_ending_in_sk_dash ... ok
+test context::sensitive::tests::ignores_single_dotenv_secret_line ... ok
+test context::sensitive::tests::path_denylist_flags_dotenv_cat ... ok
+test context::sensitive::tests::path_denylist_flags_ssh_key_paths ... ok
+test context::sensitive::tests::path_denylist_ignores_unrelated_commands ... ok
+test context::sensitive::tests::path_denylist_still_matches_dotenv_example ... ok
+test context::single_file::tests::a_file_under_the_threshold_is_untouched ... ok
+test commands::track_result::tests::subagent_big_result_does_not_queue_bash_warning ... ok
+test context::single_file::tests::a_code_file_yields_its_top_level_signatures_only ... ok
+test context::sensitive::tests::detects_aws_secret_line ... ok
+test commands::update::tests::verify_sha256_mismatch_returns_false ... ok
+test context::sensitive::tests::ignores_ordinary_prose ... ok
+test context::stash_index::tests::ranks_by_frequency ... ok
+test context::stash_index::tests::index_round_trips ... ok
+test context::stash_index::tests::remove_index_deletes_sidecar ... ok
+test context::retrieve::tests::store_then_retrieve_round_trips ... ok
+test context::stash_index::tests::search_finds_term_overlap ... ok
+test context::stash_index::tests::stopwords_and_noise_excluded ... ok
+test context::transcript::tests::cache_ratio_extracts_cache_read_and_io ... ok
+test context::transcript::tests::cache_ratio_returns_none_when_no_data ... ok
+test context::transcript::tests::cache_ratio_skips_sidechain ... ok
+test context::transcript::tests::detect_model_skips_sidechains_and_takes_latest ... ok
+test context::transcript::tests::detect_window_reads_model_from_last_assistant ... ok
+test context::transcript::tests::detect_window_skips_sidechain_and_handles_missing ... ok
+test context::transcript::tests::extracts_last_assistant_usage ... ok
+test context::stash_index::tests::search_ranks_more_relevant_higher ... ok
+test context::transcript::tests::identity_scan_ignores_quoted_transcript_json ... ok
+test context::transcript::tests::identity_record_proves_1m_where_message_model_cannot ... ok
+test context::transcript::tests::infer_window_promotes_on_observed_ceiling ... ok
+test context::transcript::tests::input_tokens_does_not_match_cache_keys ... ok
+test context::transcript::tests::missing_file_returns_none ... ok
+test context::transcript::tests::no_assistant_usage_returns_none ... ok
+test context::stash_index::tests::search_returns_empty_for_unrelated_query ... ok
+test context::transcript::tests::reads_tail_of_real_file ... ok
+test context::transcript::tests::window_for_model_detects_1m_and_default ... ok
+test context::transcript::tests::skips_sidechain_records ... ok
+test context::transcript::tests::window_for_model_reads_marketing_name_marker ... ok
+test context::transcript::tests::window_for_model_treats_fable_family_as_native_1m ... ok
+test economy::advisories::tests::age_picks_the_coarsest_unit_that_fits ... ok
+test economy::advisories::tests::cache_idle_needs_the_threshold_and_a_nonzero_setting ... ok
+test economy::advisories::tests::cache_ratio_needs_size_and_a_fifty_times_ratio ... ok
+test economy::advisories::tests::classify_maps_each_observer_warning_and_defaults_to_other ... ok
+test economy::advisories::tests::decode_rejects_malformed_lines ... ok
+test economy::advisories::tests::doctor_line_counts_by_kind ... ok
+test economy::advisories::tests::encode_decode_round_trips_quotes_newlines_and_unicode ... ok
+test economy::advisories::tests::status_report_lists_newest_first_and_respects_the_limit ... ok
+test economy::advisories::tests::statusline_segment_is_silent_when_nothing_is_recorded ... ok
+test economy::advisories::tests::subagent_size_needs_a_nonzero_threshold_and_an_excess ... ok
+test economy::advisories::tests::this_session_counts_from_the_session_start_and_zero_means_all ... ok
+test economy::agent_tracker::tests::format_costs_empty ... ok
+test economy::advisories::tests::record_appends_and_skips_a_repeat_of_the_newest_same_kind ... ok
+test economy::agent_tracker::tests::format_costs_with_entries ... ok
+test economy::agent_tracker::tests::is_agent_tool_negative ... ok
+test economy::agent_tracker::tests::is_agent_tool_positive ... ok
+test economy::agent_tracker::tests::warning_above_threshold ... ok
+test economy::agent_tracker::tests::warning_below_threshold_returns_none ... ok
+test economy::auto_mode::tests::a_damaged_file_loads_fresh_and_never_panics ... ok
+test economy::auto_mode::tests::a_normal_output_retrieve_changes_nothing ... ok
+test economy::auto_mode::tests::a_retrieve_inside_the_window_is_harmful ... ok
+test economy::auto_mode::tests::an_ultra_outcome_resolves_useful_after_the_window ... ok
+test economy::auto_mode::tests::choose_at_the_boundaries ... ok
+test economy::auto_mode::tests::a_fresh_command_is_normal_99_percent_of_the_time ... ok
+test economy::auto_mode::tests::context_usage_is_not_an_input ... ok
+test economy::auto_mode::tests::keys_are_per_program_otherwise ... ok
+test economy::auto_mode::tests::keys_are_per_subcommand_for_subcommand_tools ... ok
+test economy::auto_mode::tests::choose_follows_its_probability_on_a_seeded_stream ... ok
+test economy::auto_mode::tests::learning_stays_within_its_bounds ... ok
+test economy::auto_mode::tests::state_round_trips_through_the_file ... ok
+test economy::auto_mode::tests::summary_lists_busiest_keys_first ... ok
+test economy::auto_mode::tests::useful_raises_and_harmful_decays_faster ... ok
+test context::transcript::tests::identity_scan_takes_the_newest_record ... ok
+test economy::budget::tests::read_budget_disabled_when_zero ... ok
+test economy::budget::tests::read_budget_enabled ... ok
+test economy::budget::tests::read_budget_enabled_by_default ... ok
+test economy::budget::tests::unknown_tool_returns_none ... ok
+test economy::auto_mode::tests::normal_calls_never_change_p ... ok
+test economy::budget_advisor::tests::speaks_only_when_full_and_expensive ... ok
+test economy::burn_rate::tests::accounts_for_used_tokens ... ok
+test economy::burn_rate::tests::all_zero_window_returns_none ... ok
+test economy::burn_rate::tests::format_header ... ok
+test economy::burn_rate::tests::grep_tokens_count_toward_used ... ok
+test economy::burn_rate::tests::median_is_stable_against_outliers ... ok
+test economy::burn_rate::tests::no_warning_when_plenty_of_budget ... ok
+test economy::burn_rate::tests::predicts_with_three_entries ... ok
+test economy::budget_advisor::tests::once_per_handler_per_session ... ok
+test economy::burn_rate::tests::real_context_overrides_squeez_counters ... ok
+test economy::burn_rate::tests::returns_none_with_few_entries ... ok
+test economy::burn_rate::tests::returns_zero_when_budget_exhausted ... ok
+test economy::calibrate::tests::aggressive_profile_selection ... ok
+test economy::calibrate::tests::balanced_config_omits_zero_budgets ... ok
+test economy::calibrate::tests::balanced_profile_selection ... ok
+test economy::calibrate::tests::config_generation ... ok
+test economy::calibrate::tests::conservative_profile_selection ... ok
+test economy::calibrate::tests::merge_preserves_user_keys_and_updates_calibrated ... ok
+test economy::efficiency::tests::format_output ... ok
+test economy::efficiency::tests::half_agent_overhead ... ok
+test economy::efficiency::tests::no_compression ... ok
+test economy::efficiency::tests::overall_is_weighted_average ... ok
+test economy::efficiency::tests::perfect_compression ... ok
+test economy::efficiency::tests::zero_calls ... ok
+test economy::enterprise::tests::bedrock_beats_otel_when_both_set ... ok
+test economy::enterprise::tests::detects_bedrock_via_region_var ... ok
+test economy::enterprise::tests::detects_bedrock_via_use_flag ... ok
+test economy::enterprise::tests::detects_otel_via_endpoint ... ok
+test economy::enterprise::tests::detects_vertex_via_project_id ... ok
+test economy::enterprise::tests::detects_vertex_via_use_flag ... ok
+test economy::enterprise::tests::empty_env_means_no_enterprise ... ok
+test economy::enterprise::tests::falsy_use_flag_is_not_enterprise ... ok
+test economy::burn_rate::tests::pressure_warning_when_low ... ok
+test economy::enterprise::tests::init_banner_changes_with_prior_savings ... ok
+test economy::handler_stats::tests::cap_at_max_handlers_keeps_the_newest_name ... ok
+test economy::handler_stats::tests::empty_stats_format_message ... ok
+test economy::handler_stats::tests::format_table_calls_out_under_and_over_performers ... ok
+test context::single_file::tests::a_large_changelog_becomes_head_outline_and_tail ... ok
+test economy::budget::tests::grep_budget_enabled ... ok
+test economy::handler_stats::tests::record_accumulates_existing_handler ... ok
+test economy::handler_stats::tests::record_inserts_new_handler ... ok
+test economy::handler_stats::tests::load_missing_file_is_empty ... ok
+test economy::handler_stats::tests::retrieves_persist_pad_and_rate ... ok
+test economy::handler_stats::tests::rows_sorted_by_calls_desc ... ok
+test economy::handler_stats::tests::round_trip_persistence ... ok
+test economy::nudge::tests::cmd_repeat_threshold_only_for_expensive_commands ... ok
+test economy::nudge::tests::error_fingerprint_collapses_paths_and_digits ... ok
+test economy::nudge::tests::error_threshold_emits_once ... ok
+test economy::handler_stats::tests::full_table_evicts_the_least_called_name ... ok
+test economy::nudge::tests::file_mod_threshold_counts_writes_only ... ok
+test economy::nudge::tests::no_nudge_below_threshold ... ok
+test economy::nudge::tests::nudge_disabled_short_circuits ... ok
+test economy::handler_stats::tests::savings_bp_computed_correctly ... ok
+test economy::nudge::tests::path_prefix_stripped_in_cmd_name ... ok
+test economy::nudge::tests::quota_disabled_via_zero_threshold ... ok
+test economy::nudge::tests::quota_warning_collapses_variant_messages ... ok
+test economy::nudge::tests::quota_error_warns_at_threshold_once ... ok
+test economy::preservation::tests::extracts_test_verdicts ... ok
+test economy::preservation::tests::extracts_rust_error_anchors ... ok
+test economy::preservation::tests::extracts_typescript_paren_position ... ok
+test economy::preservation::tests::no_anchors_means_trivially_preserved ... ok
+test economy::preservation::tests::full_preservation_when_identical ... ok
+test economy::preservation::tests::rejects_urls_and_versions ... ok
+test economy::preservation::tests::risk_flag_triggers_only_on_high_reduction_and_low_preservation ... ok
+test economy::preservation::tests::partial_preservation_for_partial_compression ... ok
+test economy::preservation::tests::zero_preservation_when_stripped ... ok
+test filter::tests::assignment_statements_before_the_command_are_skipped ... ok
+test filter::tests::dispatch_and_handler_agree_after_an_assignment_statement ... ok
+test filter::tests::dispatch_name_follows_the_effective_segment ... ok
+test filter::tests::pipeline_dispatches_on_a_safe_final_stage ... ok
+test filter::tests::pipeline_keeps_the_producer_when_the_tail_is_not_safe ... ok
+test filter::tests::env_prefixed_terraform_reaches_the_terraform_branch ... ok
+test filter::tests::state_builtins_and_subshell_openers_are_skipped ... ok
+test filter::tests::wrapper_with_own_flags_is_left_alone ... ok
+test filter_dsl::tests::filters_with_no_tests_excluded_from_reports ... ok
+test filter::tests::wrappers_peel_until_stable ... ok
+test filter_dsl::tests::find_for_command_none_when_no_match ... ok
+test filter_dsl::tests::find_for_command_prefers_longest_match ... ok
+test filter_dsl::tests::glob_match_modes ... ok
+test filter_dsl::tests::ignores_directives_before_any_section ... ok
+test filter_dsl::tests::match_line_unless_guard_prevents_swallowing_errors ... ok
+test filter_dsl::tests::inline_tests_pass_and_fail_reported ... ok
+test filter_dsl::tests::max_lines_caps_and_annotates ... ok
+test filter_dsl::tests::on_empty_substitutes_when_pipeline_empties_input ... ok
+test filter_dsl::tests::parses_replace_and_match_line_with_unless ... ok
+test filter_dsl::tests::parses_section_header_and_stages ... ok
+test filter_dsl::tests::pipeline_strips_ansi_then_filters_then_heads ... ok
+test filter_dsl::tests::truncate_line_at_drops_marker_and_tail ... ok
+test filter_dsl::tests::unknown_directive_skipped_not_fatal ... ok
+test hosts::claude_code::teach_gate_tests::persona_off_and_focus_off_still_writes_the_teach_line_when_squeez_is_on ... ok
+test hosts::claude_code::teach_gate_tests::persona_on_block_carries_the_teach_line ... ok
+test hosts::claude_code::teach_gate_tests::squeez_off_with_persona_and_focus_off_writes_nothing ... ok
+test hosts::codex::tests::a_launcher_path_with_a_space_is_quoted_once ... ok
+test hosts::codex::tests::unix_hook_commands_stay_bash_plus_script ... ok
+test hosts::codex::tests::launcher_names_git_bash_and_the_script_by_absolute_path ... ok
+test hosts::hermes::tests::a_literal_tilde_is_expanded_not_taken_as_a_directory_name ... ok
+test hosts::hermes::tests::default_location_is_used_when_hermes_home_is_unset_or_blank ... ok
+test hosts::hermes::tests::hermes_home_overrides_the_default_location ... ok
+test hosts::hermes::tests::manifest_declares_required_fields ... ok
+test hosts::hermes::tests::name_is_hermes ... ok
+test hosts::codex::tests::windows_hook_commands_are_the_launchers ... ok
+test hosts::hermes::tests::plugin_registers_the_output_hook_not_a_command_rewrite ... ok
+test hosts::hermes::tests::the_adapter_reads_the_variable_called_hermes_home ... ok
+test hosts::memory_file::strip_squeez_block_tests::passes_a_file_without_a_block_through_unchanged ... ok
+test hosts::memory_file::strip_squeez_block_tests::removes_the_block_from_inside_an_existing_file ... ok
+test hosts::memory_file::tests::commit_refuses_a_block_only_result_and_keeps_the_file ... ok
+test hosts::memory_file::tests::commit_refuses_when_the_file_appeared_since_open ... ok
+test context::single_file::tests::viewed_path_finds_one_file_and_refuses_the_rest ... ok
+test context::single_file::tests::unknown_extension_keeps_head_and_tail_with_no_outline ... ok
+test context::single_file::tests::outline_is_capped_and_says_how_many_it_left_out ... ok
+test economy::enterprise::tests::pricing_math_matches_published_rates ... ok
+test hosts::memory_file::tests::dropped_content_ignores_block_changes_and_blank_lines ... ok
+test hosts::memory_file::tests::dangling_symlink_is_an_error_and_is_not_replaced ... ok
+test hosts::memory_file::tests::commit_refuses_when_the_file_changed_since_open ... ok
+test hosts::memory_file::tests::dropped_content_keeps_text_after_an_unterminated_block ... ok
+test hosts::memory_file::tests::dropped_content_names_the_first_missing_line ... ok
+test hosts::memory_file::tests::dropped_content_rejects_rules_moved_inside_the_block ... ok
+test hosts::memory_file::tests::non_utf8_file_is_an_error_and_stays_byte_identical ... ok
+test economy::nudge::tests::non_quota_content_never_warns ... ok
+test hosts::memory_file::tests::outside_block_survives_multibyte_text_right_after_the_end_marker ... ok
+test context::sensitive::tests::scan_cap_ignores_secrets_past_64kb ... ok
+test hosts::memory_file::tests::absent_file_reads_as_empty_and_is_created ... ok
+test hosts::memory_file::tests::review_readonly_file_is_not_replaced ... ok
+test hosts::memory_file::tests::review_ambiguous_markers_are_refused_without_modification ... ok
+test hosts::memory_file::tests::refusal_is_logged ... ok
+test hosts::memory_file::tests::review_temp_collision_never_deletes_an_unowned_file ... ok
+test hosts::memory_file::tests::lock_file_sits_beside_the_target_and_stays_empty ... ok
+test hosts::memory_file::tests::review_refusal_never_discloses_owner_text ... ok
+test hosts::memory_file::tests::stale_temp_files_are_swept_and_fresh_ones_are_left ... ok
+test context::hash::tests::shingle_minhash_matches_reference ... ok
+test context::factsheet::tests::scan_capped_at_256kib ... ok
+test hosts::memory_file::tests::commit_replaces_content_and_leaves_no_temp_file ... ok
+test hosts::memory_file::tests::unreadable_path_is_an_error_and_nothing_is_written ... ok
+test hosts::memory_size::tests::disabled_when_limit_zero ... ok
+test hosts::memory_size::tests::estimate_tokens_chars_div_4 ... ok
+test hosts::memory_size::tests::no_warning_for_small_content ... ok
+test hosts::memory_size::tests::squeez_block_not_counted ... ok
+test hosts::memory_size::tests::squeez_block_stripped_then_large_user_content_warns ... ok
+test hosts::memory_size::tests::warning_for_large_content ... ok
+test hosts::opencode::tests::migrate_carries_config_into_an_existing_store_that_lacks_one ... ok
+test hosts::opencode::tests::migrate_moves_the_whole_legacy_store ... ok
+test hosts::opencode::tests::migrate_never_overwrites_the_new_store_config ... ok
+test hosts::opencode::tests::migrate_without_a_legacy_store_creates_nothing ... ok
+test hosts::pi::tests::split_frontmatter_extracts_yaml_block ... ok
+test hosts::pi::tests::split_frontmatter_no_frontmatter ... ok
+test hosts::pi::tests::split_frontmatter_only_opening_delimiter ... ok
+test hosts::settings_json::tests::audit_separates_managed_user_and_foreign_hooks ... ok
+test hosts::settings_json::tests::buddy_entry_does_not_satisfy_squeez_check ... ok
+test hosts::settings_json::tests::core_entry_satisfies_squeez_check_only ... ok
+test hosts::settings_json::tests::ensure_arr_replaces_non_array_value ... ok
+test hosts::settings_json::tests::ensure_hook_is_idempotent ... ok
+test hosts::settings_json::tests::load_rejects_malformed_json_instead_of_overwriting ... ok
+test hosts::settings_json::tests::load_strips_utf8_bom ... ok
+test hosts::settings_json::tests::managed_hook_still_upgrades_beside_a_user_hook ... ok
+test hosts::settings_json::tests::only_a_command_naming_squeez_counts_as_a_user_squeez_hook ... ok
+test commands::mcp_server::tests::tool_stash_search_reports_missing_query_and_no_match ... ok
+test hosts::settings_json::tests::strip_keeps_foreign_hooks ... ok
+test hosts::settings_json::tests::strip_removes_event_key_when_emptied ... ok
+test hosts::settings_json::tests::user_maintained_squeez_hook_is_not_doubled ... ok
+test hosts::tests::bash_wrap_flag_round_trips ... ok
+test hosts::tests::find_returns_claude_code ... ok
+test hosts::tests::find_returns_hermes ... ok
+test hosts::tests::find_returns_none_for_unknown ... ok
+test hosts::tests::hosts_with_an_instructions_file_own_the_persona_channel ... ok
+test hosts::tests::nothing_to_inject_leaves_the_channel_free ... ok
+test json_util::tests::test_extract_all_array_trailing_backslash ... ok
+test json_util::tests::test_extract_all_arrays ... ok
+test json_util::tests::test_extract_all_basic ... ok
+test json_util::tests::test_extract_all_roundtrip_context ... ok
+test json_util::tests::test_extract_all_trailing_backslash_no_panic ... ok
+test json_util::tests::test_extract_str_array_comma_in_value ... ok
+test json_util::tests::test_split_json_array_comma_in_string ... ok
+test json_util::value_tests::compact_round_trips ... ok
+test hosts::memory_file::tests::review_unix_permissions_are_preserved ... ok
+test hosts::memory_file::tests::symlink_is_written_through_not_replaced ... ok
+test json_util::value_tests::handles_escaped_strings_and_unicode ... ok
+test json_util::value_tests::malformed_input_returns_none_not_panic ... ok
+test json_util::value_tests::missing_key_returns_none ... ok
+test json_util::value_tests::parses_nested_objects_and_arrays ... ok
+test json_util::value_tests::surrogate_pair_escape_decodes_to_one_char ... ok
+test memory::tests::effective_ts_uses_valid_to_when_set ... ok
+test memory::tests::jsonl_round_trip_with_temporal_columns ... ok
+test memory::tests::legacy_jsonl_without_columns_loads_with_defaults ... ok
+test hosts::settings_json::tests::write_atomic_backs_up_previous_contents ... ok
+test memory::tests::test_index_maintained_on_write ... ok
+test memory::tests::test_read_last_n_empty_file ... ok
+test memory::tests::test_read_last_n_fewer_than_n ... ok
+test memory::tests::test_rebuild_index ... ok
+test rewrite::biome::tests::a_configuration_diagnostic_is_not_parsed ... ok
+test rewrite::biome::tests::a_header_without_a_message_is_not_parsed ... ok
+test rewrite::biome::tests::a_footer_that_disagrees_is_not_parsed ... ok
+test rewrite::biome::tests::matches_biome_check_and_lint_only ... ok
+test rewrite::biome::tests::parses_violations_severity_and_fixable ... ok
+test rewrite::bundle_install::tests::a_failure_has_no_summary_and_names_the_gem ... ok
+test rewrite::bundle_install::tests::matches_bundle_install_only ... ok
+test rewrite::biome::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::bundle_install::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::bundle_install::tests::parses_gems_and_the_summary ... ok
+test rewrite::bundle_install::tests::plain_text_and_unknown_shapes_are_not_parsed ... ok
+test rewrite::cargo_build::tests::a_finished_line_of_minutes_is_read_as_the_build_time ... ok
+test rewrite::cargo_build::tests::a_success_without_a_finished_line_is_not_parsed ... ok
+test rewrite::cargo_build::tests::a_footer_that_disagrees_with_the_blocks_is_not_decoded ... ok
+test rewrite::cargo_build::tests::an_unknown_top_level_line_is_not_parsed ... ok
+test rewrite::cargo_build::tests::file_of_drops_the_line_and_column ... ok
+test rewrite::cargo_build::tests::cargos_summary_stays_verbatim_when_the_footer_cannot_rebuild_it ... ok
+test rewrite::cargo_build::tests::matches_build_check_and_clippy_with_a_toolchain_or_flags ... ok
+test memory::tests::test_prune_uses_binary_search ... ok
+test rewrite::cargo_build::tests::normal_layout_folds_registry_crates_and_keeps_the_failure_summary ... ok
+test rewrite::cargo_build::tests::parses_a_failure_without_a_finished_line ... ok
+test rewrite::cargo_build::tests::normal_layout_groups_by_file_and_carries_cargos_summary_in_the_footer ... ok
+test rewrite::cargo_build::tests::primary_label_is_the_text_after_the_carets ... ok
+test rewrite::cargo_build::tests::parses_the_success_summary_and_the_local_crate ... ok
+test rewrite::cargo_build::tests::registry_crates_are_folded_into_a_count ... ok
+test rewrite::cargo_test::tests::a_compile_error_is_not_parsed ... ok
+test rewrite::cargo_test::tests::a_build_that_takes_minutes_is_parsed_as_cargo_prints_it ... ok
+test rewrite::cargo_test::tests::a_compiler_diagnostic_inside_a_suite_is_still_refused ... ok
+test rewrite::cargo_test::tests::a_count_that_disagrees_with_the_test_lines_is_not_parsed ... ok
+test rewrite::cargo_build::tests::the_normal_layout_round_trips_through_the_decoder ... ok
+test rewrite::cargo_test::tests::a_line_a_child_process_printed_inside_a_suite_is_output_not_a_refusal ... ok
+test rewrite::cargo_test::tests::a_status_split_by_a_child_process_line_is_still_the_test_status ... ok
+test rewrite::cargo_test::tests::an_ignored_test_with_a_reason_counts_as_ignored ... ok
+test rewrite::cargo_test::tests::matches_cargo_test_with_a_toolchain_or_flags ... ok
+test rewrite::cargo_test::tests::every_compiled_crate_is_listed_in_order_with_its_path ... ok
+test rewrite::cargo_test::tests::dropping_a_compiled_crate_from_the_normal_output_fails_the_oracle ... ok
+test rewrite::cargo_test::tests::normal_groups_names_by_module_and_keeps_every_fact ... ok
+test rewrite::cargo_test::tests::parses_a_passing_run_with_a_doc_suite ... ok
+test rewrite::cargo_test::tests::parses_failures_with_their_blocks_verbatim ... ok
+test rewrite::cargo_test::tests::ultra_failure_matches_the_spec_form ... ok
+test rewrite::cargo_test::tests::ultra_keeps_stray_output_only_next_to_a_failure ... ok
+test rewrite::cargo_test::tests::ultra_success_is_one_line ... ok
+test rewrite::cargo_test::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::cat_view::tests::a_viewer_error_and_a_multi_file_command_are_not_this_family ... ok
+test rewrite::cat_view::tests::garbage_with_no_viewer_is_not_parsed ... ok
+test rewrite::columns::tests::a_command_with_double_spaces_in_an_argument_keeps_its_tail_byte_for_byte ... ok
+test rewrite::cat_view::tests::normal_is_the_file_verbatim ... ok
+test rewrite::columns::tests::a_duration_is_seconds_or_cargos_minutes_form ... ok
+test rewrite::columns::tests::a_message_with_double_spaces_is_kept_byte_for_byte_in_kubectl_events ... ok
+test rewrite::columns::tests::a_row_whose_tail_starts_elsewhere_stays_raw ... ok
+test rewrite::columns::tests::a_row_with_an_empty_column_is_not_rewritten ... ok
+test rewrite::columns::tests::a_single_space_inside_a_cell_is_part_of_the_cell ... ok
+test rewrite::columns::tests::a_tab_inside_a_value_is_kept_as_it_was ... ok
+test memory::tests::test_read_last_n_tail_only ... ok
+test rewrite::columns::tests::a_double_space_inside_the_last_column_is_copied_verbatim ... ok
+test hosts::memory_file::tests::unchanged_content_is_not_rewritten ... ok
+test rewrite::cat_view::tests::ultra_is_the_t260_view_for_a_long_file_and_the_file_for_a_short_one ... ok
+test rewrite::columns::tests::lines_with_another_cell_count_stay_exactly_as_they_were ... ok
+test rewrite::columns::tests::padded_columns_lose_their_padding_and_keep_every_cell ... ok
+test rewrite::columns::tests::ls_fixture_keeps_every_value_in_order ... ok
+test rewrite::columns::tests::kubectl_fixture_keeps_every_value_in_order ... ok
+test rewrite::columns::tests::repeat_tag_lines_are_never_rewritten ... ok
+test rewrite::curl::tests::a_json_array_body_shows_its_length_and_first_three_items ... ok
+test rewrite::curl::tests::an_html_body_gives_its_title_and_text_length ... ok
+test rewrite::curl::tests::body_only_output_is_the_body_in_both_levels ... ok
+test rewrite::curl::tests::curl_errors_and_wget_are_not_parsed ... ok
+test rewrite::columns::tests::prose_without_columns_is_left_alone ... ok
+test rewrite::curl::tests::status_headers_and_body_are_read_and_kept_in_normal ... ok
+test rewrite::curl::tests::ultra_gives_status_type_size_and_the_json_shape_with_three_items ... ok
+test rewrite::docker_build::tests::a_failed_step_is_an_error_status_with_the_error_region ... ok
+test rewrite::docker_build::tests::a_step_line_after_the_error_region_is_not_understood ... ok
+test rewrite::docker_build::tests::matches_docker_build_only ... ok
+test rewrite::docker_build::tests::plain_text_is_not_parsed ... ok
+test rewrite::docker_build::tests::parses_steps_status_and_outputs ... ok
+test rewrite::docker_build::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::docker_table::tests::a_header_without_its_columns_is_not_parsed ... ok
+test rewrite::docker_table::tests::a_table_that_does_not_fit_docker_layout_is_kept_in_ultra_as_in_normal ... ok
+test rewrite::docker_table::tests::docker_images_list_repository_tag_and_size ... ok
+test rewrite::docker_table::tests::a_wide_cjk_command_keeps_the_tab_layout_in_normal ... ok
+test rewrite::dpkg::tests::a_dashed_line_that_does_not_match_the_cells_is_not_this_layout ... ok
+test rewrite::dpkg::tests::a_row_with_fewer_cells_or_no_rows_is_not_this_layout ... ok
+test rewrite::docker_table::tests::normal_is_one_tab_between_cells_and_the_last_cell_is_kept ... ok
+test rewrite::dpkg::tests::matches_dpkg_list_only ... ok
+test rewrite::dpkg::tests::the_listing_is_read_and_its_normal_layout_drops_the_legend_and_the_dashes ... ok
+test rewrite::dpkg::tests::ultra_counts_the_states_and_lists_the_installed_and_the_problem_packages ... ok
+test rewrite::docker_table::tests::ultra_gives_the_count_and_name_image_status_ports_per_container ... ok
+test rewrite::du_df::tests::a_header_only_df_table_is_its_header_in_normal_and_no_filesystem_in_ultra ... ok
+test rewrite::du_df::tests::a_line_of_another_shape_is_not_parsed ... ok
+test rewrite::du_df::tests::df_is_the_column_rule_and_the_ultra_ranks_by_size ... ok
+test rewrite::du_df::tests::du_keeps_every_entry_in_order_with_one_space ... ok
+test rewrite::du_df::tests::matches_du_and_df_only ... ok
+test rewrite::env_listing::tests::a_command_to_run_is_not_a_listing_and_other_text_is_not_parsed ... ok
+test rewrite::env_listing::tests::a_non_path_name_needs_three_repeats ... ok
+test rewrite::env_listing::tests::a_value_beginning_an_entry_with_equals_is_left_alone ... ok
+test rewrite::env_listing::tests::a_value_with_double_spaces_is_kept_byte_for_byte_in_normal ... ok
+test rewrite::env_listing::tests::empty_entries_count_as_positions_and_are_never_replaced ... ok
+test rewrite::env_listing::tests::expand_undoes_back_references ... ok
+test rewrite::env_listing::tests::repeats_become_the_position_of_the_first_occurrence ... ok
+test rewrite::env_listing::tests::ultra_is_the_count_and_the_keys_only ... ok
+test rewrite::eslint::tests::a_diagnostic_without_a_rule_is_not_guessed ... ok
+test rewrite::eslint::tests::a_footer_that_disagrees_is_not_parsed ... ok
+test rewrite::eslint::tests::matches_eslint_launchers_only ... ok
+test rewrite::eslint::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::eslint::tests::parses_stylish_and_checks_the_footer ... ok
+test rewrite::eslint::tests::plain_text_is_not_parsed ... ok
+test rewrite::eslint::tests::ultra_groups_by_rule_with_errors_first ... ok
+test rewrite::find_paths::tests::errors_and_indented_lines_are_not_parsed ... ok
+test rewrite::find_paths::tests::normal_groups_by_directory_in_first_appearance_order ... ok
+test rewrite::find_paths::tests::split_and_join_are_inverse_for_nested_and_root_paths ... ok
+test rewrite::find_paths::tests::the_normal_layout_reads_back_to_the_same_paths ... ok
+test rewrite::find_paths::tests::ultra_counts_the_paths_and_names_the_busiest_directories ... ok
+test rewrite::generic::tests::a_failure_line_keeps_one_line_of_context_with_its_number ... ok
+test rewrite::generic::tests::head_and_tail_are_kept_and_the_middle_is_skipped ... ok
+test rewrite::generic::tests::matches_are_capped_and_the_rest_is_counted ... ok
+test rewrite::generic::tests::normal_is_the_lossless_pass ... ok
+test rewrite::generic::tests::short_output_is_returned_whole ... ok
+test rewrite::git_common::tests::capped_counts_the_rest ... ok
+test rewrite::git_common::tests::short_and_hex ... ok
+test rewrite::git_common::tests::subcommand_skips_launchers_and_global_options ... ok
+test rewrite::git_diff::tests::a_large_file_is_only_its_stat_line_in_ultra ... ok
+test rewrite::git_diff::tests::a_patch_log_of_two_commits_is_summarised_per_commit_in_ultra ... ok
+test rewrite::git_diff::tests::files_hunks_and_binary_are_read ... ok
+test rewrite::git_diff::tests::normal_gives_the_per_file_header_and_keeps_every_line ... ok
+test rewrite::dsl_pack::tests::only_the_three_tools_with_a_shipped_rule_match ... ok
+test rewrite::git_diff::tests::rename_is_old_arrow_new ... ok
+test rewrite::git_diff::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::git_diff::tests::show_header_and_stat_only_forms ... ok
+test rewrite::git_diff::tests::ultra_gives_a_stat_line_and_the_hunks_of_small_files ... ok
+test rewrite::git_diff::tests::unknown_shapes_are_not_parsed ... ok
+test rewrite::git_log::tests::a_blank_message_line_before_an_indented_line_is_message_and_a_separator_is_not ... ok
+test rewrite::git_log::tests::a_commit_round_trips_through_the_layout ... ok
+test rewrite::git_log::tests::a_wrong_weekday_is_not_read ... ok
+test rewrite::git_log::tests::the_oneline_and_custom_formats_are_not_this_layout ... ok
+test rewrite::git_log::tests::a_day_git_prints_without_padding_is_rebuilt_the_same_way ... ok
+test rewrite::git_log::tests::the_shared_facts_hold_for_the_whole_message ... ok
+test rewrite::git_log::tests::two_pairs_get_ids_and_each_hash_line_ends_with_its_id ... ok
+test rewrite::git_log::tests::weekday_follows_from_the_date ... ok
+test rewrite::git_ops::tests::add_success_is_empty_and_rebase_success_lists_the_commits ... ok
+test rewrite::git_ops::tests::commit_success_is_one_line_with_its_summary ... ok
+test rewrite::git_ops::tests::fetch_lists_the_moved_refs ... ok
+test rewrite::git_ops::tests::merge_conflict_is_a_failure_and_ultra_keeps_conflict_and_abort_lines ... ok
+test rewrite::git_ops::tests::nothing_to_commit_and_pathspec_errors_are_failures ... ok
+test rewrite::git_ops::tests::pull_fast_forward_keeps_its_stat_and_is_one_line_in_ultra ... ok
+test rewrite::git_ops::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::git_ops::tests::push_rejected_is_a_failure_verbatim_and_its_errors_in_ultra ... ok
+test rewrite::git_ops::tests::push_success_is_one_line_per_ref_and_one_line_in_ultra ... ok
+test rewrite::git_ops::tests::unknown_shapes_are_not_parsed ... ok
+test rewrite::git_refs::tests::a_worktree_row_with_the_plus_marker_is_a_branch_row ... ok
+test rewrite::git_refs::tests::branch_listing_is_verbatim_in_normal_and_summarised_in_ultra ... ok
+test rewrite::git_refs::tests::detached_branch_and_one_branch ... ok
+test rewrite::git_refs::tests::facts_read_the_normal_layout_the_same_as_the_raw_one ... ok
+test rewrite::git_refs::tests::only_listings_match_and_garbage_is_not_parsed ... ok
+test rewrite::git_refs::tests::tag_list_is_one_line_in_ultra_with_its_names ... ok
+test rewrite::git_refs::tests::stash_list_counts_and_caps_at_ten ... ok
+test rewrite::git_status::tests::clean_tree_is_one_line_in_ultra ... ok
+test rewrite::git_status::tests::conflict_state_keeps_codes_and_lists_the_paths_in_ultra ... ok
+test rewrite::git_status::tests::normal_is_the_header_then_sections_without_hints ... ok
+test rewrite::dsl_pack::tests::normal_is_the_output_and_ultra_is_the_rule ... ok
+test rewrite::git_status::tests::parser_returns_none_on_an_unknown_shape ... ok
+test rewrite::git_status::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::git_status::tests::parses_head_tracking_and_each_section ... ok
+test rewrite::git_status::tests::rebase_detached_and_unborn_states_are_read ... ok
+test rewrite::git_status::tests::ultra_is_one_header_line_with_counts_and_conflicted_paths ... ok
+test rewrite::go_test::tests::a_trailing_line_after_the_last_result_is_not_parsed ... ok
+test rewrite::go_test::tests::matches_go_test_but_not_grep ... ok
+test rewrite::go_test::tests::parses_packages_tests_and_owned_output ... ok
+test rewrite::go_test::tests::plain_text_is_not_parsed ... ok
+test rewrite::go_test::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::go_test::tests::project_frames_skip_the_toolchain ... ok
+test rewrite::golangci_lint::tests::an_unknown_line_is_not_parsed ... ok
+test rewrite::go_test::tests::ultra_names_the_failing_test_and_skips_the_implied_parent ... ok
+test rewrite::golangci_lint::tests::matches_golangci_run_only ... ok
+test rewrite::golangci_lint::tests::parses_issues_with_their_frames ... ok
+test rewrite::golangci_lint::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::gradle_mvn::tests::gradle_failed_task_is_kept ... ok
+test rewrite::gradle_mvn::tests::matches_gradle_and_maven_only ... ok
+test rewrite::gradle_mvn::tests::needs_a_result_line ... ok
+test rewrite::gradle_mvn::tests::maven_failure_lists_the_error_the_reason_and_the_time ... ok
+test rewrite::gradle_mvn::tests::task_progress_is_dropped_and_success_is_one_line_with_the_time ... ok
+test rewrite::grep::tests::a_grep_with_context_or_no_matches_is_not_parsed ... ok
+test rewrite::gradle_mvn::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::grep::tests::a_shared_directory_is_printed_once_and_the_headings_are_relative ... ok
+test rewrite::grep::tests::a_short_shared_directory_that_does_not_pay_for_the_marker_is_not_printed ... ok
+test rewrite::grep::tests::match_line_splits_path_line_and_text ... ok
+test rewrite::grep::tests::matches_grep_and_rg_only ... ok
+test rewrite::grep::tests::normal_groups_by_file_in_first_appearance_order_and_keeps_every_match ... ok
+test rewrite::grep::tests::only_a_first_line_in_dir_is_the_marker ... ok
+test rewrite::grep::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::grep::tests::the_shared_directory_is_whole_directory_names_only ... ok
+test rewrite::grep::tests::the_marker_is_read_back_into_full_headings ... ok
+test rewrite::grep::tests::ultra_counts_files_and_lists_five_numbers_then_the_rest ... ok
+test rewrite::jest::tests::a_failed_count_that_disagrees_with_the_blocks_is_not_parsed ... ok
+test rewrite::jest::tests::absolute_files_with_no_common_prefix_are_kept_whole ... ok
+test rewrite::jest::tests::launchers_are_skipped_when_matching ... ok
+test rewrite::grep::tests::ultra_text_is_shown_only_for_the_top_ten_files ... ok
+test rewrite::jest::tests::parses_a_failing_block_and_its_footer ... ok
+test rewrite::jest::tests::plain_text_is_not_parsed ... ok
+test rewrite::jest::tests::relative_paths_are_unchanged ... ok
+test rewrite::jest::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::jest::tests::several_absolute_files_share_their_common_prefix ... ok
+test rewrite::jest::tests::short_paths_are_never_shortened_past_the_last_two_components ... ok
+test rewrite::jest::tests::single_absolute_file_keeps_its_last_two_components ... ok
+test rewrite::journal::tests::a_continuation_that_starts_with_a_time_or_a_marker_is_not_factored ... ok
+test rewrite::jest::tests::ultra_gives_id_location_and_the_expect_lines ... ok
+test rewrite::journal::tests::a_date_or_host_change_keeps_the_whole_listing_as_it_is ... ok
+test rewrite::journal::tests::a_message_that_starts_with_the_marker_text_is_a_row_not_a_marker ... ok
+test rewrite::journal::tests::a_reboot_separator_is_not_a_row_and_passes_through ... ok
+test rewrite::journal::tests::an_empty_or_no_row_listing_is_logs_tail_normal ... ok
+test rewrite::journal::tests::the_date_is_everything_before_the_time_even_with_a_padded_day ... ok
+test rewrite::journal::tests::the_default_format_matches_and_the_other_outputs_do_not ... ok
+test rewrite::json_data::tests::a_uniform_flat_array_becomes_toon_in_normal_and_round_trips ... ok
+test rewrite::json_data::tests::an_object_or_a_nested_array_is_kept_verbatim_in_normal ... ok
+test rewrite::json_data::tests::text_is_not_json_and_is_not_parsed ... ok
+test rewrite::key_value::tests::a_line_without_a_colon_or_with_a_table_key_is_not_this_layout ... ok
+test rewrite::json_data::tests::ultra_is_the_shape_of_an_object_and_the_first_items_of_an_array ... ok
+test rewrite::key_value::tests::only_the_three_commands_without_options_match ... ok
+test rewrite::key_value::tests::hostnamectl_ultra_is_one_line_and_a_missing_key_gives_the_generic_one ... ok
+test rewrite::key_value::tests::the_indent_goes_and_one_space_follows_the_colon ... ok
+test rewrite::kubectl_get::tests::a_table_without_name_and_status_is_not_parsed ... ok
+test rewrite::json_data::tests::toon_facts_equal_the_raw_facts ... ok
+test rewrite::logs_tail::tests::a_problem_line_in_the_tail_is_not_repeated ... ok
+test rewrite::kubectl_get::tests::non_ready_items_come_first_with_name_status_restarts_and_age ... ok
+test rewrite::kubectl_get::tests::normal_keeps_the_cells_one_tab_apart ... ok
+test rewrite::logs_tail::tests::a_run_of_identical_lines_is_one_line_with_its_count ... ok
+test rewrite::logs_tail::tests::facts_read_the_run_counts_back ... ok
+test rewrite::ls_listing::tests::a_device_size_is_one_field ... ok
+test rewrite::logs_tail::tests::only_docker_and_kubectl_logs_and_journalctl_match ... ok
+test rewrite::logs_tail::tests::ultra_is_the_problem_lines_with_their_numbers_then_the_last_thirty ... ok
+test rewrite::ls_listing::tests::a_row_of_another_shape_is_not_parsed ... ok
+test rewrite::ls_listing::tests::a_line_the_parser_cannot_read_is_kept_verbatim_in_ultra ... ok
+test rewrite::ls_listing::tests::an_empty_directory_is_one_word_in_ultra ... ok
+test rewrite::ls_listing::tests::a_name_with_double_spaces_is_kept_byte_for_byte ... ok
+test rewrite::ls_listing::tests::an_unparsable_row_makes_the_listing_padding_only ... ok
+test rewrite::ls_listing::tests::human_units ... ok
+test rewrite::ls_listing::tests::differing_owners_are_not_factored ... ok
+test rewrite::ls_listing::tests::octal_rule_covers_the_special_bits ... ok
+test rewrite::ls_listing::tests::only_long_listings_match ... ok
+test rewrite::ls_listing::tests::the_common_owner_is_printed_once_on_the_total_line ... ok
+test rewrite::lsblk::tests::a_middle_cell_that_is_empty_or_a_value_between_columns_is_not_this_layout ... ok
+test rewrite::ls_listing::tests::ultra_lists_directories_first_with_subdirectory_counts_and_files_with_sizes ... ok
+test rewrite::lsblk::tests::matches_lsblk_only ... ok
+test rewrite::lsblk::tests::the_ultra_drops_the_numbers_and_summarises_the_loops ... ok
+test rewrite::ls_listing::tests::render_is_never_larger_than_the_input ... ok
+test rewrite::lsblk::tests::the_tree_is_kept_and_the_cells_are_one_space_apart ... ok
+test rewrite::make_gcc::tests::a_footer_that_disagrees_with_the_diagnostics_is_not_decoded ... ok
+test rewrite::make_gcc::tests::a_warning_without_a_flag_is_grouped_by_its_message ... ok
+test rewrite::make_gcc::tests::cmake_progress_without_a_file_is_dropped_and_a_file_is_kept ... ok
+test rewrite::make_gcc::tests::matches_the_compilers_and_make_behind_a_cd_or_env ... ok
+test rewrite::make_gcc::tests::parses_diagnostics_with_and_without_a_location ... ok
+test rewrite::make_gcc::tests::plain_text_is_not_parsed ... ok
+test rewrite::make_gcc::tests::the_normal_rendering_round_trips_through_the_decoder ... ok
+test rewrite::make_gcc::tests::ultra_failure_lists_each_error_then_the_make_line_and_no_more ... ok
+test rewrite::make_gcc::tests::ultra_success_is_one_line_without_warnings ... ok
+test rewrite::make_gcc::tests::ultra_success_with_warnings_groups_them_and_names_the_location ... ok
+test rewrite::mount_table::tests::a_line_of_another_shape_refuses_the_listing ... ok
+test rewrite::mount_table::tests::block_devices_keep_device_dir_fs_and_the_first_option_in_printed_order ... ok
+test rewrite::mount_table::tests::the_sample_normal_is_the_header_and_one_line_per_mount ... ok
+test rewrite::mount_table::tests::the_sample_ultra_counts_the_pseudo_filesystems_and_says_no_block_devices ... ok
+test rewrite::mypy::tests::matches_mypy_only ... ok
+test rewrite::mypy::tests::a_footer_that_disagrees_is_not_parsed ... ok
+test rewrite::mount_table::tests::matches_mount_only ... ok
+test rewrite::mypy::tests::parses_errors_notes_and_the_footer ... ok
+test rewrite::mypy::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::mypy::tests::unknown_shape_is_not_parsed ... ok
+test rewrite::nextest::tests::matches_nextest_run_but_not_cargo_test ... ok
+test rewrite::nextest::tests::a_count_that_disagrees_with_the_status_lines_is_not_parsed ... ok
+test rewrite::nextest::tests::parses_entries_blocks_and_summary ... ok
+test rewrite::nextest::tests::ultra_is_summary_then_the_location_and_the_message ... ok
+test rewrite::nextest::tests::unknown_text_in_the_body_is_not_parsed ... ok
+test rewrite::nextest::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::npm_install::tests::a_summary_with_an_error_is_not_understood ... ok
+test rewrite::npm_install::tests::matches_install_commands_of_the_four_tools ... ok
+test rewrite::npm_install::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::npm_install::tests::parses_npm_summary_and_notices ... ok
+test rewrite::npm_install::tests::plain_text_is_not_parsed ... ok
+test rewrite::npm_install::tests::pnpm_packages_block_and_directs ... ok
+test rewrite::npm_install::tests::ultra_failure_shows_the_package_and_the_message ... ok
+test rewrite::paths::tests::a_command_word_names_its_program_with_or_without_a_directory ... ok
+test rewrite::npm_install::tests::up_to_date_has_zero_counts_and_no_total_is_allowed ... ok
+test rewrite::paths::tests::the_shared_directory_is_cut_at_a_slash ... ok
+test rewrite::pip_install::tests::matches_pip_and_uv_install_commands ... ok
+test rewrite::pip_install::tests::no_match_failure_names_the_requirement ... ok
+test rewrite::pip_install::tests::plain_text_and_unknown_shapes_are_not_parsed ... ok
+test rewrite::pip_install::tests::pip_install_and_already_satisfied ... ok
+test rewrite::pip_install::tests::uv_phases_sum_into_one_time_and_plus_minus_lines_make_updates ... ok
+test rewrite::pip_list::tests::a_header_only_table_keeps_its_dashes_line ... ok
+test rewrite::pip_list::tests::a_row_that_does_not_rebuild_makes_the_table_none ... ok
+test rewrite::pip_list::tests::an_empty_middle_cell_is_not_this_layout ... ok
+test rewrite::pip_list::tests::empty_output_is_not_a_table ... ok
+test rewrite::pip_list::tests::the_dashes_line_goes_when_the_rows_imply_it_and_not_otherwise ... ok
+test rewrite::pip_list::tests::padding_is_collapsed_and_an_implied_dashes_line_goes ... ok
+test rewrite::pip_list::tests::the_matched_commands_are_the_list_in_the_columns_format_only ... ok
+test rewrite::pip_list::tests::an_empty_pip_list_is_not_a_table_so_the_family_leaves_it_alone ... ok
+test rewrite::ps_table::deleted_rows::row_with_fewer_cells_than_header_is_not_understood ... ok
+test rewrite::ps_table::deleted_rows::continuation_line_is_not_a_process_row ... ok
+test rewrite::ps_table::tests::a_long_command_is_cut_at_sixty_characters_with_a_marker_in_ps_aux_and_ps_ef ... ok
+test rewrite::ps_table::tests::an_empty_command_cell_is_still_summarised ... ok
+test rewrite::ps_table::tests::a_zombie_is_a_process_and_a_plain_ps_is_not_parsed ... ok
+test rewrite::ps_table::tests::pid_comm_has_no_user_and_lists_the_first_eight_in_order ... ok
+test rewrite::ps_table::tests::plain_ps_and_bad_rows_are_not_parsed ... ok
+test rewrite::ps_table::tests::matches_ps_only ... ok
+test rewrite::ps_table::tests::ef_kernel_threads_are_counted_not_listed_and_ranked_by_time ... ok
+test rewrite::ps_table::tests::the_command_keeps_its_double_spaces ... ok
+test rewrite::pytest::tests::a_count_that_disagrees_with_the_statuses_is_not_parsed ... ok
+test rewrite::ps_table::tests::the_empty_command_row_is_summarised_through_the_family_render ... ok
+test rewrite::ps_table::tests::ultra_is_the_count_then_the_top_processes_by_cpu ... ok
+test rewrite::pytest::tests::a_summary_of_a_minute_or_more_is_read_with_its_clock ... ok
+test rewrite::pytest::tests::matches_pytest_commands ... ok
+test rewrite::pytest::tests::plain_text_is_not_parsed ... ok
+test rewrite::pytest::tests::parses_statuses_reasons_and_blocks ... ok
+test rewrite::pytest::tests::ultra_is_summary_then_the_assertion_and_location ... ok
+test rewrite::pytest::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::ruff::tests::a_footer_that_disagrees_is_not_parsed ... ok
+test rewrite::ruff::tests::matches_ruff_check_only ... ok
+test rewrite::ruff::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::ruff::tests::parses_violations_with_fixable_marker ... ok
+test rewrite::ruff::tests::unknown_shape_is_not_parsed ... ok
+test rewrite::shellcheck::tests::a_finding_without_a_caret_is_not_parsed ... ok
+test rewrite::shellcheck::tests::matches_shellcheck_only ... ok
+test rewrite::shellcheck::tests::parses_findings_with_their_frames ... ok
+test rewrite::shellcheck::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::shellcheck::tests::text_before_the_first_finding_is_not_parsed ... ok
+test rewrite::tests::other_file_location_keeps_the_full_form ... ok
+test rewrite::tests::rendering_is_never_larger_than_the_cleaned_input ... ok
+test rewrite::tests::same_file_location_prints_only_the_line ... ok
+test rewrite::tests::suite_level_failure_drops_a_line_one_or_unknown ... ok
+test rewrite::tests::registry_maps_cargo_test_and_cargo_build ... ok
+test rewrite::tests::unparsable_output_falls_back_to_generic_without_panicking ... ok
+test rewrite::tests::unmatched_command_has_no_rendering ... ok
+test rewrite::top_batch::tests::a_second_frame_and_threads_are_refused ... ok
+test rewrite::top_batch::tests::a_locale_decimal_comma_is_kept_as_printed ... ok
+test rewrite::top_batch::tests::the_sample_normal_keeps_the_summary_and_collapses_the_table ... ok
+test rewrite::top_batch::tests::only_batch_top_matches ... ok
+test rewrite::tree_view::tests::a_depth_cut_directory_keeps_its_slash_in_ultra ... ok
+test rewrite::tree_view::tests::a_listing_with_no_branch_is_not_a_tree ... ok
+test rewrite::top_batch::tests::the_sample_ultra_is_the_one_line_summary_and_none_busy ... ok
+test rewrite::tree_view::tests::a_listing_without_a_summary_is_not_parsed ... ok
+test rewrite::tree_view::tests::a_name_starting_with_a_space_or_a_full_path_keeps_the_listing ... ok
+test rewrite::tree_view::tests::a_symlink_keeps_its_target ... ok
+test rewrite::tree_view::tests::depths_follow_the_branch_columns ... ok
+test rewrite::tree_view::tests::normal_is_the_indentation_and_ultra_drops_the_third_level ... ok
+test rewrite::tree_view::tests::several_roots_are_each_kept_and_their_entries_indented ... ok
+test rewrite::tree_view::tests::the_facts_do_not_depend_on_the_charset ... ok
+test rewrite::tsc::tests::a_footer_that_disagrees_is_not_parsed ... ok
+test rewrite::tree_view::tests::ultra_lists_at_most_thirty_file_names_and_counts_the_rest ... ok
+test rewrite::tsc::tests::matches_tsc_launchers_only ... ok
+test rewrite::tsc::tests::parses_diagnostics_with_continuation_lines ... ok
+test rewrite::tsc::tests::normal_round_trips_and_keeps_continuations_verbatim ... ok
+test rewrite::tsc::tests::unknown_shape_is_not_parsed ... ok
+test rewrite::tsc::tests::ultra_is_one_line_per_error_with_the_first_message_line ... ok
+test rewrite::vitest::tests::matches_vitest_commands ... ok
+test rewrite::vitest::tests::a_suite_that_failed_to_load_is_a_failure_with_its_file ... ok
+test rewrite::vitest::tests::parses_passing_skipped_and_failing_tests_with_their_console_output ... ok
+test rewrite::vitest::tests::ultra_gives_id_location_and_the_message ... ok
+test rewrite::wget::tests::a_quiet_body_is_read_like_curl ... ok
+test rewrite::wget::tests::a_transfer_is_verbatim_in_normal_and_status_type_size_in_ultra ... ok
+test rewrite::wget::tests::errors_and_other_tools_are_not_this_family ... ok
+test rewrite::wget::tests::server_headers_from_minus_s_give_the_status ... ok
+test rewrite::xcodebuild::tests::failure_lists_the_error_with_its_location ... ok
+test rewrite::xcodebuild::tests::matches_xcodebuild_only ... ok
+test rewrite::xcodebuild::tests::needs_the_result_line ... ok
+test rewrite::xcodebuild::tests::normal_round_trips_through_the_decoder ... ok
+test rewrite::xcodebuild::tests::phase_lines_without_a_file_are_dropped ... ok
+test rewrite::xcodebuild::tests::success_is_one_line_in_ultra ... ok
+test spawn::tests::helper_still_captures_output ... ok
+test strategies::log_template::tests::below_threshold_is_untouched ... ok
+test strategies::log_template::tests::collapses_lines_differing_by_number_unit ... ok
+test strategies::log_template::tests::collapses_lines_differing_only_by_variables ... ok
+test strategies::log_template::tests::key_value_pairs_template_on_the_value ... ok
+test strategies::log_template::tests::leaves_byte_identical_recurrence_to_dedup ... ok
+test strategies::log_template::tests::num_unit_recognizes_common_shapes ... ok
+test strategies::log_template::tests::preserves_unique_lines_and_versions ... ok
+test strategies::normal::tests::ansi_is_removed_text_is_kept ... ok
+test strategies::normal::tests::carriage_return_frames_keep_only_the_last_segment ... ok
+test strategies::normal::tests::consecutive_identical_lines_collapse_only_when_shorter ... ok
+test strategies::normal::tests::crlf_line_endings_lose_only_the_cr ... ok
+test rewrite::ruff::tests::passing_run_is_a_trailer_only ... ok
+test rewrite::vitest::tests::normal_round_trips_through_the_decoder ... ok
+test strategies::normal::tests::ordinary_lines_pass_through_in_order ... ok
+test strategies::normal::tests::non_adjacent_repeats_are_never_merged ... ok
+test strategies::normal::tests::short_runs_are_written_out_in_full ... ok
+test strategies::normal::tests::spinner_only_lines_are_dropped_but_spinner_text_stays ... ok
+test strategies::normal::tests::trailing_whitespace_is_trimmed ... ok
+test strategies::toon::tests::decodes_json_string_escapes ... ok
+test strategies::toon::tests::encodes_kubectl_pods_shape ... ok
+test strategies::toon::tests::encodes_objects_with_nested_values ... ok
+test strategies::toon::tests::encodes_uniform_gh_pr_list ... ok
+test strategies::toon::tests::handles_nulls_and_booleans_and_floats ... ok
+test strategies::toon::tests::minify_preserves_string_contents ... ok
+test strategies::toon::tests::nested_arrays_are_preserved_in_cells ... ok
+test strategies::toon::tests::quotes_values_with_commas ... ok
+test strategies::toon::tests::rejects_empty_array ... ok
+test strategies::toon::tests::rejects_heterogeneous_keys ... ok
+test strategies::toon::tests::rejects_keys_in_different_order ... ok
+test strategies::toon::tests::rejects_non_array_root ... ok
+test strategies::toon::tests::rejects_when_toon_not_smaller ... ok
+test strategies::normal::tests::output_is_never_longer_than_input ... ok
+test strategies::toon::tests::single_trivial_nested_row_is_not_worth_encoding ... ok
+test strategies::truncation::tests::relevant_is_identity_below_limit ... ok
+test strategies::truncation::tests::relevant_keeps_command_query_terms ... ok
+test strategies::truncation::tests::relevant_preserves_original_order ... ok
+test strategies::truncation::tests::relevant_keeps_error_lines_over_filler ... ok
+test tokens::tests::ascii_prose_is_near_chars_over_four ... ok
+test tokens::tests::cjk_counts_far_more_than_bytes_over_four ... ok
+test rewrite::columns::tests::column_output_is_never_longer_than_its_input ... ok
+test tokens::tests::classed_empty_is_zero ... ok
+test tokens::tests::classed_scale_above_one_counts_more ... ok
+test tokens::tests::code_counts_more_than_naive ... ok
+test tokens::tests::empty_is_zero ... ok
+test tokens::tests::english_prose_classifies_prose ... ok
+test tokens::tests::json_classifies_dense_and_beats_chars_over_four ... ok
+test tokens::tests::mixed_agent_output_falls_back_to_estimate ... ok
+test tokens::tests::non_empty_is_at_least_one ... ok
+test tokens::tests::scale_above_one_counts_more ... ok
+test tokens::tests::scale_one_is_identity ... ok
+test tokens::tests::scaled_empty_is_zero ... ok
+test tokens::tests::whitespace_is_free ... ok
+test rewrite::columns::tests::ps_fixture_keeps_every_value_in_order ... ok
+test economy::advisories::tests::record_keeps_only_the_newest_entries_past_the_cap ... ok
+test hosts::memory_file::tests::legacy_inject_loses_content_under_the_same_load ... ok
+test hosts::memory_file::tests::waiting_writer_sees_the_first_writers_result ... ok
+test strategies::normal::tests::fourteen_thousand_lines_survive_in_full_and_in_order ... ok
+test hosts::memory_file::tests::second_writer_waits_then_times_out_and_gets_in_after_release ... ok
+test strategies::truncation::tests::relevant_selection_matches_full_sort ... ok
+test hosts::memory_file::tests::review_ten_megabytes_crlf_unicode_and_bom_survive ... ok
+test hosts::memory_file::tests::concurrent_injects_never_lose_content_outside_the_block ... ok
+test hosts::memory_file::tests::readers_never_see_a_truncated_file ... ok
+
+test result: ok. 973 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.51s
+
+     Running unittests bench/bench_i18n.rs (target/debug/deps/bench_i18n-6f8b6575655cc623)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/squeez-845ca4d15d8c5994)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_agent_burst.rs (target/debug/deps/test_agent_burst-a7c212ad01e8ed14)
+
+running 6 tests
+test agents_outside_window_dont_count ... ok
+test no_warning_below_threshold ... ok
+test threshold_zero_disables_warning ... ok
+test no_warning_when_no_agents ... ok
+test warning_at_threshold ... ok
+test warning_message_contains_token_estimate ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_agent_compress_output.rs (target/debug/deps/test_agent_compress_output-fb24ea7e9f70ae1b)
+
+running 1 test
+test agent_small_output_not_rewritten ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_agent_guard.rs (target/debug/deps/test_agent_guard-1ac9953f75ccea12)
+
+running 12 tests
+test agent_cost_warning_honors_pinned_context_window ... ok
+test spawn_cost_falls_back_to_config_when_nothing_observed ... ok
+test spawn_cost_never_reports_below_the_configured_floor ... ok
+test spawn_cost_scales_with_observed_context ... ok
+test no_notices_means_no_output_for_a_clean_call ... ok
+test track_spawn_ignores_non_agent_tools ... ok
+test burst_warning_is_not_carried_by_tool_output ... ok
+test track_spawn_counts_at_dispatch ... ok
+test update_persists_increments_under_repeated_writers ... ok
+test sequential_updates_are_counted_exactly ... ok
+test concurrent_updates_do_not_lose_every_increment ... ok
+test update_is_not_wedged_by_an_abandoned_lock ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/test_agent_measurement.rs (target/debug/deps/test_agent_measurement-7e6052a3d4a52d7d)
+
+running 8 tests
+test cache_read_is_counted ... ok
+test absent_usage_yields_none_so_the_estimate_survives ... ok
+test falls_back_to_the_estimate_until_something_finishes ... ok
+test does_not_confuse_input_tokens_with_cache_read_input_tokens ... ok
+test measured_siblings_price_the_ones_still_running ... ok
+test sums_every_request_not_just_the_last ... ok
+test usage_total_saturates_rather_than_overflowing ... ok
+test measured_values_survive_the_json_round_trip ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_benchmark_hypothesis.rs (target/debug/deps/test_benchmark_hypothesis-6dd44627b6f5ee1a)
+
+running 4 tests
+test c0_reduction_pct_is_zero ... ok
+test hypothesis_grid_has_seven_ids ... ok
+test hypothesis_json_contains_schema_version_and_all_ids ... ok
+test c6_has_lowest_compressed_tokens ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_broken_pipe.rs (target/debug/deps/test_broken_pipe-81244c2e58a7e9d3)
+
+running 2 tests
+test filter_with_a_closed_stdout_ends_quietly ... ok
+test wrap_with_a_closed_stdout_ends_quietly ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.58s
+
+     Running tests/test_build.rs (target/debug/deps/test_build-701b1041a75339ce)
+
+running 4 tests
+test xcodebuild_noise_filter_does_not_touch_gradle ... ok
+test gradle_drops_task_progress_keeps_errors ... ok
+test xcodebuild_drops_progress_noise_keeps_succeeded ... ok
+test xcodebuild_preserves_swift_errors_and_failed_marker ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_builtin_filters.rs (target/debug/deps/test_builtin_filters-33bab50ed29dd305)
+
+running 4 tests
+test a_user_rule_shadows_a_same_named_builtin ... ok
+test every_builtin_rule_carries_a_passing_self_test ... ok
+test no_builtin_rule_hijacks_a_command_with_a_dedicated_handler ... ok
+test builtin_rules_do_not_prefix_match_handled_commands ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_cache_stability.rs (target/debug/deps/test_cache_stability-c4a5e8df1349cb71)
+
+running 7 tests
+test persona_text_is_identity_stable ... ok
+test mcp_initialize_payload_is_stable_modulo_id ... ok
+test protocol_payload_is_byte_stable_across_calls ... ok
+test strip_id_helper_works ... ok
+test protocol_payload_constants_are_compile_time_stable ... ok
+test mcp_tools_list_payload_is_stable_modulo_id ... ok
+test mcp_protocol_tool_payload_is_stable_across_calls ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_call_rate_spike.rs (target/debug/deps/test_call_rate_spike-fa193e342e6fc00d)
+
+running 5 tests
+test first_call_starts_window ... ok
+test increments_within_window ... ok
+test json_roundtrip_from_old_context_defaults_to_zero ... ok
+test resets_after_60_seconds ... ok
+test json_roundtrip_preserves_call_rate_fields ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_cloud.rs (target/debug/deps/test_cloud-0af45ada482de8c3)
+
+running 3 tests
+test az_non_json_output_falls_through_to_generic ... ok
+test kubectl_strips_separator_lines ... ok
+test az_workitem_extracts_system_fields_and_drops_links ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_compress_md.rs (target/debug/deps/test_compress_md-6f052a724e9b238f)
+
+running 13 tests
+test bare_url_preserved ... ok
+test fenced_code_block_unchanged ... ok
+test heading_count_unchanged ... ok
+test full_mode_drops_articles_and_fillers ... ok
+test inline_code_unchanged ... ok
+test integrity_check_aborts_on_corruption ... ok
+test table_preserved_verbatim ... ok
+test list_marker_kept_articles_dropped ... ok
+test pleasantries_removed ... ok
+test idempotent_second_pass_safe ... ok
+test ultra_mode_no_longer_substitutes_en_words ... ok
+test url_in_markdown_link_preserved ... ok
+test version_string_preserved ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_compress_md_i18n.rs (target/debug/deps/test_compress_md_i18n-9ac6bffe472b602f)
+
+running 28 tests
+test config_lang_default_en ... ok
+test config_lang_parsed ... ok
+test contract_en_locale ... ok
+test en_articles_still_dropped ... ok
+test drop_phrase_ci_unicode_accented_haystack ... ok
+test en_ultra_subs_pruned_to_empty ... ok
+test contract_pt_br_locale ... ok
+test locale_from_code_aliases ... ok
+test pt_br_articles_dropped ... ok
+test pt_br_headings_preserved ... ok
+test is_clean_word_accepts_accented_via_behavior ... ok
+test pt_br_hedges_dropped ... ok
+test pt_br_code_block_untouched ... ok
+test pt_br_table_preserved ... ok
+test pt_br_phrase_com_certeza_dropped ... ok
+test pt_br_phrase_de_modo_geral_dropped ... ok
+test en_compress_text_matches_with_locale ... ok
+test pt_br_preserves_accents_not_in_ultra_subs ... ok
+test pt_br_trim_trailing_conjunction ... ok
+test pt_br_url_preserved ... ok
+test pt_br_idempotent_second_pass ... ok
+test pt_br_ultra_subs_applied ... ok
+test pt_br_fillers_dropped ... ok
+test replace_word_boundary_unicode_correct ... ok
+test ultra_mode_contract_both_locales ... ok
+test pt_br_word_boundary_no_false_match ... ok
+test contract_unknown_locale_falls_back_to_en ... ok
+test pt_br_safety_check_realistic_fixture ... ok
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_compress_md_skills.rs (target/debug/deps/test_compress_md_skills-8ef89bf00a29ad5d)
+
+running 4 tests
+test no_front_matter_file_unaffected ... ok
+test front_matter_preserved_verbatim ... ok
+test prose_body_still_compressed ... ok
+test idempotent_second_pass_safe ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_compress_output.rs (target/debug/deps/test_compress_output-c642bad34f5185ab)
+
+running 4 tests
+test small_content_returns_none ... ok
+test no_content_field_returns_none ... ok
+test empty_raw_returns_none ... ok
+test large_read_output_is_never_summarized ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_compress_prompt.rs (target/debug/deps/test_compress_prompt-870bc3426767c017)
+
+running 3 tests
+test short_prompt_passes_through_unchanged ... ok
+test large_prompt_retains_key_headings ... ok
+test large_prompt_is_shorter_than_input ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_config.rs (target/debug/deps/test_config-12b3fac26e5cbeb5)
+
+running 8 tests
+test defaults_populated ... ok
+test bypass_list_parsed ... ok
+test is_bypassed_matches_prefix ... ok
+test ignores_comments_and_blanks ... ok
+test parses_flat_ini ... ok
+test test_config_compact_threshold_default ... ok
+test test_config_compact_threshold_from_ini ... ok
+test unknown_keys_silently_ignored ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_config_cmd.rs (target/debug/deps/test_config_cmd-68d1b1df60c0e542)
+
+running 7 tests
+test path_prints_config_location ... ok
+test invalid_value_exits_non_zero ... ok
+test invalid_key_exits_non_zero ... ok
+test list_json_is_wellformed_and_marks_changes ... ok
+test set_then_get_round_trips ... ok
+test reset_restores_default ... ok
+test focus_normalizes_and_rejects_junk ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_config_tunables.rs (target/debug/deps/test_config_tunables-a1599530a42dab8f)
+
+running 17 tests
+test class_density_and_net_win_defaults ... ok
+test class_density_parses_from_ini ... ok
+test defaults_match_prior_hardcoded_values ... ok
+test custom_max_call_log_enforced_in_recording ... ok
+test invalid_values_fall_back_to_defaults ... ok
+test keys_removed_by_t271_still_load_and_change_nothing ... ok
+test max_call_log_parses_from_ini ... ok
+test mcp_defaults_parse_from_ini ... ok
+test net_win_min_tokens_parses_from_ini ... ok
+test tunables_propagate_to_session_context ... ok
+test ultra_trigger_pct_parses_from_ini ... ok
+test retired_dedup_keys_still_load_and_change_nothing ... ok
+test wrap_timeout_defaults_to_the_prior_hardcoded_120s ... ok
+test wrap_timeout_env_overrides_config ... ok
+test wrap_timeout_falls_back_when_env_is_unusable ... ok
+test wrap_timeout_zero_in_config_keeps_the_default ... ok
+test wrap_timeout_parses_from_ini ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_context_cache.rs (target/debug/deps/test_context_cache-e2838e0ecf628904)
+
+running 4 tests
+test load_missing_returns_empty ... ok
+test ring_buffer_drops_oldest_at_overflow ... ok
+test save_load_round_trip ... ok
+test note_files_caps_at_max ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_cross_agent_dedup.rs (target/debug/deps/test_cross_agent_dedup-5dc023d167ee332e)
+
+running 7 tests
+test different_agents_same_file_is_dup ... ok
+test empty_agent_id_is_noop ... ok
+test empty_paths_is_noop ... ok
+test multiple_dups_reported ... ok
+test map_caps_at_16_entries ... ok
+test same_agent_same_file_not_dup ... ok
+test json_roundtrip_preserves_map ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_database.rs (target/debug/deps/test_database-65ca07f7b3abef7b)
+
+running 4 tests
+test prisma_generate_passes_error_lines_through ... ok
+test prisma_migrate_unaffected ... ok
+test prisma_generate_keeps_only_result_line ... ok
+test strips_sql_border_lines ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_dedup.rs (target/debug/deps/test_dedup-a8f24deaaa2f67c1)
+
+running 6 tests
+test empty_input ... ok
+test exactly_at_threshold_collapses ... ok
+test keeps_lines_below_threshold ... ok
+test collapses_repeated_lines ... ok
+test one_below_threshold_preserved ... ok
+test preserves_unique_order ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_dispatch_cloudflare.rs (target/debug/deps/test_dispatch_cloudflare-7e577ac1eda7da2d)
+
+running 7 tests
+test wrangler_deploy_goes_to_wrangler_handler ... ok
+test bun_run_dev_stays_on_package_mgr ... ok
+test next_build_routes_to_next_build_handler ... ok
+test bunx_wrangler_is_unwrapped_then_dispatched ... ok
+test drizzle_kit_routes_to_database ... ok
+test bun_test_has_no_family_so_it_gets_the_generic_renderer ... ok
+test playwright_via_bunx_routes_correctly ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_docker.rs (target/debug/deps/test_docker-f069f3dce48fcc6a)
+
+running 2 tests
+test docker_deduplicates ... ok
+test docker_logs_keeps_tail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_docker_tab_layout.rs (target/debug/deps/test_docker_tab_layout-3abef766f1707981)
+
+running 5 tests
+test a_row_with_fewer_cells_than_the_header_keeps_the_table ... ok
+test a_tab_in_a_cell_keeps_the_table ... ok
+test a_cut_that_does_not_fit_the_widths_keeps_the_table ... ok
+test every_dockertab_row_round_trips ... ok
+test the_real_docker_tables_of_this_machine_round_trip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/test_doctor.rs (target/debug/deps/test_doctor-a73737ddea60769e)
+
+running 16 tests
+test quick_check_does_not_call_a_healthy_host_store_degraded ... ok
+test quick_check_silent_when_healthy_and_loud_when_disabled ... ok
+test a_stale_copilot_script_fails_with_that_host_setup_command ... ok
+test a_plugin_host_store_has_no_hook_drift_to_fail ... ok
+test disabled_config_is_a_fail ... ok
+test a_healthy_gemini_store_is_judged_by_gemini_scripts ... ok
+test an_unrecognised_store_is_still_held_to_claude_code_hooks ... ok
+test focus_off_keeps_original_doctor_order ... ok
+test missing_settings_is_a_fail ... ok
+test healthy_install_passes_all_checks ... ok
+test healthy_install_under_focus_says_nothing_to_fix ... ok
+test wrapped_bash_records_count_as_live_accounting ... ok
+test focus_puts_failures_first_and_ends_with_one_action ... ok
+test tampered_hook_is_stale ... ok
+test zeroed_tokens_est_warns_tracking_dead ... ok
+test zeroed_bash_wrap_record_still_warns ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/test_efficiency_proof.rs (target/debug/deps/test_efficiency_proof-83d4b8c56ddf837c)
+
+running 8 tests
+test cache_aware_json_represents_negative_savings ... ok
+test single_file_view_above_floor ... ok
+test efficiency_json_envelope_is_valid ... ok
+test efficiency_proof_all_floors_pass ... ok
+test cache_aware_effective_costs_are_consistent ... ok
+test efficiency_proof_returns_three_cases ... ok
+test showcase_states_that_it_is_not_the_average ... ok
+test showcase_names_resolve_to_real_scenarios ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/test_emission_guard.rs (target/debug/deps/test_emission_guard-a55d8d0bb9d38d86)
+
+running 3 tests
+test a_call_with_nothing_to_compress_is_gated_to_verbatim_passthrough ... ok
+test a_real_win_ships_a_one_line_header_with_the_key ... ok
+test the_header_key_is_a_stashed_blob_and_is_the_only_pointer ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_error_snippets.rs (target/debug/deps/test_error_snippets-c7a77b535a0b56b0)
+
+running 7 tests
+test snippet_not_duplicated_on_repeat_error ... ok
+test multiple_distinct_errors_all_stored ... ok
+test legacy_json_without_snippets_loads_clean ... ok
+test snippet_capped_at_128_chars ... ok
+test snippet_fp_matches_seen_errors_fp ... ok
+test snippet_stored_on_first_occurrence ... ok
+test snippets_survive_json_round_trip ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_factsheet.rs (target/debug/deps/test_factsheet-851d6dfdab0d4d70)
+
+running 3 tests
+test extracts_all_identifier_classes ... ok
+test output_is_deterministic_and_tier_ordered ... ok
+test budgets_are_enforced ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_file_access_types.rs (target/debug/deps/test_file_access_types-72381f2c28679144)
+
+running 9 tests
+test file_access_as_char_round_trips ... ok
+test note_file_created_sets_access ... ok
+test note_file_deleted_sets_access ... ok
+test access_survives_json_round_trip ... ok
+test legacy_json_without_access_field_defaults_to_read ... ok
+test note_file_read_sets_access ... ok
+test note_file_write_sets_access ... ok
+test note_files_batch_defaults_to_read ... ok
+test update_existing_file_changes_access_type ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_filter_dispatch.rs (target/debug/deps/test_filter_dispatch-5a8fece0ffc401df)
+
+running 12 tests
+test long_find_listing_is_grouped_under_its_directory_in_normal ... ok
+test long_find_listing_is_counted_and_bounded_in_ultra ... ok
+test bfs_routes_without_panic ... ok
+test bfs_output_is_handled_like_find ... ok
+test generic_output_is_not_collapsed_to_modified_count ... ok
+test a_compound_command_is_read_by_the_family_of_its_last_program ... ok
+test ls_listing_is_not_collapsed_to_modified_count ... ok
+test unknown_command_still_returns_output ... ok
+test monitor_routes_without_panic ... ok
+test a_compound_docker_ps_is_read_by_the_docker_family ... ok
+test ugrep_routes_without_panic ... ok
+test ugrep_output_handled_like_grep ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_filter_dsl_integration.rs (target/debug/deps/test_filter_dsl_integration-970c813e95d495f3)
+
+running 4 tests
+test filter_test_cmd_all_pass_exits_zero ... ok
+test filter_test_cmd_reports_pass_and_fail ... ok
+test filter_dsl_layering_project_overrides_user ... ok
+test filter_dsl_wired_into_wrap_for_matching_command ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_flag_force.rs (target/debug/deps/test_flag_force-09a3691aa8e9d129)
+
+running 4 tests
+test tier_off_sets_no_env_vars ... ok
+test tier_env_sets_safe_formatting_vars ... ok
+test wrap_never_changes_the_command_in_normal ... ok
+test wrap_never_changes_the_command_in_ultra ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_focus.rs (target/debug/deps/test_focus-f77bb955bd287685)
+
+running 9 tests
+test banner_adhd_keeps_degraded_warning_high ... ok
+test adhd_text_is_lang_selected ... ok
+test banner_adhd_leads_with_next_action ... ok
+test banner_adhd_without_steps_still_names_an_action ... ok
+test default_is_off ... ok
+test banner_off_keeps_stats_first ... ok
+test off_emits_nothing ... ok
+test from_str_accepts_aliases_and_case ... ok
+test adhd_text_carries_all_ten_rules ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_fs.rs (target/debug/deps/test_fs-f9a209eccbdfd14d)
+
+running 5 tests
+test env_strips_high_noise_vars ... ok
+test cat_log_file_keeps_tail ... ok
+test cat_non_log_keeps_head ... ok
+test tail_command_keeps_tail ... ok
+test find_truncates_to_config_limit ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_generic_fallback.rs (target/debug/deps/test_generic_fallback-8bb1e012b73a2def)
+
+running 2 tests
+test normal_is_the_lossless_pass ... ok
+test ultra_is_head_failures_and_tail_with_gaps_marked ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_git.rs (target/debug/deps/test_git-cf6d4d9590b838ed)
+
+running 3 tests
+test groups_many_modified_files ... ok
+test git_log_truncates_to_config_limit ... ok
+test git_diff_uses_diff_limit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_git_blame.rs (target/debug/deps/test_git_blame-51e8610f92bc8b28)
+
+running 2 tests
+test git_blame_ultra_is_the_summary_of_the_input ... ok
+test git_blame_of_this_repository_is_summarised_in_ultra ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_git_diff_layout.rs (target/debug/deps/test_git_diff_layout-73ecda54e358f23a)
+
+running 3 tests
+test a_plain_modification_round_trips_with_the_pair_restored ... ok
+test every_diff_row_of_the_case_table_round_trips ... ok
+test a_real_diff_of_this_repository_round_trips ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/test_grouping.rs (target/debug/deps/test_grouping-1be036cfe236db7b)
+
+running 3 tests
+test groups_many_files_in_same_dir ... ok
+test keeps_files_below_threshold ... ok
+test mixes_grouped_and_ungrouped ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_handler_stats.rs (target/debug/deps/test_handler_stats-36b863d842dc635e)
+
+running 5 tests
+test rows_sorted_by_call_count_desc ... ok
+test savings_pct_renders_in_table ... ok
+test format_table_lists_under_and_over_performers ... ok
+test missing_file_loads_as_empty_stats ... ok
+test accumulates_across_simulated_sessions ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_hook_scripts.rs (target/debug/deps/test_hook_scripts-4fc555a70fc4a45f)
+
+running 8 tests
+test no_hook_script_runs_python ... ok
+test posttooluse_real_binary_records_the_read ... ok
+test subagent_stop_real_binary_releases_a_slot_and_records_the_message ... ok
+test pretooluse_real_binary_wraps_bash_with_shell_quoting ... ok
+test statusline_real_binary_renders_the_session ... ok
+test copilot_hooks_real_binary_wrap_and_record_under_copilot_state ... ok
+test hook_scripts_delegate_stdin_to_the_binary ... ok
+test session_start_warns_only_when_settings_lost_the_hooks ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/test_hosts_buddy.rs (target/debug/deps/test_hosts_buddy-625630a0d19eb49a)
+
+running 8 tests
+Python 3.8.10
+Python 3.8.10
+test materialize_writes_tree_version_and_exec_shims ... ok
+Python 3.8.10
+Python 3.8.10
+Python 3.8.10
+Python 3.8.10
+Python 3.8.10
+test install_adopts_existing_statusline_into_chain_and_restores_it ... ok
+test install_is_idempotent_and_core_hooks_survive_buddy_presence ... ok
+test uninstall_restores_adopted_statusline ... ok
+test install_registers_buddy_hooks_and_statusline_when_absent ... ok
+test buddy_command_follows_lang ... ok
+test buddy_off_strips_entries_and_statusline ... ok
+test uninstall_removes_buddy_registration ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/test_hosts_claude_code.rs (target/debug/deps/test_hosts_claude_code-8feeeaf878d59407)
+
+running 18 tests
+test claude_code_capabilities_include_budget_hard ... ok
+test claude_code_injects_focus_block_after_persona ... ok
+test claude_code_install_is_idempotent_for_new_hooks ... ok
+test claude_code_injects_focus_block_with_persona_off ... ok
+test claude_code_install_is_idempotent_no_duplicate_pretooluse ... ok
+test claude_code_install_needs_no_external_program ... ok
+test claude_code_install_migrates_legacy_top_level_hooks ... ok
+test claude_code_install_pretooluse_matcher_covers_read_grep_glob_agent_task ... ok
+test claude_code_install_registers_subagent_stop_and_no_compact_hooks ... ok
+test claude_code_install_writes_hooks_into_hooks_object_not_top_level ... ok
+test claude_code_install_upgrades_old_bash_only_matcher_in_place ... ok
+test claude_code_install_writes_squeez_slash_command ... ok
+test claude_code_uninstall_removes_legacy_top_level_hooks ... ok
+test claude_code_uninstall_removes_subagent_stop ... ok
+test claude_code_writes_nothing_when_squeez_and_persona_and_focus_are_off ... ok
+test claude_code_writes_the_teach_line_when_persona_and_focus_are_off ... ok
+test install_keeps_foreign_hook_sharing_a_retired_group ... ok
+test install_removes_retired_compact_hooks_and_keeps_foreign_ones ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/test_hosts_codex.rs (target/debug/deps/test_hosts_codex-016eb4f29604bbe8)
+
+running 18 tests
+test codex_capabilities_bash_wrap_session_mem_soft_budget ... ok
+test codex_data_dir_under_home_codex_squeez ... ok
+test codex_install_heals_prior_bare_path_command ... ok
+Python 3.8.10
+Python 3.8.10
+Python 3.8.10
+Python 3.8.10
+test codex_inject_memory_preserves_existing_content ... ok
+test codex_inject_memory_writes_block_with_soft_budget_hints ... ok
+test codex_inject_memory_idempotent ... ok
+Python 3.8.10
+test codex_posttooluse_is_silent_on_success ... ok
+test codex_pretooluse_emits_current_hookspecificoutput_shape ... ok
+test codex_posttooluse_records_the_result_in_codex_state ... ok
+test codex_pretooluse_ignores_non_shell_tool ... ok
+test codex_pretooluse_strips_no_squeez_marker ... ok
+test codex_install_idempotent_no_dup_entries ... ok
+test codex_install_preserves_existing_hooks_json_keys ... ok
+test codex_install_registers_bash_prefixed_command ... ok
+test codex_install_writes_hooks_and_patches_hooks_json ... ok
+test codex_pretooluse_strips_no_squeez_with_extra_space ... ok
+test codex_session_start_wraps_context_when_present ... ok
+test codex_uninstall_removes_hooks_and_strips_memory_block ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/test_hosts_copilot.rs (target/debug/deps/test_hosts_copilot-cd2b87fad9e5eec5)
+
+running 4 tests
+test copilot_install_moves_legacy_top_level_entries ... ok
+test copilot_install_quotes_the_script_path ... ok
+test copilot_uninstall_removes_nested_and_legacy_entries ... ok
+test copilot_install_registers_hooks_under_the_hooks_key ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_hosts_gemini.rs (target/debug/deps/test_hosts_gemini-b15c6a83f3869ebd)
+
+running 12 tests
+test gemini_capabilities_bash_wrap_session_mem_soft_budget ... ok
+Python 3.8.10
+Python 3.8.10
+Python 3.8.10
+Python 3.8.10
+test gemini_after_tool_records_the_result_in_gemini_state ... ok
+test gemini_before_tool_strips_no_squeez_marker ... ok
+test gemini_before_tool_strips_no_squeez_with_extra_space ... ok
+test gemini_data_dir_under_home_gemini_squeez ... ok
+test gemini_inject_memory_is_idempotent ... ok
+test gemini_inject_memory_preserves_existing_content ... ok
+test gemini_inject_memory_writes_marker_block_with_soft_budget_hint ... ok
+test gemini_install_is_idempotent_no_duplicate_entries ... ok
+test gemini_install_writes_hook_scripts_and_patches_settings ... ok
+test gemini_uninstall_removes_hooks_and_strips_memory_block ... ok
+test gemini_install_preserves_existing_settings ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_hosts_memory_golden.rs (target/debug/deps/test_hosts_memory_golden-38519561a820f4a7)
+
+running 1 test
+test every_host_writes_the_golden_memory_block ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/test_hosts_opencode.rs (target/debug/deps/test_hosts_opencode-0727b63445e6808e)
+
+running 9 tests
+test opencode_capabilities_full_parity ... ok
+test opencode_data_dir_is_outside_the_watched_config_tree ... ok
+test opencode_inject_memory_preserves_existing_content ... ok
+test opencode_inject_memory_is_idempotent ... ok
+test opencode_inject_memory_writes_marker_block ... ok
+test opencode_migrate_moves_the_legacy_store_out_of_the_config_tree ... ok
+test opencode_install_drops_plugin_file ... ok
+test opencode_uninstall_strips_marker_block_and_removes_plugin ... ok
+test opencode_plugin_wrapper_follows_the_shell ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/test_hosts_pi.rs (target/debug/deps/test_hosts_pi-46357fe72f6cb9bb)
+
+running 9 tests
+test pi_capabilities_bash_wrap_session_mem_budget_hard ... ok
+test pi_data_dir_under_home_pi_agent_squeez ... ok
+test pi_inject_memory_is_idempotent ... ok
+test pi_inject_memory_preserves_frontmatter ... ok
+test pi_inject_memory_writes_marker_block ... ok
+test pi_install_writes_extension_and_skill ... ok
+test pi_is_installed_when_pi_agent_dir_exists ... ok
+test pi_install_is_idempotent ... ok
+test pi_uninstall_removes_extension_and_skill ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/test_hosts_registry.rs (target/debug/deps/test_hosts_registry-5068c92c77ce77fb)
+
+running 8 tests
+test all_hosts_expose_bash_wrap_and_session_mem ... ok
+test all_host_names_are_distinct ... ok
+test claude_copilot_opencode_pi_expose_budget_hard ... ok
+test find_known_slugs ... ok
+test data_dirs_are_distinct ... ok
+test find_unknown_slug_returns_none ... ok
+test gemini_and_codex_expose_budget_soft ... ok
+test registry_contains_seven_adapters ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_hosts_windows_paths.rs (target/debug/deps/test_hosts_windows_paths-a0fefb66c0b681f1)
+
+running 18 tests
+test a_shared_entrys_matcher_is_left_alone ... ok
+test a_broken_windows_buddy_shim_heals_rather_than_persisting ... ok
+test buddy_is_detected_through_backslash_separators ... ok
+test broken_windows_registration_heals_instead_of_persisting ... ok
+test buddy_upgrade_appends_when_absent_and_is_idempotent ... ok
+test buddy_upgrade_preserves_its_matcher ... ok
+test hook_entry_still_carries_matcher_first ... ok
+test normalize_sep_rewrites_every_separator ... ok
+test shell_arg_is_quoted_and_forward_slashed ... ok
+test shell_arg_survives_a_username_with_a_space ... ok
+test upgrade_appends_when_nothing_is_registered ... ok
+test the_buddy_shim_is_not_mistaken_for_the_core_hook_of_the_same_name ... ok
+test upgrade_is_idempotent ... ok
+test upgrade_matches_on_the_script_not_just_on_squeez ... ok
+test upgrade_leaves_foreign_hooks_alone ... ok
+test windows_buddy_entry_is_not_re_added ... ok
+test upgrade_rewrites_the_matched_hook_not_the_first_one ... ok
+test windows_buddy_entry_is_stripped_on_uninstall ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_idle_guard.rs (target/debug/deps/test_idle_guard-e93182394acc8af8)
+
+running 5 tests
+test json_roundtrip_from_old_context_defaults_to_zero ... ok
+test no_warning_when_recently_active ... ok
+test no_warning_on_fresh_session ... ok
+test warning_condition_met_when_idle_exceeds_threshold ... ok
+test json_roundtrip_preserves_last_activity_ts ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_image_diet.rs (target/debug/deps/test_image_diet-0cbc7a918ff960bd)
+
+running 1 test
+test oversized_mcp_screenshot_is_downscaled_and_original_kept ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_init.rs (target/debug/deps/test_init-87e5572390c569b1)
+
+running 13 tests
+test host_session_is_read_from_a_claude_code_session_start_payload ... ok
+test init_args_take_the_host_session_from_flags ... ok
+test copy_loaded_in_the_current_session_is_saved ... ok
+test test_init_creates_current_json ... ok
+test test_init_no_prior_session_no_crash ... ok
+test test_init_returns_zero ... ok
+test copy_loaded_before_session_start_cannot_undo_it ... ok
+test session_start_resets_the_previous_sessions_counters ... ok
+test test_init_finalizes_prior_session_to_memory ... ok
+test finalize_counts_only_events_of_its_own_session ... ok
+test test_init_empty_session_log_no_panic ... ok
+test test_init_double_init_replaces_session ... ok
+test host_session_is_recorded_and_carried_into_the_summary ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_init_md_untouched.rs (target/debug/deps/test_init_md_untouched-2832c51975d8e34b)
+
+running 1 test
+test init_leaves_markdown_fixture_byte_identical ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_intensity.rs (target/debug/deps/test_intensity-535a5bc49f31bee9)
+
+running 6 tests
+test deprecated_context_pressure_keys_still_load_and_do_nothing ... ok
+test ultra_scales_caps_and_normal_keeps_them ... ok
+test context_usage_never_changes_the_level ... ok
+test mode_is_read_from_config ... ok
+test mode_defaults_to_normal ... ok
+test legacy_lite_and_full_parse_as_normal ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_journal_layout.rs (target/debug/deps/test_journal_layout-de2247d73ac760b5)
+
+running 3 tests
+test a_real_journalctl_of_this_machine_round_trips ... ok
+test the_sample_normal_is_factored_and_round_trips ... ok
+test every_journal_row_of_the_case_table_round_trips ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/test_json_util.rs (target/debug/deps/test_json_util-f9be4587120cb40a)
+
+running 17 tests
+test test_escape_str_carriage_return_is_preserved_not_dropped ... ok
+test test_escape_str_all_named_escapes ... ok
+test test_escape_str_tab ... ok
+test test_escape_str_other_control_chars_use_u_escape ... ok
+test test_escape_str_leaves_printable_and_unicode_alone ... ok
+test test_escape_str_quotes_and_newlines ... ok
+test test_escape_then_extract_is_a_fixed_point ... ok
+test test_escaped_control_chars_reparse_as_json ... ok
+test test_extract_str_array_basic ... ok
+test test_extract_str_basic ... ok
+test test_extract_str_array_empty ... ok
+test test_extract_str_missing_key ... ok
+test test_extract_u64_missing ... ok
+test test_str_array_serialization ... ok
+test test_extractors_decode_escapes ... ok
+test test_extract_u64_basic ... ok
+test test_str_array_empty ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_loop_nudges.rs (target/debug/deps/test_loop_nudges-eb4ad2a426873302)
+
+running 7 tests
+test loop_warning_contains_command_name ... ok
+test loop_warning_fires_at_2x_threshold ... ok
+test loop_warning_fires_only_once ... ok
+test no_loop_warning_below_2x_threshold ... ok
+test no_sleep_no_poll_nudge ... ok
+test sleep_poll_nudge_fires_on_second_sleep ... ok
+test sleep_poll_nudge_fires_only_once ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_ls_layout.rs (target/debug/deps/test_ls_layout-26ecca505fb1d303)
+
+running 3 tests
+test the_sample_round_trips_exactly ... ok
+test every_ls_row_of_the_case_table_round_trips ... ok
+test real_listings_of_this_machine_round_trip ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/test_markdown_viewer.rs (target/debug/deps/test_markdown_viewer-0f00e2efcfebe813)
+
+running 2 tests
+test markdown_prose_is_not_compressed_in_the_viewer ... ok
+test cat_markdown_output_equals_identical_text_output ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_marker_allowlist.rs (target/debug/deps/test_marker_allowlist-abf634a7ad4cf414)
+
+running 1 test
+test representative_calls_emit_only_allowlisted_squeez_text ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/test_mcp_server.rs (target/debug/deps/test_mcp_server-71e3b486450ca72d)
+
+running 11 tests
+test initialize_returns_server_info ... ok
+test ping_returns_empty_result ... ok
+test string_id_is_echoed_back_quoted ... ok
+test tools_call_unknown_tool_returns_error ... ok
+test tools_call_recent_calls_returns_text_block ... ok
+test unknown_method_returns_error_minus_32601 ... ok
+test tools_call_protocol_returns_payload_text ... ok
+test session_efficiency_exposes_overhead_tokens ... ok
+test tools_list_advertises_six_tools ... ok
+test retrieve_response_with_control_chars_is_valid_json ... ok
+test session_summary_tool_works ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_memory.rs (target/debug/deps/test_memory-e652c80f029bef14)
+
+running 6 tests
+test test_display_line_format ... ok
+test test_summary_jsonl_roundtrip ... ok
+test test_read_last_n_empty_dir ... ok
+test summary_host_fields_round_trip_and_stay_absent_when_empty ... ok
+test test_write_and_read_last_n ... ok
+test test_prune_old_removes_stale ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_memory_file_warn.rs (target/debug/deps/test_memory_file_warn-3e20d5cb62ecd500)
+
+running 15 tests
+test claude_code_no_warn_when_file_under_threshold ... ok
+test claude_code_no_warn_when_limit_is_zero ... ok
+test claude_code_warns_when_file_exceeds_threshold ... ok
+test codex_no_warn_when_file_under_threshold ... ok
+test codex_no_warn_when_limit_is_zero ... ok
+test codex_warns_when_file_exceeds_threshold ... ok
+test copilot_no_warn_when_file_under_threshold ... ok
+test copilot_warns_when_file_exceeds_threshold ... ok
+test copilot_no_warn_when_limit_is_zero ... ok
+test gemini_no_warn_when_file_under_threshold ... ok
+test gemini_no_warn_when_limit_is_zero ... ok
+test gemini_warns_when_file_exceeds_threshold ... ok
+test opencode_no_warn_when_file_under_threshold ... ok
+test opencode_no_warn_when_limit_is_zero ... ok
+test opencode_warns_when_file_exceeds_threshold ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/test_memory_fixes.rs (target/debug/deps/test_memory_fixes-e19080271939b306)
+
+running 11 tests
+test test_mcp_handle_request_basic ... ok
+test test_prune_old_empty_file ... ok
+test test_read_last_n_empty_file ... ok
+test test_extract_file_paths_cap_at_100 ... ok
+test test_read_last_n_missing_file ... ok
+test test_read_last_n_zero ... ok
+test test_prune_old_removes_old_entries ... ok
+test test_read_last_n_fewer_than_n ... ok
+test test_prune_old_keeps_all_when_recent ... ok
+test test_session_detail_no_duplicate_files ... ok
+test test_read_last_n_returns_most_recent ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_memory_structured.rs (target/debug/deps/test_memory_structured-45e87a2aefafddae)
+
+running 10 tests
+test test_display_line_shows_pending ... ok
+test test_file_history_finds_touched_file ... ok
+test test_search_history_no_match ... ok
+test test_old_jsonl_without_structured_fields_loads_with_defaults ... ok
+test test_search_history_finds_match ... ok
+test test_structured_fields_roundtrip_jsonl ... ok
+test test_learned_populated_from_errors_and_git ... ok
+test test_completed_populated_on_test_ok ... ok
+test test_next_steps_populated_on_test_failed ... ok
+test test_investigated_populated_from_files ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_network.rs (target/debug/deps/test_network-a157a7ad22eed704)
+
+running 7 tests
+test curl_keeps_status_and_body ... ok
+test graphql_error_extracts_message ... ok
+test html_doctype_lowercase_detected ... ok
+test html_response_strips_tags_preserves_text ... ok
+test non_html_json_response_unchanged ... ok
+test strip_tags_from_line_removes_attributes ... ok
+test html_response_truncated_to_30_text_lines ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_next_build.rs (target/debug/deps/test_next_build-b8706c1b7698eb8e)
+
+running 2 tests
+test keeps_errors ... ok
+test drops_telemetry_and_progress_keeps_route_table ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_normal_mode.rs (target/debug/deps/test_normal_mode-630a81dff48fcc0a)
+
+running 5 tests
+test fourteen_thousand_line_diff_is_sent_in_full_by_the_filter ... ok
+test fourteen_thousand_line_diff_is_sent_in_full_through_the_binary ... ok
+test normal_output_is_never_larger_than_the_input ... ok
+test normal_emits_no_truncation_grouping_or_relevance_tags ... ok
+test normal_is_lossless_on_every_fixture ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+
+     Running tests/test_nudge.rs (target/debug/deps/test_nudge-46c37da6c2367130)
+
+running 7 tests
+test file_mod_nudge_triggers_only_on_writes ... ok
+test cmd_repeat_nudge_triggers_for_expensive_cmds_only ... ok
+test legacy_context_without_nudge_fields_still_loads ... ok
+test nudge_thresholds_respect_config_overrides ... ok
+test nudge_fires_after_reload_when_threshold_crossed ... ok
+test nudge_counters_round_trip_via_json ... ok
+test nudge_does_not_repeat_after_reload ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_package_mgr.rs (target/debug/deps/test_package_mgr-3f934367bdded15d)
+
+running 2 tests
+test removes_deprecation_warnings ... ok
+test npm_audit_truncated ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_persona.rs (target/debug/deps/test_persona-774f10d9cc9ecd19)
+
+running 6 tests
+test from_str_case_insensitive ... ok
+test from_str_unknown_falls_back_to_default ... ok
+test full_text_contains_caveman ... ok
+test lite_text_is_shorter_than_full ... ok
+test ultra_text_contains_ultra_marker ... ok
+test off_text_is_empty ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_pip_list_layout.rs (target/debug/deps/test_pip_list_layout-6828d3e0acacd299)
+
+running 5 tests
+test the_entry_sample_round_trips ... ok
+test the_dashes_line_goes_exactly_when_the_rows_imply_it ... ok
+test normal_is_the_input_with_the_dashes_removed_and_the_spaces_collapsed ... ok
+test every_pip_row_of_the_case_table_round_trips ... ok
+test a_real_pip_list_of_this_machine_round_trips ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+
+     Running tests/test_plan_mode.rs (target/debug/deps/test_plan_mode-4c7e646f69535dce)
+
+running 6 tests
+test plan_mode_passthrough_default_true ... ok
+test plan_mode_passthrough_does_not_affect_other_fields ... ok
+test plan_mode_passthrough_parses_false ... ok
+test plan_mode_passthrough_parses_true ... ok
+test plan_mode_env_var_causes_passthrough ... ok
+test plan_mode_disabled_in_config_still_compresses ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_playwright.rs (target/debug/deps/test_playwright-8ec2795d81f09d63)
+
+running 2 tests
+test drops_trace_artefact_paths ... ok
+test drops_passing_keeps_failures_and_summary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_prune.rs (target/debug/deps/test_prune-b10edd6e53358644)
+
+running 3 tests
+test prune_subcommand_is_a_noop_on_an_empty_store ... ok
+test unknown_subcommand_banner_no_longer_treats_prune_as_unknown ... ok
+test prune_subcommand_is_dispatched_and_removes_only_expired_blobs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_repo_memory.rs (target/debug/deps/test_repo_memory-b1fd6aeaf707351d)
+
+running 1 test
+test only_this_repo_newest_first_with_other_hosts_labelled ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_retrieve_cli.rs (target/debug/deps/test_retrieve_cli-2eaf0f7976a2112c)
+
+running 5 tests
+test retrieve_of_unknown_key_fails_with_a_reason ... ok
+test bypassed_retrieval_prints_no_squeez_header ... ok
+test stash_search_finds_a_lost_key_by_words ... ok
+test retrieve_prints_the_stored_original_verbatim ... ok
+test wrapped_retrieve_is_not_compressed_again ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_rewrite_biome.rs (target/debug/deps/test_rewrite_biome-50c414a885833df0)
+
+running 5 tests
+test unknown_shape_falls_back_to_the_generic_renderer ... ok
+test matches_biome_check_and_lint_only ... ok
+test clean_run_is_one_line_in_ultra ... ok
+test normal_lists_each_violation_with_its_location_rule_and_message ... ok
+test lint_run_golden_and_oracles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_bundle_install.rs (target/debug/deps/test_rewrite_bundle_install-8fbfe1a7dd27134e)
+
+running 5 tests
+test garbage_and_unknown_shapes_fall_back_to_generic ... ok
+test synthetic_gem_not_found_keeps_the_gem_and_the_message ... ok
+test the_family_matches_only_bundle_install ... ok
+test synthetic_native_extension_failure_keeps_the_gem_and_its_message ... ok
+test bench_fixture_success_is_one_line_in_ultra ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_cargo_build.rs (target/debug/deps/test_rewrite_cargo_build-2e7232b2ca39ef31)
+
+running 17 tests
+test a_failure_with_a_finished_line_still_parses ... ok
+test the_family_matches_build_check_and_clippy_only ... ok
+test the_arrow_of_a_diagnostic_is_read_at_any_indentation ... ok
+test type_error_keeps_the_code_frame_and_its_labels_intact_in_normal ... ok
+test clippy_warnings_normal_keeps_each_help_and_note_block_verbatim ... ok
+test up_to_date_build_is_one_line_in_ultra ... ok
+test successful_build_keeps_the_local_crates_and_its_progress ... ok
+test filter_compress_uses_the_family_in_both_levels ... ok
+test a_real_build_warning_names_its_lint_in_ultra ... ok
+test type_error_ultra_is_the_summary_then_one_line_per_error ... ok
+test every_warning_is_in_the_facts_by_lint_and_location ... ok
+test type_error_golden_and_oracles ... ok
+test warnings_without_a_lint_note_join_the_lint_of_the_same_message ... ok
+test a_real_clippy_run_with_deny_warnings_keeps_each_error_in_ultra ... ok
+test clippy_warnings_golden_grouped_by_file_in_compiler_order ... ok
+test unknown_shapes_fall_back_to_the_generic_renderer ... ok
+test bench_fixture_golden_folds_registry_crates_and_groups_by_file ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_rewrite_cargo_test.rs (target/debug/deps/test_rewrite_cargo_test-8d871004ce1d7ab5)
+
+running 11 tests
+test the_family_matches_only_cargo_test ... ok
+test failing_run_ultra_is_the_spec_form_and_keeps_the_ignored_count ... ok
+test compile_error_before_the_tests_falls_back_to_the_generic_path ... ok
+test passing_run_is_one_line_in_ultra ... ok
+test filter_compress_uses_the_family_in_both_levels ... ok
+test failing_run_golden_and_oracles ... ok
+test several_suites_golden_and_totals ... ok
+test multi_crate_build_golden_lists_every_compiled_crate ... ok
+test unparsable_output_falls_back_without_panicking ... ok
+test the_minutes_and_printed_line_rows_keep_their_facts ... ok
+test the_real_full_run_parses_every_suite_and_keeps_its_printed_lines ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/test_rewrite_cat_view.rs (target/debug/deps/test_rewrite_cat_view-2d6696b17d1bfefc)
+
+running 4 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test normal_is_the_file_verbatim ... ok
+test ultra_view_keeps_the_head_the_outline_and_the_tail ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/test_rewrite_curl.rs (target/debug/deps/test_rewrite_curl-fb536896ee6d75cc)
+
+running 4 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test the_error_page_keeps_its_status_line_in_normal ... ok
+test the_json_capture_reports_its_status_size_and_shape ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/test_rewrite_docker_build.rs (target/debug/deps/test_rewrite_docker_build-394dae1cfbae4add)
+
+running 6 tests
+test garbage_and_unknown_shapes_fall_back_to_generic ... ok
+test the_family_matches_only_docker_build ... ok
+test normal_and_ultra_helpers_agree_with_the_render ... ok
+test success_is_one_line_in_ultra_and_keeps_the_run_output_in_normal ... ok
+test failed_plain_run_names_the_dockerfile_line ... ok
+test failed_run_step_keeps_the_error_and_the_location_in_ultra ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_docker_table.rs (target/debug/deps/test_rewrite_docker_table-0c5066b0f40647f9)
+
+running 10 tests
+test garbage_is_not_a_table ... ok
+test a_short_row_keeps_the_table_raw ... ok
+test ultra_for_images_is_the_count_then_repository_and_size ... ok
+test ultra_counts_the_rows_and_lists_each_one ... ok
+test golden_and_oracles_on_every_fixture ... ok
+test docker_volume_ls_normal_is_the_tab_layout ... ok
+test docker_volume_ls_lists_every_named_volume_and_counts_the_anonymous_ones ... ok
+test ultra_cells_are_the_normal_cells_on_a_row_with_wide_characters ... ok
+test a_docker_ps_all_count_names_the_running_and_the_other_states ... ok
+test ultra_cuts_a_row_with_cjk_text_by_display_width ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_rewrite_dpkg.rs (target/debug/deps/test_rewrite_dpkg-1701d708dd579904)
+
+running 6 tests
+test the_legend_is_fixed_and_a_listing_with_no_rows_is_not_this_layout ... ok
+test dpkg_query_list_is_the_same_family_and_dpkg_status_is_not ... ok
+test ultra_keeps_the_counts_and_the_installed_packages_and_is_never_larger_than_normal ... ok
+test every_dpkg_row_has_its_oracles_and_its_normal_undoes_to_the_original ... ok
+test the_entry_sample_is_the_entry_byte_for_byte_in_both_modes ... ok
+test the_whole_machine_listing_is_lossless_in_normal_and_summarised_in_ultra ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/test_rewrite_dsl_pack.rs (target/debug/deps/test_rewrite_dsl_pack-3a96b8eef2193d61)
+
+running 2 tests
+test normal_is_verbatim_and_the_rule_shortens_only_ultra ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/test_rewrite_du_df.rs (target/debug/deps/test_rewrite_du_df-047106ce6caebb9c)
+
+running 13 tests
+test a_dash_percent_cell_is_a_percent_cell ... ok
+test an_empty_df_output_prints_nothing ... ok
+test a_line_of_another_shape_is_not_parsed ... ok
+test du_normal_keeps_every_entry_in_order_with_the_tab_as_a_space ... ok
+test a_df_name_on_its_own_line_passes_through_verbatim ... ok
+test du_ultra_counts_the_entries_then_the_fifteen_largest ... ok
+test df_ultra_is_parsed_with_the_decimal_comma_locale ... ok
+test df_ultra_ranks_by_size_and_keeps_the_mount_and_use ... ok
+test golden_and_oracles_on_every_fixture ... ok
+test every_df_row_is_the_collapsed_original_and_undoes_to_its_cells ... ok
+test the_sample_normal_is_the_169_byte_block_of_the_entry ... ok
+test every_df_row_keeps_every_fact_in_normal ... ok
+test df_inodes_type_and_output_fields_give_the_same_filesystems_summary ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/test_rewrite_env_listing.rs (target/debug/deps/test_rewrite_env_listing-8aa73a11a2db95a1)
+
+running 8 tests
+test garbage_is_not_a_listing ... ok
+test normal_is_the_capture_verbatim_values_included ... ok
+test ultra_is_one_line_of_keys_with_no_value_in_it ... ok
+test golden_and_oracles ... ok
+test undoing_the_layout_gives_back_the_real_env_of_this_machine ... ok
+test a_real_path_without_repeats_gets_no_note_line ... ok
+test a_repeated_path_gets_the_note_line_above_the_rewritten_path ... ok
+test undoing_the_layout_gives_back_the_original_on_the_sample_and_every_edge_row ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_rewrite_eslint.rs (target/debug/deps/test_rewrite_eslint-13aa3d563be40877)
+
+running 6 tests
+test clean_run_renders_nothing ... ok
+test matches_eslint_commands_only ... ok
+test unknown_shape_falls_back_to_the_generic_renderer ... ok
+test normal_keeps_every_violation_as_line_col_rule_message ... ok
+test ultra_is_the_counts_then_violations_grouped_by_rule ... ok
+test stylish_run_golden_and_oracles ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_find_paths.rs (target/debug/deps/test_rewrite_find_paths-222ebc49402be3aa)
+
+running 6 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test a_find_error_is_not_a_listing ... ok
+test normal_keeps_every_path_under_its_directory_heading ... ok
+test ultra_counts_paths_then_thirty_then_the_busiest_directories ... ok
+test ultra_ships_normal_when_the_counted_form_is_no_smaller ... ok
+test golden_and_oracles_on_every_fixture ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_rewrite_git_blame.rs (target/debug/deps/test_rewrite_git_blame-3acdd4028571feca)
+
+running 5 tests
+test only_the_default_blame_is_this_layout ... ok
+test golden_and_oracles_on_the_real_blame ... ok
+test the_normal_undoes_to_the_original_on_every_blame_row_and_the_real_blame ... ok
+test a_new_header_comes_when_the_commit_author_date_or_zone_changes ... ok
+test the_ultra_keeps_the_line_count_the_authors_and_their_days_on_the_sample_and_the_real_blame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/test_rewrite_git_diff.rs (target/debug/deps/test_rewrite_git_diff-6b145eb002dc84fd)
+
+running 12 tests
+test rename_is_shown_as_old_arrow_new ... ok
+test garbage_falls_back_to_the_generic_renderer ... ok
+test hunks_and_files_keep_their_order_in_normal ... ok
+test ultra_gives_a_stat_line_per_file_and_hunks_only_for_small_files ... ok
+test ultra_of_a_real_commit_keeps_its_hash_subject_and_every_file_count_and_cuts_the_hunks ... ok
+test normal_has_the_log_header_and_ultra_is_the_hash_subject_and_one_line_per_file ... ok
+test the_tag_header_is_kept_verbatim_in_normal ... ok
+test a_patch_log_ultra_is_the_commit_and_the_per_file_counts ... ok
+test undoing_the_normal_layout_gives_back_every_git_show_row_and_the_real_capture ... ok
+test ultra_shows_a_mode_change_and_does_not_read_it_as_no_change ... ok
+test the_large_single_file_diff_is_lossless_in_normal_and_under_five_percent_in_ultra ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/test_rewrite_git_log.rs (target/debug/deps/test_rewrite_git_log-674c4edf615f75c8)
+
+running 13 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test weekday_of_matches_the_known_days ... ok
+test the_default_case_is_a_header_and_one_row_per_commit_in_ultra_and_a_long_history_is_capped ... ok
+test the_commit_order_is_preserved_in_normal ... ok
+test undoing_the_layout_gives_back_a_real_log_of_200_commits_of_this_repo ... ok
+test undoing_the_layout_gives_back_a_live_git_log_of_200_commits_of_this_repo ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+test one_commit_beyond_the_cap_is_the_singular_count ... ok
+test a_thirty_commit_log_counts_all_commits_and_lists_the_newest_twenty ... ok
+test the_sample_has_its_two_pairs_with_ids_and_its_ultra_lines ... ok
+test the_layout_with_ids_is_undone_on_every_gitlog13_row ... ok
+test undoing_the_layout_gives_back_the_sample_and_every_layout_edge_row ... ok
+test ultra_is_the_commit_count_and_one_row_per_commit_on_every_medium_row ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/test_rewrite_git_ops.rs (target/debug/deps/test_rewrite_git_ops-92db8527c0818859)
+
+running 6 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test normal_keeps_the_failure_text_verbatim ... ok
+test failures_keep_the_id_location_and_message_in_ultra ... ok
+test success_lines_match_the_spec_forms ... ok
+test successes_are_exactly_one_line_in_ultra ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_git_refs.rs (target/debug/deps/test_rewrite_git_refs-2e0a6fcd48bae93d)
+
+running 9 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test empty_listings_are_empty_in_both_levels ... ok
+test a_long_listing_is_summarised_in_ultra ... ok
+test small_listings_are_never_made_larger_than_the_raw_output ... ok
+test mutating_branch_commands_are_not_this_family ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+test facts_are_the_same_on_the_raw_and_the_normal_listing ... ok
+test every_branch_listing_undoes_to_its_original_and_only_the_padding_is_removed ... ok
+test the_sample_normal_is_the_block_of_entry_12 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/test_rewrite_git_status.rs (target/debug/deps/test_rewrite_git_status-75e5bef548cbacb3)
+
+running 6 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test normal_drops_the_hint_lines_and_keeps_every_entry ... ok
+test diverged_state_counts_are_in_the_ultra_header ... ok
+test conflict_states_keep_the_codes_and_paths_in_ultra ... ok
+test clean_and_one_commit_states_are_exactly_one_line_in_ultra ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_rewrite_go_test.rs (target/debug/deps/test_rewrite_go_test-e4119025373a7751)
+
+running 11 tests
+test synthetic_text_mixed_normal_keeps_the_failing_package_verbatim ... ok
+test synthetic_matches_go_test_only ... ok
+test synthetic_text_mixed_ultra_drops_the_implied_parent_and_the_skip ... ok
+test synthetic_text_verbose_ultra_drops_passing_and_skipped_names ... ok
+test synthetic_unparsable_output_falls_back_to_the_generic_path ... ok
+test synthetic_text_pass_ultra_is_one_line ... ok
+test synthetic_text_mixed_golden_and_oracles ... ok
+test synthetic_text_panic_build_golden_and_oracles ... ok
+test synthetic_json_pass_ultra_is_one_line ... ok
+test synthetic_text_verbose_golden_and_oracles ... ok
+test synthetic_json_mixed_golden_and_oracles ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_rewrite_golangci_lint.rs (target/debug/deps/test_rewrite_golangci_lint-7778db4a58534d32)
+
+running 4 tests
+test synthetic_unknown_line_falls_back_to_the_generic_renderer ... ok
+test synthetic_normal_is_the_raw_output_because_the_regrouped_form_is_longer ... ok
+test synthetic_matches_golangci_run_only ... ok
+test synthetic_issues_golden_and_oracles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_gradle_mvn.rs (target/debug/deps/test_rewrite_gradle_mvn-06ea9fce24fd54cd)
+
+running 6 tests
+test the_family_matches_gradle_and_maven_only ... ok
+test output_without_a_result_line_is_not_parsed ... ok
+test synthetic_gradle_ok_is_one_line_in_ultra ... ok
+test filter_compress_uses_the_family_in_both_levels ... ok
+test synthetic_gradle_fail_keeps_the_error_the_failed_task_and_the_tail ... ok
+test synthetic_mvn_fail_keeps_the_error_the_reason_and_the_time ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_grep.rs (target/debug/deps/test_rewrite_grep-59fdc97779dfd77d)
+
+running 6 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test normal_groups_every_match_under_its_file ... ok
+test ultra_is_one_count_line_then_one_line_per_file ... ok
+test undoing_the_marker_gives_back_today_grouped_layout_on_a_real_grep ... ok
+test golden_and_oracles ... ok
+test undoing_the_marker_gives_back_today_grouped_layout_on_every_edge_row ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/test_rewrite_jest.rs (target/debug/deps/test_rewrite_jest-4e8e4a6e38f1cb9a)
+
+running 9 tests
+test the_family_matches_only_jest_commands ... ok
+test garbage_falls_back_to_the_generic_path ... ok
+test text_run_normal_keeps_the_console_output_and_every_failure_block ... ok
+test text_run_without_passing_names_still_keeps_its_counts ... ok
+test text_run_ultra_has_the_summary_and_no_console_output ... ok
+test json_run_normal_groups_passing_titles_by_file_with_durations ... ok
+test text_run_golden_and_oracles ... ok
+test json_run_golden_and_oracles ... ok
+test json_with_console_output_before_it_keeps_that_output_verbatim ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_rewrite_json_data.rs (target/debug/deps/test_rewrite_json_data-a881ba352e36dead)
+
+running 5 tests
+test garbage_falls_back_to_the_generic_renderer ... ok
+test a_flat_array_becomes_a_toon_table_and_the_compact_one_too ... ok
+test ultra_gives_the_document_shape ... ok
+test a_nested_or_scalar_output_stays_verbatim_in_normal ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/test_rewrite_key_value.rs (target/debug/deps/test_rewrite_key_value-5b655707a4beca8f)
+
+running 5 tests
+test lscpu_with_options_is_not_this_layout ... ok
+test the_layout_undoes_to_the_keys_and_values_on_the_real_captures ... ok
+test golden_and_oracles_on_every_fixture ... ok
+test the_ultra_keeps_the_facts_the_entry_lists_on_the_sample_and_the_real_captures ... ok
+test the_layout_undoes_to_the_keys_and_values_on_the_sample_and_every_edge_row ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/test_rewrite_kubectl_get.rs (target/debug/deps/test_rewrite_kubectl_get-db3c8289a9ace4ef)
+
+running 7 tests
+test garbage_is_not_a_table ... ok
+test events_keep_the_double_spaced_message_byte_for_byte_in_normal ... ok
+test ultra_keeps_the_warning_messages_and_drops_the_normal_ones ... ok
+test ultra_lists_the_not_ready_pods_first_then_forty_then_the_rest ... ok
+test a_table_without_a_status_column_gets_the_tab_layout_and_its_items ... ok
+test golden_and_oracles_on_every_fixture ... ok
+test a_not_ready_node_is_listed_first_in_ultra ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/test_rewrite_logs_tail.rs (target/debug/deps/test_rewrite_logs_tail-b83997127b277204)
+
+running 5 tests
+test garbage_is_a_log_and_is_kept_verbatim ... ok
+test a_problem_line_in_the_tail_is_not_repeated_with_a_number ... ok
+test ultra_keeps_every_problem_line_with_its_number ... ok
+test ultra_ends_with_the_last_thirty_lines_verbatim ... ok
+test golden_and_oracles_on_every_fixture ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_rewrite_ls_listing.rs (target/debug/deps/test_rewrite_ls_listing-ab11501c0e517a6e)
+
+running 8 tests
+test garbage_is_not_a_listing ... ok
+test ultra_lists_directories_first_and_counts_the_hidden_entries ... ok
+test a_name_with_double_spaces_is_kept_byte_for_byte ... ok
+test ultra_is_one_line_on_success ... ok
+test golden_and_oracles_on_every_fixture ... ok
+test a_symlink_has_no_size_after_its_target ... ok
+test a_recursive_listing_keeps_each_directory_heading_with_its_entries ... ok
+test names_with_double_spaces_are_separated_by_something_no_name_can_hold ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/test_rewrite_lsblk.rs (target/debug/deps/test_rewrite_lsblk-b74763566c4dad58)
+
+running 5 tests
+test a_blank_middle_cell_is_not_this_layout_and_matches_lsblk_only ... ok
+test the_layout_undoes_to_the_cells_on_the_real_capture ... ok
+test golden_and_oracles_on_the_real_capture ... ok
+test the_layout_undoes_to_the_cells_on_the_sample_and_every_lsblk_edge_row ... ok
+test the_ultra_keeps_the_entry_facts_on_the_sample_and_the_real_capture ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/test_rewrite_lsof.rs (target/debug/deps/test_rewrite_lsof-012498e36304b52a)
+
+running 6 tests
+test golden_and_oracles_on_the_real_capture ... ok
+test the_normal_loses_only_the_runs_of_spaces_on_every_lsof_row_and_the_real_capture ... ok
+test the_sample_ultra_is_the_one_line_form_of_the_entry_without_listeners ... ok
+test a_listener_list_is_capped_at_ten_and_the_count_still_shows_them_all ... ok
+test the_rows_that_are_not_this_layout_are_refused_and_only_lsof_dash_i_matches ... ok
+test the_ultra_keeps_the_count_the_states_the_busiest_commands_and_the_listeners ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/test_rewrite_make_gcc.rs (target/debug/deps/test_rewrite_make_gcc-126f7d84ae40392f)
+
+running 11 tests
+test the_family_matches_make_and_the_compilers_only ... ok
+test unknown_shapes_fall_back_to_the_generic_renderer ... ok
+test cmake_style_progress_without_a_file_is_dropped_in_normal ... ok
+test gcc_error_normal_keeps_the_code_frames_verbatim ... ok
+test filter_compress_uses_the_family_in_both_levels ... ok
+test every_error_keeps_its_location_and_message_in_ultra ... ok
+test synthetic_clang_error_golden_and_oracles ... ok
+test make_success_with_warnings_keeps_the_warnings_and_the_footer_is_not_larger ... ok
+test make_failure_golden_and_oracles ... ok
+test gcc_two_warning_flags_are_grouped_by_flag_in_ultra ... ok
+test gcc_error_golden_and_oracles ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_mount_table.rs (target/debug/deps/test_rewrite_mount_table-1fcd383291c24373)
+
+running 8 tests
+test empty_output_is_not_this_layout ... ok
+test a_live_mount_undoes_the_same_way ... ok
+test the_facts_of_the_normal_layout_are_the_facts_of_the_original ... ok
+test every_mount_row_is_at_most_as_large_in_ultra_as_in_normal ... ok
+test ultra_keeps_the_counts_names_and_block_devices_on_every_layout_row ... ok
+test an_unmatched_line_keeps_the_listing_out_of_this_layout ... ok
+test the_normal_layout_undoes_to_the_original_byte_for_byte ... ok
+test the_sample_says_no_block_devices_and_the_real_capture_lists_five ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/test_rewrite_mypy.rs (target/debug/deps/test_rewrite_mypy-77ccda3151865440)
+
+running 6 tests
+test matches_mypy_commands_only ... ok
+test unknown_shape_falls_back_to_the_generic_renderer ... ok
+test clean_run_is_one_line_in_ultra ... ok
+test column_run_golden_and_oracles ... ok
+test run_without_columns_keeps_lines_only ... ok
+test notes_are_kept_in_normal_and_dropped_in_ultra ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_nextest.rs (target/debug/deps/test_rewrite_nextest-170e43852b4fdbfd)
+
+running 10 tests
+test the_family_matches_nextest_and_not_cargo_test ... ok
+test compile_error_falls_back_to_the_generic_path ... ok
+test mixed_run_normal_keeps_the_warning_and_the_captured_output ... ok
+test mixed_run_ultra_summary_counts_the_warning_and_drops_the_captured_stdout ... ok
+test no_tests_run_keeps_the_footer_in_ultra ... ok
+test passing_run_is_one_line_in_ultra ... ok
+test cancelled_run_keeps_the_cancel_note_and_the_skipped_count ... ok
+test mixed_run_no_fail_fast_golden_and_oracles ... ok
+test default_run_golden_and_oracles ... ok
+test help_text_falls_back_to_the_generic_path ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_rewrite_npm_install.rs (target/debug/deps/test_rewrite_npm_install-6c39a7698e3da21d)
+
+running 18 tests
+test garbage_and_unknown_shapes_are_not_parsed ... ok
+test npm_removed_packages_are_counted ... ok
+test npm_added_packages_summary_and_one_line_success ... ok
+test npm_up_to_date_is_one_line_with_no_changes ... ok
+test pnpm_up_to_date_is_one_line ... ok
+test npm_bad_version_failure_keeps_id_and_message ... ok
+test npm_missing_package_failure_keeps_id_and_message ... ok
+test synthetic_bun_no_changes_is_one_line ... ok
+test synthetic_bun_failure_keeps_the_message ... ok
+test synthetic_bun_success_is_one_line_with_the_direct_add ... ok
+test npm_deprecations_and_vulnerabilities_are_warn_lines_in_normal ... ok
+test pnpm_added_with_deprecation_keeps_direct_deps_and_the_version_notice ... ok
+test bench_fixture_is_not_npm_shape_so_it_falls_back_to_generic ... ok
+test synthetic_yarn_failure_keeps_the_package_and_message ... ok
+test pnpm_removed_and_added_direct_dependencies ... ok
+test synthetic_yarn_success_has_time_and_no_counts ... ok
+test the_family_matches_only_install_commands ... ok
+test pnpm_missing_package_failure_keeps_the_error_code_and_message ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_pip_install.rs (target/debug/deps/test_rewrite_pip_install-542328fc25edfb8d)
+
+running 11 tests
+test garbage_and_unknown_shapes_fall_back_to_generic ... ok
+test the_family_matches_only_install_commands ... ok
+test normal_and_ultra_helpers_agree_with_the_render ... ok
+test uv_already_installed_is_one_line ... ok
+test pip_already_satisfied_groups_by_location_and_is_one_line ... ok
+test uv_no_solution_failure_names_the_package ... ok
+test pip_no_match_failure_keeps_requirement_and_message ... ok
+test uv_pip_install_phases_are_summed_and_the_plus_lines_are_added ... ok
+test pip_bench_fixture_is_parsed_and_kept_lossless ... ok
+test uv_add_success_and_failure ... ok
+test pip_new_install_lists_downloads_and_the_added_packages ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_ps_table.rs (target/debug/deps/test_rewrite_ps_table-b831d863c3d8d009)
+
+running 10 tests
+test a_plain_ps_table_and_garbage_are_not_parsed ... ok
+test a_comma_decimal_cpu_is_read_as_a_number ... ok
+test the_command_keeps_its_double_spaces_byte_for_byte ... ok
+test ultra_counts_the_processes_then_the_top_ten_user_processes_by_cpu_with_the_command_cut ... ok
+test the_layout_undoes_to_the_original_on_a_large_real_capture ... ok
+test the_layout_undoes_to_the_original_on_a_large_real_ps_ef_capture ... ok
+test golden_and_oracles_on_every_fixture ... ok
+test the_command_cell_is_copied_byte_for_byte_with_double_spaces_and_ps_escapes ... ok
+test the_layout_undoes_to_the_original_on_the_sample_and_every_table_edge_row ... ok
+test ef_ultra_keeps_the_entry_facts_on_the_sample_and_a_real_capture ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/test_rewrite_pytest.rs (target/debug/deps/test_rewrite_pytest-aee722ad69329989)
+
+running 8 tests
+test the_family_matches_only_pytest_commands ... ok
+test mixed_run_ultra_is_the_summary_then_one_block_per_failure ... ok
+test normal_groups_passing_ids_by_file_and_keeps_parameter_ids ... ok
+test passing_run_is_one_line_in_ultra ... ok
+test quiet_output_has_no_passing_names_so_it_falls_back_to_the_generic_path ... ok
+test collection_error_is_an_error_block_with_its_file ... ok
+test stderr_capture_and_the_assertion_message_survive_in_ultra ... ok
+test mixed_run_golden_and_oracles ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_rewrite_ruff.rs (target/debug/deps/test_rewrite_ruff-175d6284893452c8)
+
+running 5 tests
+test unknown_shape_falls_back_to_the_generic_renderer ... ok
+test matches_ruff_check_only ... ok
+test clean_run_is_one_line_in_ultra ... ok
+test normal_keeps_each_violation_and_the_fixable_marker ... ok
+test full_format_golden_and_oracles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_shellcheck.rs (target/debug/deps/test_rewrite_shellcheck-fbd2fdaacc3ade0c)
+
+running 4 tests
+test unknown_shape_falls_back_to_the_generic_renderer ... ok
+test matches_shellcheck_only ... ok
+test the_code_frame_stays_intact_in_normal ... ok
+test findings_golden_and_oracles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_rewrite_sweep.rs (target/debug/deps/test_rewrite_sweep-0ae8bc8e6b89b303)
+
+running 3 tests
+test terraform_version_without_a_notice_is_one_line_in_ultra_and_the_input_in_normal ... ok
+test small_json_array_ultra_is_no_larger_than_normal ... ok
+test every_command_and_input_obeys_the_size_and_content_rules ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.13s
+
+     Running tests/test_rewrite_terraform.rs (target/debug/deps/test_rewrite_terraform-515908aabc6ea0ea)
+
+running 6 tests
+test the_mixed_plan_has_one_line_per_resource_with_its_changes ... ok
+test a_plan_with_no_changes_is_exactly_one_line_in_ultra ... ok
+test a_failed_plan_keeps_its_title_location_and_message_in_ultra ... ok
+test garbage_falls_back_to_the_generic_renderer ... ok
+test ultra_is_the_footer_and_the_addresses_by_action ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_rewrite_terraform_layouts.rs (target/debug/deps/test_rewrite_terraform_layouts-dadfbff22cb9593b)
+
+running 8 tests
+test the_forms_outside_the_list_are_not_this_layout ... ok
+test the_version_undoes_to_the_original_exactly ... ok
+test normal_rebuilds_the_facts_of_the_raw_output_on_every_plan_apply_and_destroy_row ... ok
+test ultra_is_never_larger_than_normal_on_any_terraform_row ... ok
+test ultra_keeps_the_counts_the_addresses_and_the_outputs ... ok
+test a_plan_with_a_replacement_names_it_as_requested_or_forced ... ok
+test the_framework_facts_oracle_holds_on_every_terraform_row ... ok
+test ultra_keeps_each_failure_in_full_on_every_error_row ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/test_rewrite_top_batch.rs (target/debug/deps/test_rewrite_top_batch-2933f0814ccd06be)
+
+running 7 tests
+test the_normal_layout_gives_back_the_summary_and_every_cell_and_command ... ok
+test the_busy_capture_is_capped_at_eight_processes ... ok
+test refused_frames_stay_out_of_this_layout ... ok
+test every_top_row_is_at_most_as_large_in_ultra_as_in_normal ... ok
+test ultra_keeps_the_summary_facts_and_the_busy_processes_on_every_layout_row ... ok
+test the_facts_of_the_normal_layout_are_the_facts_of_the_original ... ok
+test a_live_top_batch_capture_undoes_the_same_way ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/test_rewrite_tree_view.rs (target/debug/deps/test_rewrite_tree_view-4dca2d8b90d6c3bd)
+
+running 10 tests
+test a_listing_without_a_summary_is_not_parsed ... ok
+test ultra_shortens_a_real_tree_in_both_layouts ... ok
+test ultra_gives_directories_their_counts_and_at_most_thirty_file_names ... ok
+test golden_and_oracles_ascii ... ok
+test normal_is_the_indentation_of_each_capture ... ok
+test undoing_the_layout_gives_back_a_real_tree_of_this_repo_in_both_charsets ... ok
+test a_name_that_already_ends_in_a_slash_gets_no_second_slash ... ok
+test golden_and_oracles_unicode ... ok
+test several_roots_keep_each_entry_under_its_root ... ok
+test undoing_the_layout_gives_back_the_original_on_the_sample_and_every_edge_row ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/test_rewrite_tsc.rs (target/debug/deps/test_rewrite_tsc-6070d071d9bf6d82)
+
+running 7 tests
+test bench_fixture_with_unknown_lines_is_not_parsed ... ok
+test matches_tsc_commands_only ... ok
+test continuation_lines_stay_verbatim_in_normal ... ok
+test ultra_is_one_line_per_error_and_the_summary_is_capped ... ok
+test native_ts7_output_without_explanations_golden_and_oracles ... ok
+test clean_run_renders_nothing ... ok
+test explanations_golden_and_oracles ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_rewrite_vitest.rs (target/debug/deps/test_rewrite_vitest-d0b276d34490ba0a)
+
+running 8 tests
+test text_run_ultra_has_the_summary_and_no_console_output ... ok
+test json_run_normal_groups_passing_titles_by_file_with_durations ... ok
+test text_run_golden_and_oracles ... ok
+test text_run_normal_lists_passing_and_skipped_titles_by_file ... ok
+test garbage_falls_back_to_the_generic_path ... ok
+test passing_run_is_one_line_in_ultra ... ok
+test the_family_matches_only_vitest_commands ... ok
+test json_run_golden_and_oracles ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/test_rewrite_wget.rs (target/debug/deps/test_rewrite_wget-efaeaa7b5bedc208)
+
+running 4 tests
+test a_transfer_says_its_status_type_size_and_destination ... ok
+test garbage_falls_back_to_the_generic_renderer ... ok
+test the_minus_s_headers_give_the_status_of_the_page ... ok
+test every_capture_has_its_golden_and_its_oracles ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/test_rewrite_xcodebuild.rs (target/debug/deps/test_rewrite_xcodebuild-dbea6966dfffcc6a)
+
+running 5 tests
+test the_family_matches_xcodebuild_only ... ok
+test synthetic_compile_error_golden_and_oracles ... ok
+test filter_compress_uses_the_family_in_both_levels ... ok
+test output_without_a_result_line_is_not_parsed ... ok
+test bench_build_golden_and_oracles ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_runtime.rs (target/debug/deps/test_runtime-d0366d6d05dcacd7)
+
+running 1 test
+test node_stacktrace_drops_node_modules_frames ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_sensitive.rs (target/debug/deps/test_sensitive-5ec649d5fe91a9d3)
+
+running 10 tests
+test single_dotenv_secret_line_is_not_flagged ... ok
+test detects_aws_access_key ... ok
+test detects_github_classic_token ... ok
+test detects_slack_tokens ... ok
+test detects_dotenv_bulk_secrets ... ok
+test detects_aws_secret_access_key_assignment ... ok
+test detects_openai_style_secret_key ... ok
+test ordinary_content_is_clean ... ok
+test detects_bearer_token_header ... ok
+test no_false_positives_on_bench_fixtures ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/test_sensitive_path_warning.rs (target/debug/deps/test_sensitive_path_warning-cad59d3ca4f3693d)
+
+running 3 tests
+test ssh_key_reference_prints_no_warning ... ok
+test ordinary_command_prints_no_warning ... ok
+test dotenv_reference_prints_the_command_output_and_no_warning ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_session.rs (target/debug/deps/test_session-adbcca7b60fff0f9)
+
+running 9 tests
+test test_append_event_creates_and_appends ... ok
+test test_current_session_missing_returns_none ... ok
+test test_unix_to_date ... ok
+test test_home_dir_returns_nonempty ... ok
+test test_current_session_roundtrip ... ok
+test test_unix_to_date_leap_year ... ok
+test test_new_session_filename_format ... ok
+test test_unix_to_date_epoch_zero ... ok
+test test_current_session_malformed_json_returns_defaults ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_session_contexts.rs (target/debug/deps/test_session_contexts-8de315b2d06a0f9d)
+
+running 3 tests
+test two_sessions_keep_their_own_counters ... ok
+test keyed_paths_are_distinct_and_unkeyed_is_legacy ... ok
+test latest_and_prune ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_session_key_wrap.rs (target/debug/deps/test_session_key_wrap-61ee030194583917)
+
+running 1 test
+test wrapped_command_carries_the_session ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_session_stats.rs (target/debug/deps/test_session_stats-584829c53aa107c7)
+
+running 4 tests
+test intensity_ultra_increments_counter ... ok
+test legacy_json_without_stat_fields_loads_with_zero ... ok
+test stat_counters_survive_json_round_trip ... ok
+test summarize_trigger_increments_counter ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_sig_mode.rs (target/debug/deps/test_sig_mode-0c7ff9fdad2e642a)
+
+running 17 tests
+test config_sig_mode_parsed_from_ini ... ok
+test config_sig_mode_defaults ... ok
+test sig_mode_disabled_skips_compression ... ok
+test python_500_lines_sig_mode_fires ... ok
+test indented_sig_cap_limits_indented_count ... ok
+test doc_comment_lines_are_not_promoted_above_signatures ... ok
+test rust_impl_methods_captured_when_include_indented_enabled ... ok
+test python_decorator_above_signature_is_kept ... ok
+test rust_1000_lines_sig_mode_fires ... ok
+test txt_file_not_compressed ... ok
+test head_command_triggers_sig_mode ... ok
+test ts_class_methods_captured_when_include_indented_enabled ... ok
+test bat_on_json_file_no_sig_mode ... ok
+test indented_sig_mode_off_by_default_no_impl_methods ... ok
+test tail_command_triggers_sig_mode ... ok
+test rust_attribute_above_signature_is_kept ... ok
+test short_rs_below_threshold_untouched ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/test_smart_filter.rs (target/debug/deps/test_smart_filter-4423408cfe4cb4e9)
+
+running 11 tests
+test removes_progress_bars ... ok
+test removes_blank_lines ... ok
+test passthrough_normal_lines ... ok
+test removes_ansi_codes ... ok
+test removes_next_lint_deprecation ... ok
+test removes_npm_deprecation ... ok
+test removes_spinner_frames ... ok
+test strips_log_timestamps ... ok
+test removes_vite_tsconfig_paths_warning_block ... ok
+test removes_git_hints ... ok
+test removes_node_modules_stack_frames ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_stateless_output.rs (target/debug/deps/test_stateless_output-abcc03f06db124aa)
+
+running 3 tests
+test a_reread_returns_the_full_text_with_no_pointer_and_no_hunk ... ok
+test same_command_twice_in_one_session_gives_identical_output ... ok
+test output_is_the_same_after_the_context_state_is_deleted ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+
+     Running tests/test_testcase_csv.rs (target/debug/deps/test_testcase_csv-26ddfe33622430cf)
+
+running 20 tests
+test a_duplicate_name_fails_with_both_rows ... ok
+test a_flag_is_key_value_pairs_over_the_defaults_and_the_column_sets_the_mode ... ok
+test a_crlf_inside_quotes_is_kept_as_data ... ok
+test a_newline_inside_a_field_is_kept_exactly ... ok
+test an_empty_flag_cell_is_allowed_and_means_defaults ... ok
+test a_quoted_comma_stays_in_one_field ... ok
+test an_empty_required_cell_fails_for_each_required_column ... ok
+test a_crlf_outside_quotes_is_rejected ... ok
+test a_doubled_quote_is_one_quote ... ok
+test a_filter_matching_no_row_is_an_error ... ok
+test a_row_with_the_wrong_column_count_names_its_row ... ok
+test a_duplicate_command_flag_and_original_fails ... ok
+test a_flag_item_without_equals_fails ... ok
+test a_mismatch_is_reported_with_its_row_column_and_both_outputs ... ok
+test the_filter_keeps_rows_whose_command_contains_it ... ok
+test an_unclosed_quote_and_a_missing_final_lf_fail ... ok
+test the_seed_rows_are_in_the_file ... ok
+test every_original_is_a_real_capture_with_provenance ... ok
+test every_synthetic_row_is_listed_with_its_reason_and_every_listed_name_is_a_row ... ok
+test every_row_matches_its_normal_and_ultra_cells ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/test_track.rs (target/debug/deps/test_track-3175e5f3e4ef8560)
+
+running 5 tests
+test test_track_non_numeric_bytes_no_panic ... ok
+test test_track_zero_bytes_adds_zero_tokens ... ok
+test test_track_appends_event ... ok
+test test_track_no_session_is_noop ... ok
+test test_track_accumulates_tokens ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/test_track_filter.rs (target/debug/deps/test_track_filter-116d66aa162743a7)
+
+running 3 tests
+test output_left_as_is_counts_tokens_but_no_savings ... ok
+test no_session_is_a_silent_no_op ... ok
+test compressed_output_counts_as_saved ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_track_result.rs (target/debug/deps/test_track_result-554b3eb5a1b49b68)
+
+running 11 tests
+test empty_input_no_error ... ok
+test extracts_errors_from_content ... ok
+test read_of_sensitive_path_queues_warning ... ok
+test subagent_stop_empty_message_exits_cleanly ... ok
+test read_of_ordinary_path_queues_no_warning ... ok
+test subagent_stop_extracts_last_assistant_message ... ok
+test subagent_stop_with_tool_result_content_works_too ... ok
+test extracts_paths_from_content_body ... ok
+test read_tool_records_file_path ... ok
+test grep_tool_no_panic ... ok
+test malformed_json_exits_zero ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_transcript_window.rs (target/debug/deps/test_transcript_window-8fbbb0b67601b40b)
+
+running 4 tests
+test sonnet_1m_session_detects_1m_not_the_200k_floor ... ok
+test missing_transcript_returns_none ... ok
+test sonnet_standard_session_stays_at_200k ... ok
+test identity_at_the_head_survives_a_transcript_longer_than_the_tail_read ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/test_truncation.rs (target/debug/deps/test_truncation-11ae59dfa626a0f3)
+
+running 3 tests
+test no_truncation_under_limit ... ok
+test truncates_head ... ok
+test truncates_tail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_update.rs (target/debug/deps/test_update-0c8f067496fc3093)
+
+running 7 tests
+test current_version_matches_cargo ... ok
+test find_expected_sha_skips_comments_and_blank ... ok
+test find_expected_sha_two_column_format ... ok
+test find_expected_sha_missing_returns_none ... ok
+test install_atomic_writes_target_with_content ... ok
+test verify_sha256_mismatch_is_false ... ok
+test verify_sha256_known_vector_when_hasher_present ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/test_update_refresh.rs (target/debug/deps/test_update_refresh-8f9b298c62482d93)
+
+running 2 tests
+test a_failed_refresh_is_reported_not_swallowed ... ok
+test refresh_runs_the_installed_binary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_update_refresh_install.rs (target/debug/deps/test_update_refresh_install-7c15bd350f1d48e0)
+
+running 1 test
+test refresh_replaces_stale_hook_scripts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_wrangler.rs (target/debug/deps/test_wrangler-b01a14d875ea6021)
+
+running 2 tests
+test drops_upload_progress_keeps_errors_and_url ... ok
+test d1_execute_keeps_row_summary ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/test_wrap_integration.rs (target/debug/deps/test_wrap_integration-c9232e95b478c9ae)
+
+running 23 tests
+test test_extract_file_paths_http_urls_filtered ... ok
+test test_extract_git_events_non_ascii_safe ... ok
+test test_extract_git_events_non_git_cmd_returns_empty ... ok
+test test_extract_file_paths_from_output ... ok
+test test_extract_errors_no_match_returns_empty ... ok
+test test_extract_file_paths_no_extension_filtered ... ok
+test test_extract_errors_capped_at_three ... ok
+test test_extract_git_events_six_hex_chars_rejected ... ok
+test test_extract_test_summary_cargo ... ok
+test test_extract_test_summary_pytest_format ... ok
+test test_extract_test_summary_no_match_returns_empty ... ok
+test test_extract_errors_multiple_prefixes ... ok
+test no_squeez_bypasses_compression ... ok
+test degenerate_empty_compression_emits_original_not_nothing ... ok
+test test_extract_file_paths_deduplicates ... ok
+test net_win_gate_suppresses_header_on_noop_call ... ok
+test wrap_forwards_exit_code ... ok
+test wrap_runs_and_shows_header ... ok
+test wrap_handles_pipes_via_sh ... ok
+test wrap_bypassed_command_runs_and_exits_zero ... ok
+test retired_show_header_key_is_ignored_and_the_header_follows_compression ... ok
+test refused_stash_ships_original_uncompressed_with_notice ... ok
+test timeout_returns_124_even_when_a_descendant_keeps_the_pipes_open ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
+
+     Running tests/test_wrap_process.rs (target/debug/deps/test_wrap_process-ee8c0159a5d4193d)
+
+running 2 tests
+test timeout_keeps_the_output_printed_before_the_hang ... ok
+test a_background_process_holding_the_output_does_not_outlast_the_ceiling ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+
+     Running tests/test_write_race.rs (target/debug/deps/test_write_race-bdedad8d7908d0fd)
+
+running 4 tests
+test legacy_binary_loses_the_owner_rules_in_the_same_race ... ok
+test lock_holder_child ... ok
+test lock_of_a_killed_process_does_not_block_the_next_writer ... ok
+test concurrent_init_processes_keep_the_owner_rules ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.84s
+
+   Doc-tests squeez
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

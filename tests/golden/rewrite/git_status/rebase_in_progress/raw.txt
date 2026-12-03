@@ -1,0 +1,12 @@
+rebase in progress; onto 455aa18
+You are currently rebasing branch 'feat' on '455aa18'.
+  (fix conflicts and then run "git rebase --continue")
+  (use "git rebase --skip" to skip this patch)
+  (use "git rebase --abort" to check out the original branch)
+
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+	both modified:   a.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")

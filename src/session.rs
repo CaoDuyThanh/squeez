@@ -141,7 +141,6 @@ pub struct CurrentSession {
     pub total_tokens: u64,
     pub tokens_saved: u64,
     pub total_calls: u64,
-    pub compact_warned: bool,
     pub state_warned: bool,
     pub start_ts: u64,
     /// Cumulative token cost of squeez-authored emissions (header, retrieve
@@ -170,7 +169,6 @@ impl CurrentSession {
             total_tokens: crate::json_util::map_u64(&map, "total_tokens").unwrap_or(0),
             tokens_saved: crate::json_util::map_u64(&map, "tokens_saved").unwrap_or(0),
             total_calls: crate::json_util::map_u64(&map, "total_calls").unwrap_or(0),
-            compact_warned: crate::json_util::map_bool(&map, "compact_warned").unwrap_or(false),
             state_warned: crate::json_util::map_bool(&map, "state_warned").unwrap_or(false),
             start_ts: crate::json_util::map_u64(&map, "start_ts").unwrap_or(0),
             overhead_tokens: crate::json_util::map_u64(&map, "overhead_tokens").unwrap_or(0),
@@ -181,12 +179,11 @@ impl CurrentSession {
 
     pub fn save(&self, sessions_dir: &Path) {
         let json = format!(
-            "{{\"session_file\":\"{}\",\"total_tokens\":{},\"tokens_saved\":{},\"total_calls\":{},\"compact_warned\":{},\"state_warned\":{},\"start_ts\":{},\"overhead_tokens\":{},\"host_session_id\":\"{}\",\"cwd\":\"{}\"}}",
+            "{{\"session_file\":\"{}\",\"total_tokens\":{},\"tokens_saved\":{},\"total_calls\":{},\"state_warned\":{},\"start_ts\":{},\"overhead_tokens\":{},\"host_session_id\":\"{}\",\"cwd\":\"{}\"}}",
             crate::json_util::escape_str(&self.session_file),
             self.total_tokens,
             self.tokens_saved,
             self.total_calls,
-            self.compact_warned,
             self.state_warned,
             self.start_ts,
             self.overhead_tokens,

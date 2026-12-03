@@ -32,7 +32,6 @@ fn finalize_session(sessions: &std::path::Path, memory: &std::path::Path, events
         total_tokens: 1000,
         tokens_saved: 0,
         total_calls: 0,
-        compact_warned: false,
         state_warned: false,
         start_ts,
         overhead_tokens: 0,

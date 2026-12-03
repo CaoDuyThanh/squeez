@@ -1,0 +1,1 @@
+Plan: 1 to add, 1 to change, 1 to destroy | create terraform_data.api | destroy terraform_data.logs | update terraform_data.web

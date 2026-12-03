@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use crate::{
-    commands::{compress_md, focus, persona},
+    commands::{focus, persona},
     config::Config,
     json_util, memory,
     session::{self, CurrentSession},
@@ -94,12 +94,6 @@ pub fn run(host: &HostSession) -> i32 {
     if let Some(adapter) = adapter {
         let _ = adapter.inject_memory(&cfg, &[]);
     }
-    // Auto-compress known memory files + skill bodies (idempotent — backups are
-    // never clobbered). Runs only on the real binary entry, after memory
-    // injection has rewritten CLAUDE.md.
-    if cfg.auto_compress_md {
-        let _ = compress_md::run_all_quietly();
-    }
     // Warn if CLAUDE.md is larger than ~1K tokens (research recommendation).
     check_claude_md_size();
     code
@@ -137,18 +131,13 @@ pub fn run_copilot(host: &HostSession) -> i32 {
     // Suppress unused-variable warning when copilot adapter is absent at compile time.
     let _ = home;
 
-    // Auto-compress copilot-instructions.md after we just rewrote it.
-    if cfg.auto_compress_md {
-        let _ = compress_md::run_all_quietly();
-    }
-
     code
 }
 
 fn load_config_from(base: &str) -> Config {
     let path = format!("{}/config.ini", base);
     std::fs::read_to_string(&path)
-        .map(|s| Config::from_str(&s))
+        .map(|s| Config::from_ini(&s))
         .unwrap_or_default()
 }
 
@@ -179,10 +168,6 @@ pub fn run_for_host(host_name: &str, host: &HostSession) -> i32 {
 
     let summaries = memory::read_last_n(&mem, 3);
     let _ = adapter.inject_memory(&cfg, &summaries);
-
-    if cfg.auto_compress_md {
-        let _ = compress_md::run_all_quietly();
-    }
 
     code
 }
@@ -279,7 +264,6 @@ pub fn run_with_dirs_for_host(
         total_tokens: 0,
         tokens_saved: 0,
         total_calls: 0,
-        compact_warned: false,
         state_warned: false,
         start_ts: now,
         overhead_tokens: 0,
@@ -291,7 +275,7 @@ pub fn run_with_dirs_for_host(
     // 2b. Raise the dedup floor on a session change. `context.json` outlives a
     // session (seen_files / file history / MCP tools depend on that), but none
     // of the previous session's output is in the new context — so nothing
-    // recorded before now may be cited as "identical to #N".
+    // recorded before now is no longer in the model's context.
     //
     // Locked, like every other read-modify-write of this file: an unlocked
     // save here could be overwritten by a hook that loaded just before it.
@@ -463,68 +447,65 @@ fn finalize(prev: &CurrentSession, sessions_dir: &Path, memory_dir: &Path, confi
         // The log file is named by the hour and shared by every session that
         // started in it, so events written before this session began belong
         // to an earlier one (#284). An event without `ts` is kept as before.
-        if json_util::extract_u64(&line, "ts").map_or(false, |ts| ts < prev.start_ts) {
+        if json_util::extract_u64(&line, "ts").is_some_and(|ts| ts < prev.start_ts) {
             continue;
         }
-        match json_util::extract_str(&line, "type").as_deref() {
-            Some("bash") => {
-                total_in += json_util::extract_u64(&line, "in_tk").unwrap_or(0);
-                total_out += json_util::extract_u64(&line, "out_tk").unwrap_or(0);
-                dedup_extend(
-                    &mut files_touched,
-                    &mut files_seen,
-                    json_util::extract_str_array(&line, "files"),
-                );
-                dedup_extend(
-                    &mut errors_resolved,
-                    &mut errors_seen,
-                    json_util::extract_str_array(&line, "errors"),
-                );
-                dedup_extend(&mut git_events, &mut git_seen, json_util::extract_str_array(&line, "git"));
-                if let Some(ts) = json_util::extract_str(&line, "test_summary") {
-                    if !ts.is_empty() {
-                        test_summary = ts.clone();
-                        let ts_lc = ts.to_lowercase();
-                        // "test result: ok" means all tests passed (even if "0 failed" appears).
-                        // "test result: failed" means the run failed.
-                        let is_ok = ts_lc.contains("test result: ok")
-                            || (ts_lc.contains("ok") && !ts_lc.contains("test result: failed") && !ts_lc.contains(": failed"));
-                        let is_fail = ts_lc.contains("test result: failed")
-                            || ts_lc.contains("error");
-                        if is_ok && !is_fail {
-                            let entry: String = ts.chars().take(80).collect();
-                            if !completed.contains(&entry) {
-                                completed.push(entry);
-                            }
-                        } else if is_fail {
-                            let entry: String = ts.chars().take(80).collect();
-                            if !next_steps.contains(&entry) {
-                                next_steps.push(entry);
-                            }
+        if let Some("bash") = json_util::extract_str(&line, "type").as_deref() {
+            total_in += json_util::extract_u64(&line, "in_tk").unwrap_or(0);
+            total_out += json_util::extract_u64(&line, "out_tk").unwrap_or(0);
+            dedup_extend(
+                &mut files_touched,
+                &mut files_seen,
+                json_util::extract_str_array(&line, "files"),
+            );
+            dedup_extend(
+                &mut errors_resolved,
+                &mut errors_seen,
+                json_util::extract_str_array(&line, "errors"),
+            );
+            dedup_extend(&mut git_events, &mut git_seen, json_util::extract_str_array(&line, "git"));
+            if let Some(ts) = json_util::extract_str(&line, "test_summary") {
+                if !ts.is_empty() {
+                    test_summary = ts.clone();
+                    let ts_lc = ts.to_lowercase();
+                    // "test result: ok" means all tests passed (even if "0 failed" appears).
+                    // "test result: failed" means the run failed.
+                    let is_ok = ts_lc.contains("test result: ok")
+                        || (ts_lc.contains("ok") && !ts_lc.contains("test result: failed") && !ts_lc.contains(": failed"));
+                    let is_fail = ts_lc.contains("test result: failed")
+                        || ts_lc.contains("error");
+                    if is_ok && !is_fail {
+                        let entry: String = ts.chars().take(80).collect();
+                        if !completed.contains(&entry) {
+                            completed.push(entry);
                         }
-                    }
-                }
-                if let Some(cmd) = json_util::extract_str(&line, "cmd") {
-                    let has_errors =
-                        !json_util::extract_str_array(&line, "errors").is_empty();
-                    if !has_errors {
-                        if cmd.contains("cargo build") || cmd.contains("cargo check") {
-                            let entry =
-                                format!("build OK: {}", cmd.chars().take(30).collect::<String>());
-                            if !completed.contains(&entry) {
-                                completed.push(entry);
-                            }
-                        }
-                        if cmd.contains("git push") || cmd.contains("git commit") {
-                            let entry: String = cmd.chars().take(60).collect();
-                            if !completed.contains(&entry) {
-                                completed.push(entry);
-                            }
+                    } else if is_fail {
+                        let entry: String = ts.chars().take(80).collect();
+                        if !next_steps.contains(&entry) {
+                            next_steps.push(entry);
                         }
                     }
                 }
             }
-            _ => {}
+            if let Some(cmd) = json_util::extract_str(&line, "cmd") {
+                let has_errors =
+                    !json_util::extract_str_array(&line, "errors").is_empty();
+                if !has_errors {
+                    if cmd.contains("cargo build") || cmd.contains("cargo check") {
+                        let entry =
+                            format!("build OK: {}", cmd.chars().take(30).collect::<String>());
+                        if !completed.contains(&entry) {
+                            completed.push(entry);
+                        }
+                    }
+                    if cmd.contains("git push") || cmd.contains("git commit") {
+                        let entry: String = cmd.chars().take(60).collect();
+                        if !completed.contains(&entry) {
+                            completed.push(entry);
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -582,14 +563,11 @@ fn finalize(prev: &CurrentSession, sessions_dir: &Path, memory_dir: &Path, confi
     let ctx = crate::context::cache::SessionContext::load(sessions_dir);
     let budget = config.compact_threshold_tokens * 5 / 4;
     let total_tokens = ctx.tokens_bash + ctx.tokens_read + ctx.tokens_other;
-    let dedup_hits = ctx.exact_dedup_hits + ctx.fuzzy_dedup_hits;
     let eff = crate::economy::efficiency::compute(
         total_in,
         total_out,
         ctx.agent_estimated_tokens,
         total_tokens,
-        dedup_hits,
-        ctx.call_counter,
         budget,
     );
 
@@ -613,7 +591,9 @@ fn finalize(prev: &CurrentSession, sessions_dir: &Path, memory_dir: &Path, confi
             next_steps,
             compression_ratio_bp: eff.compression_ratio_bp,
             tool_choice_efficiency_bp: eff.tool_choice_efficiency_bp,
-            context_reuse_rate_bp: eff.context_reuse_rate_bp,
+            // Retired with the cross-call dedup it measured (T-263). Kept in the
+            // summary format as 0 so existing memory files still parse.
+            context_reuse_rate_bp: 0,
             budget_utilization_bp: eff.budget_utilization_bp,
             efficiency_overall_bp: eff.overall_bp,
             host_session_id: prev.host_session_id.clone(),

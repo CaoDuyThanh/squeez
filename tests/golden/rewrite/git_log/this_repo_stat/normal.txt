@@ -1,0 +1,377 @@
+a1 Thanh Cao <thanh.cao@zmp.vn> | tz +0700
+a2 github-actions[bot] <github-actions[bot]@users.noreply.github.com> | tz +0000
+a3 claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com> | tz -0300
+ca6fb395a87120930cc93e26d9f4f75ed0d1e1b4 2026-11-27 10:35:34 a1
+  fix(retrieve): absolute CLI path in the teach line; teach line whenever squeez is on
+
+  The teaching line embeds the absolute squeez binary path for the Bash
+  retrieve fallback, so it works without PATH. stash-search stays bare to keep
+  the line at ~45 tokens.
+
+  doctor's retrieval check passes when either route works: the MCP tool
+  registration, or the executable absolute CLI path. It warns only when both
+  fail.
+
+  The instruction block is written whenever squeez is enabled, even with
+  persona and focus off, so a compressed output's key is always explained.
+
+  Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+  Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+ src/commands/doctor.rs          | 115 +++++++++++++++++++++++++++------------
+ src/commands/retrieve_cmd.rs    |  44 +++++++++++----
+ src/hosts/claude_code.rs        | 117 +++++++++++++++++++++++++++++-----------
+ src/hosts/codex.rs              |   2 +-
+ src/hosts/copilot.rs            |   2 +-
+ src/hosts/gemini.rs             |   2 +-
+ src/hosts/hermes.rs             |   2 +-
+ src/hosts/opencode.rs           |   2 +-
+ src/hosts/pi.rs                 |   2 +-
+ tests/test_hosts_claude_code.rs |  16 +++++-
+ 10 files changed, 223 insertions(+), 81 deletions(-)
+
+44ad470bd68add668184cf91c1f0c1fb04a04e14 2026-11-27 10:31:15 a1
+  feat(wrap): one-line header; raw output when not compressed
+
+  The header is now one line: '# squeez [cmd] IN→OUT tok (N lines)', with
+  '| squeez_retrieve key="K"' appended iff the original was stashed. The
+  separate stash marker line and the adaptive/elapsed/anchors tags are gone;
+  budget, agent, enterprise and forced-flag notices print on their own lines.
+
+  A header is printed only when compressed output ships. A gated, refused,
+  degenerate, unchanged or bypassed call prints the raw output byte-for-byte.
+
+  Stashing follows what was lost: lossy output (anything beyond the ANSI/
+  progress strip and repeat collapse) is always stashed while retrieval is on;
+  lossless output never is. The size and anchor-score gates are removed.
+
+  show_header and retrieve_min_lines are retired; an old config.ini still loads.
+
+  Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+  Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+ README.md                      |   6 +-
+ src/commands/benchmark.rs      |  20 +--
+ src/commands/config_cmd.rs     |   9 +-
+ src/commands/mcp_server.rs     |   4 +-
+ src/commands/protocol.rs       |   7 +-
+ src/commands/setup.rs          |   1 -
+ src/commands/wrap.rs           | 267 ++++++++++++++++++++++-------------------
+ src/config.rs                  |  20 ---
+ tests/test_config.rs           |   1 -
+ tests/test_emission_guard.rs   |  69 +++++------
+ tests/test_retrieve_cli.rs     |  12 ++
+ tests/test_wrap_integration.rs |  79 ++++--------
+ 12 files changed, 230 insertions(+), 265 deletions(-)
+
+294813fd1d6f0646afb4ea02b13f51f24990b818 2026-11-27 10:20:39 a1
+  feat(retrieve): CLI fallback for squeez_retrieve and a one-line teach
+
+  squeez retrieve <key> [--start N --count M] and squeez stash-search <words>
+  expose the MCP tools' logic on the Bash side. Both MCP and CLI now call the
+  same functions in context::retrieve (fetch_credited, slice_lines,
+  format_hits), so retrieval credits the origin handler once on either path.
+
+  Retrieval commands are on the bypass check, so the Bash hook and squeez wrap
+  return the stored original verbatim. Every host instruction block gains one
+  teaching line (~33 tokens) naming the MCP tool and the CLI fallback.
+
+  squeez doctor reports whether retrieval is reachable (MCP registered, squeez
+  on PATH) as a warning, never a failure.
+
+  Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+  Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+ src/commands/doctor.rs       |  57 ++++++++++++++++
+ src/commands/mcp_server.rs   |  46 ++-----------
+ src/commands/mod.rs          |   1 +
+ src/commands/retrieve_cmd.rs | 152 +++++++++++++++++++++++++++++++++++++++++++
+ src/config.rs                |   4 +-
+ src/context/retrieve.rs      | 106 ++++++++++++++++++++++++++++++
+ src/hosts/claude_code.rs     |   1 +
+ src/hosts/codex.rs           |   1 +
+ src/hosts/copilot.rs         |   1 +
+ src/hosts/gemini.rs          |   1 +
+ src/hosts/hermes.rs          |   1 +
+ src/hosts/opencode.rs        |   1 +
+ src/hosts/pi.rs              |   1 +
+ src/main.rs                  |   7 ++
+ tests/test_retrieve_cli.rs   |  88 +++++++++++++++++++++++++
+ 15 files changed, 426 insertions(+), 42 deletions(-)
+
+4927403525f1a018c76702122e04a3ed390b1ce5 2026-11-27 10:12:27 a1
+  refactor(compress-md): remove automatic session-start markdown compression
+
+  init no longer compresses CLAUDE.md / AGENTS.md / copilot instructions at
+  session start. The auto_compress_md config key, its calibration profile
+  entries and the run_all_quietly / is_git_tracked helpers are removed; a
+  retired key in an existing config.ini is ignored.
+
+  The cat-of-markdown viewer path in fs.rs was gated by the same key and is
+  now always on (its default). The manual 'squeez compress-md' command is
+  unchanged.
+
+  Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+  Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+ README.md                       |  1 -
+ src/commands/compress_md/mod.rs | 61 -----------------------------------------
+ src/commands/config_cmd.rs      |  2 --
+ src/commands/fs.rs              | 50 ++++++++++++++++-----------------
+ src/commands/init.rs            | 17 +-----------
+ src/commands/setup.rs           |  3 +-
+ src/config.rs                   | 15 ++++++++--
+ src/economy/calibrate.rs        |  5 ----
+ src/hosts/opencode.rs           | 10 +++----
+ tests/test_fs.rs                | 17 ------------
+ tests/test_hosts_opencode.rs    |  4 +--
+ tests/test_init_md_untouched.rs | 45 ++++++++++++++++++++++++++++++
+ tests/test_write_race.rs        |  2 +-
+ 13 files changed, 91 insertions(+), 141 deletions(-)
+
+a7e0ab26d1f7abd2997f540b0ea70aab870545ae 2026-11-24 20:17:41 a2
+  docs: update changelog and benchmarks for v1.50.0
+
+ CHANGELOG.md     | 580 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ README.md        |  86 ++++-----
+ npm/CHANGELOG.md | 580 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 1203 insertions(+), 43 deletions(-)
+
+12a3816a6cdf6a4fcac7f8ef7f5062dfd90112bb 2026-11-24 19:05:38 a2
+  docs: update changelog and benchmarks for v1.50.0
+
+ CHANGELOG.md     | 583 ++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ README.md        |  96 ++++-----
+ npm/CHANGELOG.md | 583 ++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 3 files changed, 1212 insertions(+), 50 deletions(-)
+
+eed2ca4f2c33e84de03bcff41a657819387caf6f 2026-11-23 18:01:23 a2
+  chore(release): bump version to 1.50.0 [squeez-release-bot]
+
+ Cargo.lock | 2 +-
+ Cargo.toml | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+670f2167806740db1403f326a742e9d2d0906a48 2026-11-23 15:00:41 a3
+Merge: f2c6184 c6e56a9
+  Merge pull request #296 from claudioemmanuel/feat/innovation-roadmap
+
+  feat: reliability, compression, budget and visibility roadmap (14 changes)
+
+c6e56a974c9a29d94015a69a9ae24e23ca18c963 2026-11-23 14:37:54 a3
+Merge: d444a7a f2c6184
+  Merge branch 'main' into feat/innovation-roadmap
+
+d444a7a11471e4b22312bfdd5e13e06c9c81bb63 2026-11-23 14:35:05 a3
+  docs: renew the README and update the repo guide for the new features
+
+  The README was 791 lines and opened with three releases of changelog.
+  It now opens with what squeez does and the receipt that proves it, puts
+  install and host support in one place, groups features by what they do
+  for the user (compress, never lose, watch the budget, show the result),
+  documents the new commands and config keys, and keeps the generated
+  benchmark block untouched. Release history lives in CHANGELOG.md, which
+  release-please maintains from commit messages. 298 lines.
+
+  CLAUDE.md: per-session context files replace the 'unlocked global
+  context.json' note; new modules (canary, read_diff, origins ledger,
+  image diet, receipt/export/gateway-sim, discover --suggest, filter packs,
+  budget advisor) are listed; build.sh honours SQUEEZ_HOSTS.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ CLAUDE.md |  12 +-
+ README.md | 765 +++++++++++---------------------------------------------------
+ 2 files changed, 145 insertions(+), 632 deletions(-)
+
+460702c6d2e2bc28e13ac37f228c19404c4b977f 2026-11-23 14:32:04 a3
+  feat(gateway-sim): measure what an API-level gateway would add, read-only
+
+  A gateway between the host and the model API would see every tool result
+  whatever the host, but brings credentials, provider terms and the prompt
+  cache into play. Before building one, squeez gateway-sim measures it: it
+  replays Claude Code transcripts (this project's, last --days 7, or given
+  paths), takes each tool result as the model saw it, and reports per tool
+  how many results the hooks already compressed and how many more tokens
+  squeez's pipeline would remove at the gateway (filter::compress for text,
+  the screenshot-diet rule for images). Nothing is written. On this branch's
+  own session: 284 results, 126,534 tokens seen, 14% hooked, a gateway
+  would remove ~6% more.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/gateway_sim.rs | 251 ++++++++++++++++++++++++++++++++++++++++++++
+ src/commands/mod.rs         |   1 +
+ src/main.rs                 |   3 +
+ 3 files changed, 255 insertions(+)
+
+a0f32659e3873ec4f1f5aa55605804c0f505852e 2026-11-23 14:28:00 a3
+  feat(wrap): signal AI_AGENT to wrapped commands
+
+  squeez re-parses 13+ tool families after the fact because the tools write
+  for a human terminal. An AI_AGENT / AGENT convention is already forming
+  (agents.md AGENT proposal, agenthint, DuckDB's CLI agent mode). squeez wrap
+  now sets AI_AGENT for the commands it runs when nothing has: forwarding
+  AGENT, claude-code under CLAUDECODE, squeez otherwise; never overriding an
+  existing value and off with flag_force = off. Every tool that adopts the
+  convention then emits agent-friendly output under squeez unchanged.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/flag_force.rs | 29 +++++++++++++++++++++++++++++
+ src/commands/wrap.rs       |  7 +++++++
+ 2 files changed, 36 insertions(+)
+
+c5366fb6def5d1f18e753a076b13339a4c25df9c 2026-11-23 14:23:39 a3
+  feat(memory): session-start memory scoped to the repo, across hosts
+
+  The session banner showed the last three sessions wherever they ran: a
+  session opened in one repository was greeted with another repository's
+  pending errors (observed: band-graph ECONNREFUSED shown in squeez), and
+  work done in another host never appeared. Prior sessions are now chosen
+  by the host's cwd: the newest that ran in the same directory, read from
+  this host's summaries and every other installed host's, the latter
+  labelled '(<date> via <host>)'. Next steps that look like secrets are
+  dropped. With no cwd known the banner is unchanged.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/init.rs      |  8 +++++++-
+ src/memory.rs             | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ tests/test_repo_memory.rs | 41 +++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 93 insertions(+), 1 deletion(-)
+
+6cd3a4bfccb05c47f5c2ffb5f85a4168f801235d 2026-11-23 14:19:02 a3
+  feat(export): content-free team metrics as JSON or OTLP
+
+  Everything squeez measures stayed on each developer's machine, so whoever
+  pays for the team's tokens saw none of it. squeez export writes sessions,
+  tokens avoided and per-program calls, tokens in/out and retrieves as JSON
+  or an OTLP/JSON ExportMetricsServiceRequest, to stdout, --out FILE, or an
+  OTLP/HTTP collector (--endpoint http://host:port/v1/metrics; plain HTTP,
+  TLS left to a local collector). Sources are summaries.jsonl totals and
+  handler_stats.json only; no command text, path, output or prompt is read.
+  Program names are exported as base names (a script run by absolute path
+  would otherwise carry the home directory) and --no-handlers drops them.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/export.rs | 267 +++++++++++++++++++++++++++++++++++++++++++++++++
+ src/commands/mod.rs    |   1 +
+ src/main.rs            |   3 +
+ 3 files changed, 271 insertions(+)
+
+ed6982503b3ce8192604d01069052a9fd2fe13a0 2026-11-23 14:14:02 a3
+  feat(budget): advise before an expensive command in a nearly full window
+
+  squeez knew how full the window is (measured from the transcript) and what
+  each program has cost per call (handler stats), and only used them after
+  the fact. When more than budget_advice_pct of the window is used (default
+  0.7, 0 disables) and the program about to run has averaged at least
+  budget_advice_min_tokens per call (default 1500) over 3+ calls, the Bash
+  PreToolUse hook attaches one additionalContext advisory naming both
+  numbers and how to narrow the call, once per program per session. The
+  call itself runs unchanged.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/hook/mod.rs      |  40 ++++++++++++++--
+ src/config.rs                 |  11 +++++
+ src/economy/budget_advisor.rs | 105 ++++++++++++++++++++++++++++++++++++++++++
+ src/economy/mod.rs            |   1 +
+ 4 files changed, 154 insertions(+), 3 deletions(-)
+
+e5ff247724849af973de8bba4f6d32823692ccca 2026-11-23 14:09:06 a3
+  feat(filters): installable filter-DSL packs with a test gate
+
+  The shipped pack covers 41 commands and every other one waited on the
+  maintainer. squeez filters add <dir|file.ini|git-url> installs a pack of
+  DSL .ini files into <squeez dir>/filters.d/<pack>/, a layer above the
+  shipped pack and below the user's and project's own rules; filters list
+  and filters remove manage them. A pack installs only if every rule has a
+  test_input/test_expect pair and every test passes, the gate the shipped
+  pack meets in CI; nothing is written on refusal.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/filter_packs.rs | 245 +++++++++++++++++++++++++++++++++++++++++++
+ src/commands/mod.rs          |   1 +
+ src/filter_dsl.rs            |   5 +-
+ src/main.rs                  |   3 +
+ 4 files changed, 253 insertions(+), 1 deletion(-)
+
+cbee82ae5cf475b55bd29f0ddc53fdf31d1b3425 2026-11-23 14:03:58 a3
+  feat(discover): suggest a filter-DSL rule from a weak command's output
+
+  discover named the commands squeez compresses poorly and left the rule to
+  be written by hand. discover --suggest "<cmd>" reads that command's real
+  output: stashed blobs its handler produced (blobs/origins.tsv) and/or
+  stdin. Lines sharing their first two words (digits masked) three or more
+  times are noise; each group becomes strip_lines_containing on the text its
+  lines share, rejected if any error-looking line in the samples contains
+  it. The rule carries its own test fixture, is measured on the samples
+  through the DSL engine, and is appended to the user's filters.ini only
+  with --apply (never over an existing rule of that name). Synthetic noisy
+  build: -15% before, -96% after, both error lines kept.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/discover_suggest.rs | 275 +++++++++++++++++++++++++++++++++++++++
+ src/commands/mod.rs              |   1 +
+ src/filter_dsl.rs                |   2 +-
+ src/main.rs                      |   3 +
+ 4 files changed, 280 insertions(+), 1 deletion(-)
+
+fd924e0846cf06617d52fd8bc59ab38b601b69d3 2026-11-23 13:59:34 a3
+  feat(read): send a hunk, not the file, when a re-read changed little
+
+  An agent edits three lines of a long file and Reads it again, paying for the
+  whole file a second time while the first read is still in its context. Full
+  reads of 40+ lines now keep a snapshot (stash id) per path. A later full
+  read of the same path, while that earlier read is above the dedup floor,
+  is sent as 'unchanged since Read #N except the hunk below' with one
+  unified hunk and the current file one squeez_retrieve away, when the
+  changed region is at most 30% of the file and the note is a net win.
+  Partial reads, prior sessions and pre-compaction reads are never diffed.
+  read_diff_enabled = false turns it off. 300-line file, one line edited:
+  the re-read is 331 characters.
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/compress_output.rs |  67 ++++++++++++++++++++++
+ src/config.rs                   |   5 ++
+ src/context/cache.rs            |  44 ++++++++++++++
+ src/context/mod.rs              |   1 +
+ src/context/read_diff.rs        | 124 ++++++++++++++++++++++++++++++++++++++++
+ tests/test_read_diff.rs         |  46 +++++++++++++++
+ 6 files changed, 287 insertions(+)
+
+2aa8931ff3d4453f1182cf89df7398b34854a1b6 2026-11-23 13:54:23 a3
+  feat(retrieve): learn from squeez_retrieve which handlers cut too much
+
+  A retrieve is the one signal that compression dropped something the model
+  needed, and it fed nothing back. Each stash now records the handler that
+  produced it (blobs/origins.tsv); the first squeez_retrieve of an id credits
+  that handler (paging through one output counts once) in handler_stats,
+  which gains a retrieves column and an 'originals retrieved' line. Once a
+  handler has 5 calls and a retrieve rate of at least retrieve_soften_rate
+  (default 0.2, 0 disables), wrap compresses its output one intensity level
+  lighter (Ultra -> Full -> Lite).
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/mcp_server.rs   | 12 ++++++-
+ src/commands/wrap.rs         | 26 ++++++++++++---
+ src/config.rs                |  8 +++++
+ src/context/intensity.rs     |  8 +++++
+ src/context/retrieve.rs      | 77 ++++++++++++++++++++++++++++++++++++++++++++
+ src/economy/handler_stats.rs | 70 +++++++++++++++++++++++++++++++++++++++-
+ 6 files changed, 195 insertions(+), 6 deletions(-)
+
+fab332abdbd80de32377f8bb0a98e1ee7ab94889 2026-11-23 13:49:27 a3
+  style(receipt): use is_multiple_of for digit grouping
+
+  Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+ src/commands/receipt.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

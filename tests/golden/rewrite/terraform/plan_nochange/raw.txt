@@ -1,0 +1,7 @@
+terraform_data.web: Refreshing state... [id=6ae6bd4e-4b18-fbf9-c12b-44827229137a]
+terraform_data.api: Refreshing state... [id=1ac6f6ef-0e49-8db5-f7a7-d20d0effdbcc]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.

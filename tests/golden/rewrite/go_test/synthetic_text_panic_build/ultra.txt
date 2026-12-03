@@ -1,0 +1,9 @@
+ok: 0 packages | fail: 2
+FAIL example.com/m/mathx.TestPanic  panic_test.go:9
+  panic: runtime error: index out of range [3] with length 0 [recovered]
+  panic: boom
+FAIL example.com/m/bad [build failed]
+  ./bad_test.go:3:2: undefined: foo
+  ./bad_test.go:5:9: too many arguments in call to add
+  have (number, number, number)
+  want (int, int)

@@ -188,10 +188,7 @@ pub fn run(args: &[String]) -> i32 {
     let sessions = crate::session::sessions_dir();
     let current = std::fs::read_to_string(sessions.join("current.json")).ok();
     let window = ctx.real_ctx_window;
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0);
+    let now = crate::session::unix_now() as i64;
     let Some(r) = build(&summaries, current.as_deref(), now, days, &model, window) else {
         let known: Vec<&str> = PRICES.iter().map(|(p, _)| *p).collect();
         eprintln!("squeez receipt: no price for '{model}'. Known: {}", known.join(", "));

@@ -1,5 +1,5 @@
 use squeez::commands::update::{
-    current_version, detect_target, find_expected_sha, install_atomic, verify_sha256,
+    current_version, find_expected_sha, install_atomic, verify_sha256,
 };
 
 #[test]
@@ -7,14 +7,6 @@ fn current_version_matches_cargo() {
     assert_eq!(current_version(), env!("CARGO_PKG_VERSION"));
 }
 
-#[test]
-fn detect_target_returns_known_value() {
-    let t = detect_target();
-    assert!(matches!(
-        t,
-        "macos-universal" | "linux-x86_64" | "linux-aarch64" | "windows-x86_64"
-    ));
-}
 
 #[test]
 fn find_expected_sha_two_column_format() {

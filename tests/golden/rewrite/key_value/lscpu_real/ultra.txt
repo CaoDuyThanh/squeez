@@ -1,0 +1,8 @@
+Architecture: x86_64
+CPU(s): 12
+Model name: Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz
+Thread(s) per core: 2
+Core(s) per socket: 6
+Socket(s): 1
+CPU max MHz: 4600.0000
+L3 cache: 12 MiB

@@ -1,0 +1,9 @@
+8 items
+cert-manager/pod/grafana-68ac-f134 BackOff 3m4s Back-off  restarting  failed container grafana in pod grafana-68ac-f134_cert-manager(a1b2c3)
+cert-manager/pod/grafana-68ac-f134 Unhealthy 2m58s Readiness probe failed:  HTTP probe failed with statuscode: 503
+kube-system/pod/worker-1a2b-3c4d FailedScheduling 22m 0/3 nodes are available:  3 Insufficient memory.
+default/pod/batch-job-29xx Evicted 2d The node was low on resource: memory.
+default/pod/api-server-0-0 Scheduled 5m12s
+default/pod/api-server-0-0 Pulled 4m40s
+kube-system/replicaset/coredns-5d78c9869d SuccessfulCreate 1h
+default/pod/api-server-0-0 Started 9m

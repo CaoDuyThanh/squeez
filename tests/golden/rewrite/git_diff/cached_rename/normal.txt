@@ -1,0 +1,13 @@
+b.txt => bee.txt  +1 -1
+similarity index 57%
+rename from b.txt
+rename to bee.txt
+index dcd1c49..86bae12 100644
+--- a/b.txt
++++ b/bee.txt
+@@ -1,3 +1,3 @@
+ alpha
+ beta
+-x
+\ No newline at end of file
++xrename

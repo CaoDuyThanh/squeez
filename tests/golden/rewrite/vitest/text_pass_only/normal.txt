@@ -1,0 +1,11 @@
+
+ RUN  v3.2.7 /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js
+
+ ✓ vt/pass.test.js > basics > adds small numbers 1ms
+ ✓ vt/pass.test.js > basics > adds negatives 0ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:56:06
+   Duration  231ms (transform 24ms, setup 0ms, collect 16ms, tests 2ms, environment 0ms, prepare 64ms)
+

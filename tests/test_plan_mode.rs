@@ -8,19 +8,19 @@ fn plan_mode_passthrough_default_true() {
 
 #[test]
 fn plan_mode_passthrough_parses_false() {
-    let c = Config::from_str("plan_mode_passthrough = false\n");
+    let c = Config::from_ini("plan_mode_passthrough = false\n");
     assert!(!c.plan_mode_passthrough);
 }
 
 #[test]
 fn plan_mode_passthrough_parses_true() {
-    let c = Config::from_str("plan_mode_passthrough = true\n");
+    let c = Config::from_ini("plan_mode_passthrough = true\n");
     assert!(c.plan_mode_passthrough);
 }
 
 #[test]
 fn plan_mode_passthrough_does_not_affect_other_fields() {
-    let c = Config::from_str("plan_mode_passthrough = false\nmax_lines = 80\n");
+    let c = Config::from_ini("plan_mode_passthrough = false\nmax_lines = 80\n");
     assert!(!c.plan_mode_passthrough);
     assert_eq!(c.max_lines, 80);
 }

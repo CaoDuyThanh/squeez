@@ -1,0 +1,5 @@
+d66fb74 diff base
+a.txt +8 -1
+b.txt +1 -0
+bin.dat binary
+new.txt +1 -0 (new file)

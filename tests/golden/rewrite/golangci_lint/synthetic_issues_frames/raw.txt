@@ -1,0 +1,13 @@
+main.go:6:2: ineffectual assignment to x (ineffassign)
+	x := 1
+	^
+main.go:10:9: Error return value of `f.Close` is not checked (errcheck)
+	defer f.Close()
+	       ^
+main.go:14:2: Error return value of `f.Close` is not checked (errcheck)
+	f.Close()
+	^
+util/strs.go:4:6: exported function Trim should have comment or be unexported (revive)
+	func Trim(s string) string {
+	     ^
+util/strs.go:9:1: undefined: strings.Foo (typecheck)

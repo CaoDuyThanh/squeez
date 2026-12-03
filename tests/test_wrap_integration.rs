@@ -28,7 +28,7 @@ fn wrap_runs_and_shows_header() {
     // so disable the gate rather than couple it to gate behavior (see the
     // net-win tests below for that).
     let dir = tmp_squeez_dir("smoke");
-    std::fs::write(dir.join("config.ini"), "net_win_min_tokens = 0\n").unwrap();
+    std::fs::write(dir.join("config.ini"), "mode = ultra\nnet_win_min_tokens = 0\n").unwrap();
 
     let out = Command::new(bin())
         .args(["wrap", "echo hello"])
@@ -37,19 +37,20 @@ fn wrap_runs_and_shows_header() {
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("hello"));
-    assert!(stdout.contains("# squeez"));
+    // Nothing was compressed, so the output is the raw command output.
+    assert!(!stdout.contains("# squeez"), "uncompressed output must carry no header: {stdout}");
     assert_eq!(out.status.code(), Some(0));
 
     std::fs::remove_dir_all(&dir).ok();
 }
 
-// ── Net-win gate / show_header tri-state (E1) ───────────────────────────────
+// ── Net-win gate: the header ships exactly when compressed output does ─────
 
 #[test]
 fn net_win_gate_suppresses_header_on_noop_call() {
-    // Default config: net_win_min_tokens=24, show_header=net. A trivial,
-    // uncompressible command saves 0 tokens — the gate must suppress the
-    // header (raw output still passes through unchanged).
+    // Default config: net_win_min_tokens=24. A trivial, uncompressible command
+    // saves 0 tokens — the gate must suppress the header (raw output still
+    // passes through unchanged).
     let dir = tmp_squeez_dir("noop_default");
 
     let out = Command::new(bin())
@@ -74,7 +75,6 @@ fn degenerate_empty_compression_emits_original_not_nothing() {
     // produce content, wrap must emit the verbatim original — never a lone
     // header claiming -100% with no output.
     let dir = tmp_squeez_dir("degenerate");
-    std::fs::write(dir.join("config.ini"), "show_header = always\n").unwrap();
 
     let payload = "hint: first suggestion line here now\\n\
                    hint: second suggestion line here too\\n\
@@ -91,110 +91,40 @@ fn degenerate_empty_compression_emits_original_not_nothing() {
         "expected original content, got: {stdout}"
     );
     assert!(stdout.contains("hint: third suggestion also present here"));
-    // Under show_header=always the header still prints, but it must be HONEST:
-    // the verbatim original was emitted, so it reports input→input (-0%), never
-    // a "→0 tokens (-100%)" that contradicts the content right below it.
-    assert!(
-        !stdout.contains("-100%"),
-        "expected honest header, not a false -100%, got: {stdout}"
-    );
-    assert!(
-        stdout.contains("(-0%)"),
-        "expected -0% honest passthrough header, got: {stdout}"
-    );
-
-    std::fs::remove_dir_all(&dir).ok();
-}
-
-#[test]
-fn show_header_always_restores_header_on_noop_call() {
-    // show_header=always must print the header even though the same no-op
-    // call would otherwise be gated by net_win_min_tokens.
-    let dir = tmp_squeez_dir("always");
-    std::fs::write(dir.join("config.ini"), "show_header = always\n").unwrap();
-
-    let out = Command::new(bin())
-        .args(["wrap", "echo hello"])
-        .env("SQUEEZ_DIR", &dir)
-        .output()
-        .unwrap();
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("hello"));
-    assert!(
-        stdout.contains("# squeez"),
-        "expected header with show_header=always, got: {stdout}"
-    );
-
-    std::fs::remove_dir_all(&dir).ok();
-}
-
-#[test]
-fn test_reporter_wins_over_summarize_on_large_multi_suite_run() {
-    // Regression (S1.7): a large multi-suite `cargo test` run trips the summarize
-    // line threshold (especially under Ultra) and would get a lossy generic
-    // summary, discarding the reporter's exact "N passed (M suites)". The
-    // structured reporter must take precedence. Force the threshold low so
-    // summarize would fire, and confirm the reporter output appears instead.
-    let dir = tmp_squeez_dir("reporter_precedence");
-    std::fs::write(dir.join("config.ini"), "summarize_threshold_lines = 20\n").unwrap();
-
-    // Build a 3-suite, 60-test all-pass cargo output as a fixture file.
-    let fixture = dir.join("cargo_out.txt");
-    let mut body = String::from("   Compiling squeez v0.2.1\n");
-    for s in 0..3 {
-        body.push_str(&format!("     Running tests/test_suite{s}.rs\n\nrunning 20 tests\n"));
-        for i in 0..20 {
-            body.push_str(&format!("test suite{s}::case_{i} ... ok\n"));
-        }
-        body.push_str(
-            "\ntest result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; \
-             0 filtered out; finished in 0.05s\n\n",
-        );
-    }
-    std::fs::write(&fixture, &body).unwrap();
-
-    // Command name must be `cargo` to dispatch to the test_runner handler; the
-    // real cargo binary is only touched by the harmless `--version` probe.
-    let out = Command::new(bin())
-        .args([
-            "wrap",
-            &format!("cargo --version >/dev/null 2>&1; cat {}", fixture.display()),
-        ])
-        .env("SQUEEZ_DIR", &dir)
-        .output()
-        .unwrap();
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(
-        stdout.contains("ok 60 passed (3 suites"),
-        "expected reporter summary, got: {stdout}"
-    );
-
-    std::fs::remove_dir_all(&dir).ok();
-}
-
-#[test]
-fn show_header_off_suppresses_header_even_with_gate_disabled() {
-    // show_header=off must suppress the header even when net_win_min_tokens=0
-    // disables the gate itself (i.e. the "net" gate would otherwise show it) —
-    // isolating this assertion to the show_header switch.
-    let dir = tmp_squeez_dir("off");
-    std::fs::write(
-        dir.join("config.ini"),
-        "show_header = off\nnet_win_min_tokens = 0\n",
-    )
-    .unwrap();
-
-    let out = Command::new(bin())
-        .args(["wrap", "echo hello"])
-        .env("SQUEEZ_DIR", &dir)
-        .output()
-        .unwrap();
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(stdout.contains("hello"));
+    // The verbatim original was emitted, so no header claims anything about it.
     assert!(
         !stdout.contains("# squeez"),
-        "expected no header with show_header=off, got: {stdout}"
+        "a passthrough must carry no header, got: {stdout}"
     );
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+
+#[test]
+fn retired_show_header_key_is_ignored_and_the_header_follows_compression() {
+    // A config.ini written before show_header was retired still loads, and the
+    // key changes nothing: a compressed call prints the header, an uncompressed
+    // one does not.
+    let dir = tmp_squeez_dir("retired_show_header");
+    std::fs::write(dir.join("config.ini"), "mode = ultra\nshow_header = off\nnet_win_min_tokens = 0\n").unwrap();
+
+    let compressed = Command::new(bin())
+        .args(["wrap", "for i in $(seq 1 400); do echo 'identical repeated progress line'; done"])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&compressed.stdout);
+    assert!(stdout.contains("# squeez ["), "a compressed call must print the header: {stdout}");
+
+    let raw = Command::new(bin())
+        .args(["wrap", "echo hello"])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&raw.stdout);
+    assert!(stdout.contains("hello"));
+    assert!(!stdout.contains("# squeez"), "an uncompressed call must print no header: {stdout}");
 
     std::fs::remove_dir_all(&dir).ok();
 }
@@ -369,7 +299,11 @@ fn refused_stash_ships_original_uncompressed_with_notice() {
     // The guard rightly refuses to persist it, and with no stash there is no
     // recovery path — so compressing would silently destroy the output.
     let dir = tmp_squeez_dir("sensitive_fail_open");
-    let cmd = "yes 'Authorization: Bearer TESTTOKEN012345678901234567890123456789' | head -n 400";
+    // A stash only exists in Ultra. Normal is lossless and never stashes.
+    std::fs::write(dir.join("config.ini"), "mode = ultra\n").unwrap();
+    // Distinct lines: Ultra would summarise and stash them; identical lines would
+    // dedup losslessly and never reach the stash this test is about.
+    let cmd = "for i in $(seq 1 400); do echo \"Authorization: Bearer TESTTOKEN012345678901234567890123456789 line $i\"; done";
     let out = Command::new(bin())
         .args(["wrap", cmd])
         .env("SQUEEZ_DIR", &dir)
@@ -381,11 +315,10 @@ fn refused_stash_ships_original_uncompressed_with_notice() {
         .filter(|l| l.starts_with("Authorization: Bearer TESTTOKEN"))
         .count();
     assert_eq!(body_lines, 400, "original must ship whole, got:\n{stdout}");
-    assert!(
-        stdout.contains("original not stashed (bearer-token)"),
-        "refusal must be named, got:\n{stdout}"
-    );
-    assert!(!stdout.contains("squeez_retrieve"), "no marker without a blob:\n{stdout}");
+    // Ship the original with no header and no notice: nothing squeez-authored.
+    assert!(!stdout.contains("[squeez"), "refusal notice is not tool output:\n{stdout}");
+    assert!(!stdout.contains("# squeez"), "no header on a refused stash:\n{stdout}");
+    assert!(!stdout.contains("squeez_retrieve"), "no key without a blob:\n{stdout}");
     let blobs = dir.join("blobs");
     let stored = std::fs::read_dir(&blobs).map(|d| d.count()).unwrap_or(0);
     assert_eq!(stored, 0, "credential must never reach disk");

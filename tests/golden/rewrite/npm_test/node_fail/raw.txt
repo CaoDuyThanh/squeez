@@ -1,0 +1,66 @@
+
+> demo@1.0.0 test
+> node --test
+
+TAP version 13
+# Subtest: adds
+ok 1 - adds
+  ---
+  duration_ms: 1.189273
+  ...
+# Subtest: adds negatives
+not ok 2 - adds negatives
+  ---
+  duration_ms: 1.103806
+  location: '/tmp/njfix/test/math.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    -5 !== -6
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: -6
+  actual: -5
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/njfix/test/math.test.js:6:37)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: parse
+    # Subtest: parses a number
+    ok 1 - parses a number
+      ---
+      duration_ms: 0.282322
+      ...
+    # Subtest: rejects text
+    ok 2 - rejects text
+      ---
+      duration_ms: 0.170571
+      ...
+    # Subtest: not ready
+    ok 3 - not ready # SKIP
+      ---
+      duration_ms: 0.098095
+      ...
+    1..3
+ok 3 - parse
+  ---
+  duration_ms: 0.928698
+  type: 'suite'
+  ...
+1..3
+# tests 5
+# suites 1
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 56.85533

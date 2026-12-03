@@ -1,0 +1,21 @@
+ok: 4 | fail: 3 | skipped: 1 | todo: 1 | 0.283s
+FAIL vt/broken.test.js
+  Error: Cannot find module './does-not-exist.js' imported from '/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/js/vt/broken.test.js'
+FAIL vt/math.test.js › add › add(0, 0) is 1  line 6
+  AssertionError: expected +0 to be 1 // Object.is equality
+  - Expected
+  + Received
+  - 1
+  + 0
+FAIL vt/math.test.js › add › prints and fails  line 15
+  AssertionError: expected 5 to be 6 // Object.is equality
+  - Expected
+  + Received
+  - 6
+  + 5
+FAIL vt/math.test.js › stderr is captured  line 21
+  AssertionError: expected 2 to be 3 // Object.is equality
+  - Expected
+  + Received
+  - 3
+  + 2

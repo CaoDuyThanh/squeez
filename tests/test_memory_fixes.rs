@@ -162,30 +162,6 @@ fn test_extract_file_paths_cap_at_100() {
     assert_eq!(paths.len(), 100);
 }
 
-// ── Fix 4: redundancy no double-join ─────────────────────────────────────
-
-#[test]
-fn test_redundancy_check_record_correctness() {
-    use squeez::context::cache::SessionContext;
-    use squeez::context::redundancy;
-
-    let mut ctx = SessionContext::default();
-    let output: Vec<String> = (0..20).map(|i| format!("line {}", i)).collect();
-
-    // Record and verify call_n increments
-    let n1 = redundancy::record(&mut ctx, "cmd1", &output);
-    assert_eq!(n1, 1);
-
-    // Same output should hit on check
-    let hit = redundancy::check(&ctx, &output);
-    assert!(hit.is_some());
-    assert_eq!(hit.unwrap().call_n, 1);
-
-    // Different output should not hit
-    let output2: Vec<String> = (0..20).map(|i| format!("different {}", i)).collect();
-    let hit2 = redundancy::check(&ctx, &output2);
-    assert!(hit2.is_none());
-}
 
 // ── Fix 1: MCP ctx cache ────────────────────────────────────────────────
 

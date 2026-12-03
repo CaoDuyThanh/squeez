@@ -1,6 +1,6 @@
 //! Integration tests for E8's filter-DSL: layering (project overrides user)
 //! and the `squeez filter-test` / `squeez wrap` CLI paths, spawning the
-//! real binary (same pattern as test_flag_force.rs / test_success_collapse.rs).
+//! real binary (same pattern as test_flag_force.rs).
 
 use std::process::Command;
 
@@ -29,7 +29,7 @@ fn tmp_squeez_dir(label: &str) -> std::path::PathBuf {
 #[test]
 fn filter_dsl_layering_project_overrides_user() {
     let squeez_dir = tmp_squeez_dir("layering");
-    std::fs::write(squeez_dir.join("config.ini"), "net_win_min_tokens = 0\n").unwrap();
+    std::fs::write(squeez_dir.join("config.ini"), "mode = ultra\nnet_win_min_tokens = 0\n").unwrap();
     // User-level filter: keeps only 1 line.
     std::fs::write(
         squeez_dir.join("filters.ini"),
@@ -64,7 +64,7 @@ fn filter_dsl_layering_project_overrides_user() {
 #[test]
 fn filter_dsl_wired_into_wrap_for_matching_command() {
     let squeez_dir = tmp_squeez_dir("wired");
-    std::fs::write(squeez_dir.join("config.ini"), "net_win_min_tokens = 0\n").unwrap();
+    std::fs::write(squeez_dir.join("config.ini"), "mode = ultra\nnet_win_min_tokens = 0\n").unwrap();
 
     let project_dir = tmp_dir("wired_project");
     std::fs::create_dir_all(project_dir.join(".squeez")).unwrap();

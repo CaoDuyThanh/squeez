@@ -1,0 +1,4 @@
+error: 12 in 12 files
+dir: src/services/
+return-value x12  handler_1.py:4, handler_2.py:8, handler_3.py:12, handler_4.py:16, handler_5.py:20, handler_6.py:24, handler_7.py:28, handler_8.py:32, handler_9.py:36, handler_10.py:40, handler_11.py:44, handler_12.py:48
+  Incompatible return value type (got "str", expected "int")

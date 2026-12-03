@@ -1,0 +1,190 @@
+branch: main (ahead 4 of origin/main)
+unstaged:
+ M .gitignore
+ M CLAUDE.md
+ M README.md
+ M assets/buddy/test/squeez.test.js
+ D bench/fixtures/context_crosscall_1.txt
+ D bench/fixtures/context_crosscall_2.txt
+ D bench/fixtures/context_crosscall_3.txt
+ M bench/report.md
+ M bench/run.sh
+ D bench/run_context.sh
+ M bench/verify_tokens.py
+ M hooks/pi-extension.ts
+ D hooks/postcompact.sh
+ D hooks/precompact.sh
+ M hooks/session-start.sh
+ D scripts/statusline.sh
+ M src/commands/benchmark.rs
+ M src/commands/cloud.rs
+ D src/commands/compact.rs
+ M src/commands/compress_md/mod.rs
+ M src/commands/compress_output.rs
+ M src/commands/compress_prompt.rs
+ M src/commands/config_cmd.rs
+ M src/commands/database.rs
+ M src/commands/doctor.rs
+ M src/commands/export.rs
+ M src/commands/filter_stdin.rs
+ M src/commands/flag_force.rs
+ M src/commands/focus.rs
+ M src/commands/fs.rs
+ M src/commands/gateway_sim.rs
+ M src/commands/hook/mod.rs
+ M src/commands/hook/statusline.rs
+ M src/commands/image_diet.rs
+ M src/commands/init.rs
+ M src/commands/mcp_server.rs
+ M src/commands/mod.rs
+ M src/commands/network.rs
+ M src/commands/persona.rs
+ M src/commands/protocol.rs
+ M src/commands/receipt.rs
+ M src/commands/reporters/cargo_test.rs
+ M src/commands/reporters/eslint_json.rs
+ M src/commands/reporters/git_status.rs
+ M src/commands/reporters/pytest.rs
+ M src/commands/reporters/ruff_json.rs
+ M src/commands/retrieve_cmd.rs
+ M src/commands/setup.rs
+ M src/commands/text_proc.rs
+ M src/commands/track.rs
+ M src/commands/track_result.rs
+ D src/commands/wrap.rs
+ M src/config.rs
+ M src/context/cache.rs
+ M src/context/intensity.rs
+ M src/context/mod.rs
+ D src/context/read_diff.rs
+ D src/context/redundancy.rs
+ M src/context/retrieve.rs
+ M src/context/stash_index.rs
+ M src/context/summarize.rs
+ M src/economy/agent_tracker.rs
+ M src/economy/budget.rs
+ M src/economy/calibrate.rs
+ M src/economy/efficiency.rs
+ M src/economy/enterprise.rs
+ M src/economy/mod.rs
+ M src/economy/preservation.rs
+ M src/filter.rs
+ M src/filter_dsl.rs
+ M src/hosts/claude_code.rs
+ M src/hosts/codex.rs
+ M src/hosts/copilot.rs
+ M src/hosts/gemini.rs
+ M src/hosts/hermes.rs
+ M src/hosts/memory_file.rs
+ M src/hosts/memory_size.rs
+ M src/hosts/mod.rs
+ M src/hosts/opencode.rs
+ M src/hosts/pi.rs
+ M src/hosts/settings_json.rs
+ M src/json_util.rs
+ M src/lib.rs
+ M src/main.rs
+ M src/memory.rs
+ M src/session.rs
+ M src/strategies/grouping.rs
+ M src/strategies/mod.rs
+ M src/strategies/smart_filter.rs
+ M src/strategies/toon.rs
+ M src/strategies/truncation.rs
+ M tests/test_agent_burst.rs
+ M tests/test_agent_compress_output.rs
+ M tests/test_agent_guard.rs
+ M tests/test_agent_measurement.rs
+ D tests/test_amplification.rs
+ M tests/test_call_rate_spike.rs
+ M tests/test_cloud.rs
+ D tests/test_compact_summary.rs
+ M tests/test_compress_md_i18n.rs
+ M tests/test_compress_output.rs
+ D tests/test_compress_output_skill.rs
+ M tests/test_config.rs
+ M tests/test_config_tunables.rs
+ M tests/test_context_cache.rs
+ M tests/test_dispatch_cloudflare.rs
+ M tests/test_docker.rs
+ M tests/test_doctor.rs
+ M tests/test_efficiency_proof.rs
+ M tests/test_emission_guard.rs
+ M tests/test_error_snippets.rs
+ M tests/test_filter_dispatch.rs
+ M tests/test_filter_dsl_integration.rs
+ M tests/test_flag_force.rs
+ M tests/test_focus.rs
+ M tests/test_fs.rs
+ M tests/test_generic.rs
+ M tests/test_hosts_buddy.rs
+ M tests/test_hosts_claude_code.rs
+ M tests/test_hosts_codex.rs
+ M tests/test_hosts_windows_paths.rs
+ M tests/test_idle_guard.rs
+ M tests/test_init.rs
+ M tests/test_intensity.rs
+ M tests/test_json_util.rs
+ M tests/test_loop_nudges.rs
+ M tests/test_mcp_server.rs
+ M tests/test_memory_file_warn.rs
+ M tests/test_memory_fixes.rs
+ M tests/test_memory_structured.rs
+ M tests/test_nudge.rs
+ M tests/test_persona.rs
+ M tests/test_plan_mode.rs
+ D tests/test_read_dedup.rs
+ D tests/test_read_diff.rs
+ D tests/test_redundancy.rs
+ D tests/test_redundancy_shingle.rs
+ D tests/test_repro_mcp_fuzzy.rs
+ M tests/test_sensitive.rs
+ M tests/test_sensitive_path_warning.rs
+ M tests/test_session.rs
+ M tests/test_session_contexts.rs
+ M tests/test_session_stats.rs
+ M tests/test_sig_mode.rs
+ M tests/test_success_collapse.rs
+ M tests/test_summarize.rs
+ M tests/test_summary_structured.rs
+ M tests/test_track.rs
+ M tests/test_track_filter.rs
+ M tests/test_truncation.rs
+ M tests/test_update.rs
+ M tests/test_update_refresh.rs
+ M tests/test_wrap_integration.rs
+untracked:
+?? .claude/
+?? .mcp.json
+?? bench/fixtures/cargo_test_fail.txt
+?? bench/fixtures/cargo_test_multi.txt
+?? bench/fixtures/cargo_test_ok.txt
+?? bench/fixtures/cargo_test_real_multicrate.raw.txt
+?? bench/fixtures/git_diff_large.txt
+?? bench/fixtures/grep_rg.txt
+?? bench/normal_proxy.py
+?? src/commands/status.rs
+?? src/commands/wrap/
+?? src/context/single_file.rs
+?? src/economy/advisories.rs
+?? src/economy/auto_mode.rs
+?? src/rewrite/
+?? src/strategies/normal.rs
+?? src/strategies/normal_families.rs
+?? tests/common/
+?? tests/golden/
+?? tests/test_hosts_memory_golden.rs
+?? tests/test_markdown_viewer.rs
+?? tests/test_marker_allowlist.rs
+?? tests/test_normal_mode.rs
+?? tests/test_rewrite_cargo_build.rs
+?? tests/test_rewrite_cargo_test.rs
+?? tests/test_rewrite_go_test.rs
+?? tests/test_rewrite_jest.rs
+?? tests/test_rewrite_make_gcc.rs
+?? tests/test_rewrite_nextest.rs
+?? tests/test_rewrite_pytest.rs
+?? tests/test_rewrite_vitest.rs
+?? tests/test_stateless_output.rs
+?? tests/test_update_refresh_install.rs
+no changes added to commit (use "git add" and/or "git commit -a")

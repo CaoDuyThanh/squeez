@@ -1,0 +1,57 @@
+============================= test session starts ==============================
+platform linux -- Python 3.8.10, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/py
+plugins: asyncio-0.24.0, cov-5.0.0, anyio-4.5.2, hydra-core-1.3.2
+asyncio: mode=strict, default_loop_scope=None
+collecting ... collected 8 items
+
+tests/test_math.py::test_add[1-2-3] PASSED                               [ 12%]
+tests/test_math.py::test_add[2-2-4] PASSED                               [ 25%]
+tests/test_math.py::test_add[0-0-1] FAILED                               [ 37%]
+tests/test_math.py::test_skipped SKIPPED (not yet)                       [ 50%]
+tests/test_math.py::test_expected_failure XFAIL (known bug)              [ 62%]
+tests/test_math.py::test_unexpected_pass XPASS (fixed already)           [ 75%]
+tests/test_math.py::test_prints_and_fails FAILED                         [ 87%]
+tests/test_math.py::test_warns PASSED                                    [100%]
+
+=================================== FAILURES ===================================
+_______________________________ test_add[0-0-1] ________________________________
+
+a = 0, b = 0, want = 1
+
+    @pytest.mark.parametrize("a,b,want", [(1, 2, 3), (2, 2, 4), (0, 0, 1)])
+    def test_add(a, b, want):
+>       assert add(a, b) == want
+E       assert 0 == 1
+E        +  where 0 = add(0, 0)
+
+tests/test_math.py:10: AssertionError
+____________________________ test_prints_and_fails _____________________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x7f70f997f7c0>
+
+    def test_prints_and_fails(capsys):
+        print("debug line from the test")
+>       assert add(2, 3) == 6, "sum is wrong"
+E       AssertionError: sum is wrong
+E       assert 5 == 6
+E        +  where 5 = add(2, 3)
+
+tests/test_math.py:30: AssertionError
+----------------------------- Captured stdout call -----------------------------
+debug line from the test
+=============================== warnings summary ===============================
+tests/test_math.py::test_warns
+  /tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/py/tests/test_math.py:35: DeprecationWarning: deprecated thing
+    warnings.warn("deprecated thing", DeprecationWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_math.py::test_add[0-0-1] - assert 0 == 1
+FAILED tests/test_math.py::test_prints_and_fails - AssertionError: sum is wrong
+=== 2 failed, 3 passed, 1 skipped, 1 xfailed, 1 xpassed, 1 warning in 0.12s ====
+/home/thanh/.local/lib/python3.8/site-packages/pytest_asyncio/plugin.py:208: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))

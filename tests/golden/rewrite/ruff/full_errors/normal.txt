@@ -1,0 +1,10 @@
+app/models.py
+  1:8 error F401* `os` imported but unused
+  2:8 error F401* `sys` imported but unused
+  3:1 error UP035 `typing.List` is deprecated, use `list` instead
+  7:12 error SIM115 Use a context manager for opening files
+  10:13 error UP006* Use `list` instead of `List` for type annotation
+  15:22 error B006 Do not use mutable data structures for argument defaults
+  18:5 error E722 Do not use bare `except`
+  18:5 error S110 `try`-`except`-`pass` detected, consider logging the exception
+errors: 8 | files: 1 | fixable: 3

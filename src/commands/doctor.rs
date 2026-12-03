@@ -393,7 +393,7 @@ fn check_freshness(squeez_dir: &Path, cfg: &Config) -> CheckLine {
     };
     let window = Duration::from_secs(cfg.doctor_stale_days * 24 * 3600);
     let stats_stale = mtime(&sessions.join("handler_stats.json"))
-        .map_or(true, |t| newest > t + window);
+        .is_none_or(|t| newest > t + window);
     if stats_stale {
         return warn(
             "freshness: sessions active but handler_stats.json is stale — \
@@ -412,6 +412,52 @@ fn check_freshness(squeez_dir: &Path, cfg: &Config) -> CheckLine {
 /// Blob-store check: reports current stash size (#201/#200 — this is the
 /// "make it observable" half of both issues). Informational only, never a
 /// FAIL/WARN — a big stash isn't unhealthy on its own, just worth seeing.
+/// Whether a compressed output can be expanded. Two routes: the MCP tool
+/// (`squeez mcp` registered in the Claude Code user config) and the Bash
+/// fallback at `cli` (the absolute path the instruction block embeds, so PATH
+/// is not needed). Passing needs either route; only both missing warns. Never
+/// a failure: the rest of the pipeline still works.
+fn check_retrieval(claude_json: &Path, cli: &Path) -> CheckLine {
+    let mcp = std::fs::read_to_string(claude_json)
+        .ok()
+        .and_then(|t| crate::json_util::parse_value(&t))
+        .is_some_and(|v| v.get("mcpServers").and_then(|m| m.get("squeez")).is_some());
+    let cli_ok = is_executable(cli);
+    let mcp_word = if mcp { "registered" } else { "not registered" };
+    let cli_word = if cli_ok { "executable" } else { "missing" };
+    if mcp || cli_ok {
+        ok(format!(
+            "retrieval: MCP `squeez_retrieve` {mcp_word}; Bash fallback `{} retrieve K` {cli_word}",
+            cli.display()
+        ))
+    } else {
+        warn(format!(
+            "retrieval: neither MCP nor the Bash fallback `{}` works — compressed outputs cannot be expanded. Run `claude mcp add squeez -- ~/.claude/squeez/bin/squeez mcp`",
+            cli.display()
+        ))
+    }
+}
+
+/// A regular file with an execute bit (any bit on non-unix, where existence is
+/// the best available check).
+fn is_executable(path: &Path) -> bool {
+    let Ok(meta) = std::fs::metadata(path) else {
+        return false;
+    };
+    if !meta.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        meta.permissions().mode() & 0o111 != 0
+    }
+    #[cfg(not(unix))]
+    {
+        true
+    }
+}
+
 fn check_blob_store(squeez_dir: &Path) -> CheckLine {
     let (count, bytes) = crate::context::retrieve::stats_under(squeez_dir);
     ok(format!(
@@ -425,10 +471,7 @@ fn check_blob_store(squeez_dir: &Path) -> CheckLine {
 /// read in the last 7 days (see `hook::canary`). A host update that renames a
 /// field makes squeez fail open in silence; this is where that becomes loud.
 fn check_host_contract(squeez_dir: &Path) -> CheckLine {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0);
+    let now = crate::session::unix_now() as i64;
     let hits = crate::commands::hook::canary::recent(&squeez_dir.join("sessions"), now - 7 * 86400);
     match hits.last() {
         None => ok("host contract: every hook payload had the expected fields (7 days)"),
@@ -438,6 +481,31 @@ fn check_host_contract(squeez_dir: &Path) -> CheckLine {
             hits.len(),
             event,
             problem
+        )),
+    }
+}
+
+/// Advisories recorded this session: the warnings squeez no longer prints into
+/// tool output. A count, not a health problem, so it is always `ok`.
+fn check_advisories(squeez_dir: &Path) -> CheckLine {
+    let sessions = squeez_dir.join("sessions");
+    let start = crate::session::CurrentSession::load(&sessions).map(|c| c.start_ts).unwrap_or(0);
+    let all = crate::economy::advisories::read_all(&sessions);
+    ok(crate::economy::advisories::doctor_line(
+        &crate::economy::advisories::this_session(&all, start),
+    ))
+}
+
+/// Auto mode (T-245): how many commands have learned state, and the busiest
+/// one's P(ultra). Always `ok`: the learned choice is a setting, not a fault.
+fn check_auto_mode(squeez_dir: &Path) -> CheckLine {
+    let lines = crate::economy::auto_mode::summary_lines(&squeez_dir.join("sessions"));
+    match lines.first() {
+        None => ok("auto mode: no command history yet (mode = auto learns per command)"),
+        Some(top) => ok(format!(
+            "auto mode: {} command(s) learned; busiest: {}",
+            lines.len(),
+            top.trim()
         )),
     }
 }
@@ -454,7 +522,7 @@ fn run_with_hosts(
     host_checks: Vec<CheckLine>,
 ) -> (Vec<String>, bool) {
     let owner = store_owner(squeez_dir);
-    let mut checks = vec![check_hooks_drift(squeez_dir, owner.as_ref())];
+    let mut checks = vec![check_hooks_drift(squeez_dir, owner.as_ref()), check_auto_mode(squeez_dir)];
     // Claude Code's settings.json only speaks for Claude Code's store; every
     // other host's registration is audited by `host_checks`.
     if is_claude_code(owner.as_ref()) {
@@ -462,11 +530,14 @@ fn run_with_hosts(
         checks.push(check_hooks_runnable(settings_path));
     }
     checks.extend(host_checks);
+    let claude_json = std::path::PathBuf::from(format!("{}/.claude.json", crate::session::home_dir()));
     checks.extend([
         check_config(cfg),
         check_freshness(squeez_dir, cfg),
         check_host_contract(squeez_dir),
+        check_advisories(squeez_dir),
         check_blob_store(squeez_dir),
+        check_retrieval(&claude_json, Path::new(&crate::commands::retrieve_cmd::squeez_bin())),
     ]);
     let has_fail = checks.iter().any(|c| c.fail);
     let mut lines: Vec<String> = vec![format!(
@@ -617,6 +688,64 @@ mod tests {
             None
         );
         assert_eq!(hook_command_problem("bash two words here", absent), None);
+    }
+
+    /// Retrieval reachability: MCP registered in the Claude config and/or
+    /// `squeez` on PATH. Never a failure, only a warning when neither exists.
+    #[test]
+    fn retrieval_check_passes_on_either_route_and_warns_only_when_both_fail() {
+        let base = std::env::temp_dir().join(format!("squeez-doctor-retr-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let claude = base.join(".claude.json");
+        let cli = base.join("squeez");
+        let missing_cli = base.join("no-such-squeez");
+        std::fs::write(&cli, "#!/bin/sh\n").unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&cli, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let mcp_json = r#"{"mcpServers":{"squeez":{"command":"squeez"}}}"#;
+
+        // Both routes work.
+        std::fs::write(&claude, mcp_json).unwrap();
+        let both = check_retrieval(&claude, &cli);
+        assert!(both.line.starts_with("[ok]") && both.line.contains("registered"), "{}", both.line);
+
+        // MCP only: the absolute CLI path is missing, but MCP passes.
+        let mcp_only = check_retrieval(&claude, &missing_cli);
+        assert!(mcp_only.line.starts_with("[ok]") && mcp_only.line.contains("missing"), "{}", mcp_only.line);
+
+        // CLI only: no MCP registration, but the absolute path passes (no PATH needed).
+        std::fs::write(&claude, r#"{"mcpServers":{"other":{}}}"#).unwrap();
+        let cli_only = check_retrieval(&claude, &cli);
+        assert!(cli_only.line.starts_with("[ok]") && cli_only.line.contains("not registered"), "{}", cli_only.line);
+
+        // Neither route: warn, never fail.
+        let neither = check_retrieval(&claude, &missing_cli);
+        assert!(neither.line.starts_with("[WARN]") && !neither.fail, "{}", neither.line);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn is_executable_needs_a_regular_file_with_an_execute_bit() {
+        let base = std::env::temp_dir().join(format!("squeez-doctor-exec-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        let file = base.join("bin");
+        std::fs::write(&file, "x").unwrap();
+        assert!(!is_executable(&base.join("absent")));
+        assert!(!is_executable(&base), "a directory is not an executable");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
+            assert!(!is_executable(&file));
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+            assert!(is_executable(&file));
+        }
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     #[test]

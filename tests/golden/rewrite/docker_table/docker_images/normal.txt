@@ -1,0 +1,10 @@
+REPOSITORY	TAG	IMAGE ID	CREATED	SIZE
+debate-server	latest	232e2dc27d7e	7 days ago	101MB
+drtasks-server	latest	0f724378394b	7 days ago	97.2MB
+drtasks-server	before-feature-merge	113584121b6b	12 days ago	96.5MB
+rust	1-bookworm	9a1b4f2e690d	2 weeks ago	1.58GB
+debian	bookworm-slim	43f84a0b210f	3 weeks ago	74.9MB
+node	20	33ed5ef90e83	7 months ago	1.1GB
+docker-rabbitmq	latest	0c10f36c5d04	17 months ago	253MB
+redis	7	ce466e2d8c6f	19 months ago	117MB
+docker-mongodb	latest	286eb42a4ccc	3 years ago	388MB

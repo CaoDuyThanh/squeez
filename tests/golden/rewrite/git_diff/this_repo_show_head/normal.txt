@@ -1,0 +1,471 @@
+author Thanh Cao <thanh.cao@zmp.vn> | tz +0700
+ca6fb395a87120930cc93e26d9f4f75ed0d1e1b4 2026-11-27 10:35:34
+  fix(retrieve): absolute CLI path in the teach line; teach line whenever squeez is on
+
+  The teaching line embeds the absolute squeez binary path for the Bash
+  retrieve fallback, so it works without PATH. stash-search stays bare to keep
+  the line at ~45 tokens.
+
+  doctor's retrieval check passes when either route works: the MCP tool
+  registration, or the executable absolute CLI path. It warns only when both
+  fail.
+
+  The instruction block is written whenever squeez is enabled, even with
+  persona and focus off, so a compressed output's key is always explained.
+
+  Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+  Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+src/commands/doctor.rs  +82 -33
+index ffa8466..c1d3237 100644
+@@ -412,30 +412,49 @@ fn check_freshness(squeez_dir: &Path, cfg: &Config) -> CheckLine {
+ /// Blob-store check: reports current stash size (#201/#200 — this is the
+ /// "make it observable" half of both issues). Informational only, never a
+ /// FAIL/WARN — a big stash isn't unhealthy on its own, just worth seeing.
+-/// Whether a compressed output can be expanded: the MCP tool (`squeez mcp`
+-/// registered in the Claude Code user config) or the Bash fallback
+-/// (`squeez retrieve`, needs `squeez` on PATH). Missing both is a warning, not
++/// Whether a compressed output can be expanded. Two routes: the MCP tool
++/// (`squeez mcp` registered in the Claude Code user config) and the Bash
++/// fallback at `cli` (the absolute path the instruction block embeds, so PATH
++/// is not needed). Passing needs either route; only both missing warns. Never
+ /// a failure: the rest of the pipeline still works.
+-fn check_retrieval(claude_json: &Path, path_var: Option<&std::ffi::OsStr>) -> CheckLine {
+-    let on_path = path_var.is_some_and(|p| {
+-        std::env::split_paths(p)
+-            .any(|d| d.join("squeez").is_file() || d.join("squeez.exe").is_file())
+-    });
++fn check_retrieval(claude_json: &Path, cli: &Path) -> CheckLine {
+     let mcp = std::fs::read_to_string(claude_json)
+         .ok()
+         .and_then(|t| crate::json_util::parse_value(&t))
+         .is_some_and(|v| v.get("mcpServers").and_then(|m| m.get("squeez")).is_some());
+-    match (mcp, on_path) {
+-        (true, true) => ok("retrieval: MCP `squeez_retrieve` registered; `squeez retrieve` on PATH".to_string()),
+-        (true, false) => warn(
+-            "retrieval: MCP registered, but `squeez` is not on PATH, so the Bash fallback `squeez retrieve K` fails — add the squeez bin dir to PATH",
+-        ),
+-        (false, true) => warn(
+-            "retrieval: `squeez retrieve` on PATH, MCP not registered — `claude mcp add squeez -- ~/.claude/squeez/bin/squeez mcp` for the MCP tool",
+-        ),
+-        (false, false) => warn(
+-            "retrieval: neither MCP nor `squeez` on PATH — compressed outputs cannot be expanded. Run `claude mcp add squeez -- ~/.claude/squeez/bin/squeez mcp`",
+-        ),
++    let cli_ok = is_executable(cli);
++    let mcp_word = if mcp { "registered" } else { "not registered" };
++    let cli_word = if cli_ok { "executable" } else { "missing" };
++    if mcp || cli_ok {
++        ok(format!(
++            "retrieval: MCP `squeez_retrieve` {mcp_word}; Bash fallback `{} retrieve K` {cli_word}",
++            cli.display()
++        ))
++    } else {
++        warn(format!(
++            "retrieval: neither MCP nor the Bash fallback `{}` works — compressed outputs cannot be expanded. Run `claude mcp add squeez -- ~/.claude/squeez/bin/squeez mcp`",
++            cli.display()
++        ))
++    }
++}
++
++/// A regular file with an execute bit (any bit on non-unix, where existence is
++/// the best available check).
++fn is_executable(path: &Path) -> bool {
++    let Ok(meta) = std::fs::metadata(path) else {
++        return false;
++    };
++    if !meta.is_file() {
++        return false;
++    }
++    #[cfg(unix)]
++    {
++        use std::os::unix::fs::PermissionsExt;
++        meta.permissions().mode() & 0o111 != 0
++    }
++    #[cfg(not(unix))]
++    {
++        true
+     }
+ }
+ 
+@@ -495,7 +514,7 @@ fn run_with_hosts(
+         check_freshness(squeez_dir, cfg),
+         check_host_contract(squeez_dir),
+         check_blob_store(squeez_dir),
+-        check_retrieval(&claude_json, std::env::var_os("PATH").as_deref()),
++        check_retrieval(&claude_json, Path::new(&crate::commands::retrieve_cmd::squeez_bin())),
+     ]);
+     let has_fail = checks.iter().any(|c| c.fail);
+     let mut lines: Vec<String> = vec![format!(
+@@ -651,31 +670,61 @@ mod tests {
+     /// Retrieval reachability: MCP registered in the Claude config and/or
+     /// `squeez` on PATH. Never a failure, only a warning when neither exists.
+     #[test]
+-    fn retrieval_check_reports_each_reachability_case() {
++    fn retrieval_check_passes_on_either_route_and_warns_only_when_both_fail() {
+         let base = std::env::temp_dir().join(format!("squeez-doctor-retr-{}", std::process::id()));
+         let _ = std::fs::remove_dir_all(&base);
+-        let bin = base.join("bin");
+-        std::fs::create_dir_all(&bin).unwrap();
++        std::fs::create_dir_all(&base).unwrap();
+         let claude = base.join(".claude.json");
+-        let path_with_squeez = std::ffi::OsString::from(bin.as_os_str());
+-        std::fs::write(bin.join("squeez"), "").unwrap();
++        let cli = base.join("squeez");
++        let missing_cli = base.join("no-such-squeez");
++        std::fs::write(&cli, "#!/bin/sh\n").unwrap();
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::PermissionsExt;
++            std::fs::set_permissions(&cli, std::fs::Permissions::from_mode(0o755)).unwrap();
++        }
++        let mcp_json = r#"{"mcpServers":{"squeez":{"command":"squeez"}}}"#;
+ 
+-        std::fs::write(&claude, r#"{"mcpServers":{"squeez":{"command":"squeez"}}}"#).unwrap();
+-        let both = check_retrieval(&claude, Some(path_with_squeez.as_os_str()));
+-        assert!(both.line.starts_with("[ok]") && both.line.contains("MCP"), "{}", both.line);
++        // Both routes work.
++        std::fs::write(&claude, mcp_json).unwrap();
++        let both = check_retrieval(&claude, &cli);
++        assert!(both.line.starts_with("[ok]") && both.line.contains("registered"), "{}", both.line);
+ 
+-        let mcp_only = check_retrieval(&claude, None);
+-        assert!(mcp_only.line.starts_with("[WARN]") && mcp_only.line.contains("PATH"), "{}", mcp_only.line);
++        // MCP only: the absolute CLI path is missing, but MCP passes.
++        let mcp_only = check_retrieval(&claude, &missing_cli);
++        assert!(mcp_only.line.starts_with("[ok]") && mcp_only.line.contains("missing"), "{}", mcp_only.line);
+ 
++        // CLI only: no MCP registration, but the absolute path passes (no PATH needed).
+         std::fs::write(&claude, r#"{"mcpServers":{"other":{}}}"#).unwrap();
+-        let path_only = check_retrieval(&claude, Some(path_with_squeez.as_os_str()));
+-        assert!(path_only.line.starts_with("[WARN]") && path_only.line.contains("MCP not registered"), "{}", path_only.line);
++        let cli_only = check_retrieval(&claude, &cli);
++        assert!(cli_only.line.starts_with("[ok]") && cli_only.line.contains("not registered"), "{}", cli_only.line);
+ 
+-        let neither = check_retrieval(&base.join("missing.json"), None);
++        // Neither route: warn, never fail.
++        let neither = check_retrieval(&claude, &missing_cli);
+         assert!(neither.line.starts_with("[WARN]") && !neither.fail, "{}", neither.line);
+         let _ = std::fs::remove_dir_all(&base);
+     }
+ 
++    #[test]
++    fn is_executable_needs_a_regular_file_with_an_execute_bit() {
++        let base = std::env::temp_dir().join(format!("squeez-doctor-exec-{}", std::process::id()));
++        let _ = std::fs::remove_dir_all(&base);
++        std::fs::create_dir_all(&base).unwrap();
++        let file = base.join("bin");
++        std::fs::write(&file, "x").unwrap();
++        assert!(!is_executable(&base.join("absent")));
++        assert!(!is_executable(&base), "a directory is not an executable");
++        #[cfg(unix)]
++        {
++            use std::os::unix::fs::PermissionsExt;
++            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
++            assert!(!is_executable(&file));
++            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
++            assert!(is_executable(&file));
++        }
++        let _ = std::fs::remove_dir_all(&base);
++    }
++
+     #[test]
+     fn registered_commands_are_collected_from_both_shapes_and_deduped() {
+         let settings = crate::json_util::parse_value(
+src/commands/retrieve_cmd.rs  +34 -10
+index 23be849..ec4b299 100644
+@@ -8,10 +8,29 @@ use std::io::Write;
+ 
+ use crate::context::retrieve::{self, RetrieveOutcome};
+ 
++/// The squeez binary's absolute path, as the teaching line embeds it. The
++/// running binary when it is a file, else the installed one. An absolute path
++/// keeps the Bash fallback working without `squeez` on PATH.
++pub fn squeez_bin() -> String {
++    if let Ok(exe) = std::env::current_exe() {
++        if exe.is_file() {
++            return exe.display().to_string();
++        }
++    }
++    format!("{}/.claude/squeez/bin/squeez", crate::session::home_dir())
++}
++
+ /// The one teaching line the instruction block carries (paid every session,
+-/// so keep it short). The `squeez_retrieve key="K"` text is the marker shape
+-/// the compressed output already prints.
+-pub const TEACH_LINE: &str = "Compressed output shows squeez_retrieve key=\"K\": expand via MCP squeez_retrieve, else Bash squeez retrieve K. Lost key: squeez stash-search WORDS.\n";
++/// so keep it short: ~45 tokens). `bin` is the absolute binary path
++/// (`squeez_bin`), used for the Bash retrieve fallback so it works without
++/// PATH. `stash-search` is named bare to keep the line within budget; it still
++/// needs `squeez` on PATH. The `squeez_retrieve key="K"` text is the shape the
++/// compressed output prints.
++pub fn teach_line(bin: &str) -> String {
++    format!(
++        "Compressed output shows squeez_retrieve key=\"K\": expand via MCP squeez_retrieve, else Bash {bin} retrieve K. Lost key: squeez stash-search WORDS.\n"
++    )
++}
+ 
+ #[derive(Debug, PartialEq, Eq)]
+ pub struct RetrieveArgs {
+@@ -141,12 +160,17 @@ mod tests {
+     }
+ 
+     #[test]
+-    fn teach_line_stays_small() {
+-        // Paid in every session's instruction block: about 40 tokens at ~4
+-        // chars per token.
+-        assert!(TEACH_LINE.len() <= 170, "teach line is {} chars", TEACH_LINE.len());
+-        assert!(TEACH_LINE.contains("squeez_retrieve key=\"K\""));
+-        assert!(TEACH_LINE.contains("squeez retrieve K"));
+-        assert!(TEACH_LINE.contains("squeez stash-search"));
++    fn teach_line_names_the_mcp_tool_and_the_absolute_cli_path() {
++        let line = teach_line("/opt/squeez/bin/squeez");
++        assert!(line.contains("squeez_retrieve key=\"K\""), "{line}");
++        assert!(line.contains("MCP squeez_retrieve"), "{line}");
++        assert!(line.contains("Bash /opt/squeez/bin/squeez retrieve K"), "{line}");
++        assert!(line.contains("squeez stash-search WORDS"), "{line}");
++        assert!(line.ends_with('\n') && line.matches('\n').count() == 1, "one line: {line:?}");
++    }
++
++    #[test]
++    fn squeez_bin_is_absolute() {
++        assert!(std::path::Path::new(&squeez_bin()).is_absolute(), "{}", squeez_bin());
+     }
+ }
+src/hosts/claude_code.rs  +86 -31
+index 37e8918..74b94c5 100644
+@@ -521,49 +521,65 @@ impl HostAdapter for ClaudeCodeAdapter {
+         let path = format!("{}/CLAUDE.md", claude_dir);
+         std::fs::create_dir_all(&claude_dir)?;
+ 
+-        let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
+-        // persona=off + focus=off means there is nothing to inject at all;
+-        // focus alone is still worth a block.
+-        if persona_text.is_empty() && cfg.focus == focus::Focus::Off {
++        if !wants_block(cfg) {
+             return Ok(());
+         }
+ 
+         let file = memory_file::open(std::path::Path::new(&path))?;
+         let existing = file.existing().to_string();
+ 
+-        let mut block = String::from("<!-- squeez:start -->\n");
+-        if let Some(banner) =
+-            memory_size::size_warning(&existing, "CLAUDE.md", cfg.memory_file_warn_tokens)
+-        {
+-            block.push_str(&banner);
+-        }
+-        block.push_str("## squeez — always-on compression\n\n");
+-        block.push_str(&format!(
+-            "Persona: {}{} | Bash compression: ON | Memory: ON\n\n",
+-            persona::as_str(cfg.persona),
+-            focus::banner_suffix(cfg.focus)
+-        ));
+-        block.push_str(persona_text);
+-        if !persona_text.ends_with('\n') {
+-            block.push('\n');
+-        }
+-        let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
+-        if !focus_text.is_empty() {
+-            block.push('\n');
+-            block.push_str(focus_text);
+-            if !focus_text.ends_with('\n') {
+-                block.push('\n');
+-            }
+-        }
+-        block.push_str(crate::commands::retrieve_cmd::TEACH_LINE);
+-        block.push_str("<!-- squeez:end -->\n");
+-
++        let block = squeez_block(cfg, &existing);
+         let cleaned = strip_squeez_block(&existing);
+         let contents = format!("{}\n{}", block, cleaned.trim_start());
+         file.commit(&contents)
+     }
+ }
+ 
++/// Whether the instruction block is written at all. It is skipped only when
++/// there is nothing to say: persona and focus both off, and squeez itself off.
++/// With squeez on, the block always carries the retrieval teaching line, so
++/// the model can expand a compressed output even with persona and focus off.
++pub(crate) fn wants_block(cfg: &Config) -> bool {
++    cfg.enabled
++        || cfg.focus != focus::Focus::Off
++        || !persona::text_with_lang(cfg.persona, &cfg.lang).is_empty()
++}
++
++/// The squeez block text (`<!-- squeez:start -->` … `<!-- squeez:end -->`).
++/// `existing` is the current file, read only for the size warning.
++pub(crate) fn squeez_block(cfg: &Config, existing: &str) -> String {
++    let persona_text = persona::text_with_lang(cfg.persona, &cfg.lang);
++    let mut block = String::from("<!-- squeez:start -->\n");
++    if let Some(banner) =
++        memory_size::size_warning(existing, "CLAUDE.md", cfg.memory_file_warn_tokens)
++    {
++        block.push_str(&banner);
++    }
++    block.push_str("## squeez — always-on compression\n\n");
++    block.push_str(&format!(
++        "Persona: {}{} | Bash compression: ON | Memory: ON\n\n",
++        persona::as_str(cfg.persona),
++        focus::banner_suffix(cfg.focus)
++    ));
++    block.push_str(persona_text);
++    if !persona_text.is_empty() && !persona_text.ends_with('\n') {
++        block.push('\n');
++    }
++    let focus_text = focus::text_with_lang(cfg.focus, &cfg.lang);
++    if !focus_text.is_empty() {
++        block.push('\n');
++        block.push_str(focus_text);
++        if !focus_text.ends_with('\n') {
++            block.push('\n');
++        }
++    }
++    block.push_str(&crate::commands::retrieve_cmd::teach_line(
++        &crate::commands::retrieve_cmd::squeez_bin(),
++    ));
++    block.push_str("<!-- squeez:end -->\n");
++    block
++}
++
+ fn strip_squeez_block(s: &str) -> String {
+     if !s.contains("<!-- squeez:start -->") {
+         return s.to_string();
+@@ -575,3 +591,42 @@ fn strip_squeez_block(s: &str) -> String {
+         .unwrap_or(start);
+     format!("{}{}", &s[..start], &s[end.min(s.len())..])
+ }
++
++#[cfg(test)]
++mod teach_gate_tests {
++    use super::*;
++    use crate::commands::persona::Persona;
++
++    fn cfg(persona: Persona, focus: focus::Focus, enabled: bool) -> Config {
++        let mut c = Config::default();
++        c.persona = persona;
++        c.focus = focus;
++        c.enabled = enabled;
++        c
++    }
++
++    #[test]
++    fn persona_on_block_carries_the_teach_line() {
++        let c = cfg(Persona::Ultra, focus::Focus::Off, true);
++        assert!(wants_block(&c));
++        let block = squeez_block(&c, "");
++        assert!(block.contains(" retrieve K."), "{block}");
++        assert!(block.contains("MCP squeez_retrieve"), "{block}");
++        assert!(block.ends_with("<!-- squeez:end -->\n"));
++    }
++
++    #[test]
++    fn persona_off_and_focus_off_still_writes_the_teach_line_when_squeez_is_on() {
++        let c = cfg(Persona::Off, focus::Focus::Off, true);
++        assert!(wants_block(&c), "squeez on must write a block even with persona and focus off");
++        let block = squeez_block(&c, "");
++        assert!(block.contains("MCP squeez_retrieve"), "{block}");
++        assert!(block.contains("stash-search WORDS"), "{block}");
++    }
++
++    #[test]
++    fn squeez_off_with_persona_and_focus_off_writes_nothing() {
++        let c = cfg(Persona::Off, focus::Focus::Off, false);
++        assert!(!wants_block(&c));
++    }
++}
+src/hosts/codex.rs  +1 -1
+index ed7c4e6..7bf63ad 100644
+@@ -291,7 +291,7 @@ impl HostAdapter for CodexCliAdapter {
+             block.push('\n');
+             block.push_str(focus_text);
+         }
+-        block.push_str(crate::commands::retrieve_cmd::TEACH_LINE);
++        block.push_str(&crate::commands::retrieve_cmd::teach_line(&crate::commands::retrieve_cmd::squeez_bin()));
+         block.push_str("<!-- squeez:end -->\n");
+ 
+         let cleaned = strip_squeez_block(&existing);
+src/hosts/copilot.rs  +1 -1
+index cc3c371..70fd957 100644
+@@ -208,7 +208,7 @@ impl HostAdapter for CopilotCliAdapter {
+             block.push('\n');
+             block.push_str(focus_text);
+         }
+-        block.push_str(crate::commands::retrieve_cmd::TEACH_LINE);
++        block.push_str(&crate::commands::retrieve_cmd::teach_line(&crate::commands::retrieve_cmd::squeez_bin()));
+         block.push_str("<!-- squeez:end -->\n");
+ 
+         let cleaned = strip_squeez_block(&existing);
+src/hosts/gemini.rs  +1 -1
+index 964b2b7..c090569 100644
+@@ -196,7 +196,7 @@ impl HostAdapter for GeminiCliAdapter {
+             block.push('\n');
+             block.push_str(focus_text);
+         }
+-        block.push_str(crate::commands::retrieve_cmd::TEACH_LINE);
++        block.push_str(&crate::commands::retrieve_cmd::teach_line(&crate::commands::retrieve_cmd::squeez_bin()));
+         block.push_str("<!-- squeez:end -->\n");
+ 
+         let cleaned = strip_squeez_block(&existing);
+src/hosts/hermes.rs  +1 -1
+index 244a4b9..340b1d0 100644
+@@ -225,7 +225,7 @@ impl HostAdapter for HermesAdapter {
+         for s in summaries {
+             block.push_str(&format!("- {}\n", s.display_line()));
+         }
+-        block.push_str(crate::commands::retrieve_cmd::TEACH_LINE);
++        block.push_str(&crate::commands::retrieve_cmd::teach_line(&crate::commands::retrieve_cmd::squeez_bin()));
+         block.push_str("<!-- squeez:end -->\n");
+ 
+         let cleaned = strip_squeez_block(&existing);
+src/hosts/opencode.rs  +1 -1
+index a94b101..a7674ef 100644
+@@ -195,7 +195,7 @@ impl HostAdapter for OpenCodeAdapter {
+             block.push('\n');
+             block.push_str(focus_text);
+         }
+-        block.push_str(crate::commands::retrieve_cmd::TEACH_LINE);
++        block.push_str(&crate::commands::retrieve_cmd::teach_line(&crate::commands::retrieve_cmd::squeez_bin()));
+         block.push_str("<!-- squeez:end -->\n");
+ 
+         let cleaned = strip_squeez_block(&existing);
+src/hosts/pi.rs  +1 -1
+index e10714d..dcb58a5 100644
+@@ -130,7 +130,7 @@ impl HostAdapter for PiAdapter {
+             block.push('\n');
+             block.push_str(focus_text);
+         }
+-        block.push_str(crate::commands::retrieve_cmd::TEACH_LINE);
++        block.push_str(&crate::commands::retrieve_cmd::teach_line(&crate::commands::retrieve_cmd::squeez_bin()));
+         block.push_str("<!-- squeez:end -->\n");
+ 
+         let cleaned_body = strip_squeez_block(body);
+tests/test_hosts_claude_code.rs  +15 -1
+index c0d4be1..c4ea4ac 100644
+@@ -356,12 +356,26 @@ fn claude_code_injects_focus_block_with_persona_off() {
+     });
+ }
+ 
++/// With persona and focus off but squeez on, the block still carries the
++/// retrieval teaching line: a compressed output's key is useless without it.
+ #[test]
+-fn claude_code_writes_nothing_when_persona_and_focus_are_off() {
++fn claude_code_writes_the_teach_line_when_persona_and_focus_are_off() {
+     with_home(|home| {
+         let a = ClaudeCodeAdapter;
+         let cfg = squeez::config::Config::from_str("persona = off\nfocus = off\n");
+         a.inject_memory(&cfg, &[]).unwrap();
++        let body = std::fs::read_to_string(home.join(".claude/CLAUDE.md")).unwrap();
++        assert!(body.contains("MCP squeez_retrieve"), "teach line missing:\n{body}");
++        assert!(body.contains(" retrieve K."), "CLI fallback missing:\n{body}");
++    });
++}
++
++#[test]
++fn claude_code_writes_nothing_when_squeez_and_persona_and_focus_are_off() {
++    with_home(|home| {
++        let a = ClaudeCodeAdapter;
++        let cfg = squeez::config::Config::from_str("enabled = false\npersona = off\nfocus = off\n");
++        a.inject_memory(&cfg, &[]).unwrap();
+         assert!(!home.join(".claude/CLAUDE.md").exists());
+     });
+ }

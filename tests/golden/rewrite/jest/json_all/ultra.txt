@@ -1,0 +1,15 @@
+ok: 4 | fail: 3 | skipped: 1 | todo: 1 | 0.478s
+FAIL test/math.test.js › add › add(0, 0) is 1  line 5
+  Error: expect(received).toBe(expected) // Object.is equality
+  Expected: 1
+  Received: 0
+FAIL test/math.test.js › add › prints and fails  line 14
+  Error: expect(received).toBe(expected) // Object.is equality
+  Expected: 6
+  Received: 5
+FAIL test/math.test.js › stderr is captured  line 20
+  Error: expect(received).toBe(expected) // Object.is equality
+  Expected: 3
+  Received: 2
+FAIL test/broken.test.js
+  Cannot find module './does-not-exist' from 'test/broken.test.js'

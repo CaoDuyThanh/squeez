@@ -60,6 +60,108 @@ pub fn try_to_toon(text: &str) -> Option<String> {
     Some(encoded)
 }
 
+/// TOON with no row count, for a uniform flat JSON array of objects (T-259 (b)).
+///
+/// Shape: `items{k1,k2}:`, then one `  v1,v2` line per row. Values are written
+/// as their canonical text (JSON escapes decoded) and nothing is quoted, so the
+/// rule is: no key may hold `,{}:` or a line break, and no value may hold `,`
+/// or a line break. Any other value rejects the whole array. Returns `None`
+/// unless the output decodes back to exactly the same keys and cells.
+pub fn try_to_toon_uncounted(text: &str) -> Option<String> {
+    let (keys, rows) = canonical_grid(text)?;
+    let encoded = emit_uncounted(&keys, &rows)?;
+    if encoded.len() >= text.len() {
+        return None;
+    }
+    // The round trip is the proof: decode what is about to be sent.
+    let (back_keys, back_rows) = decode_uncounted(&encoded)?;
+    if back_keys != keys || back_rows != rows {
+        return None;
+    }
+    Some(encoded)
+}
+
+/// Keys and rows of a uniform flat array of objects, each value as canonical
+/// text. `None` for anything `try_to_toon` would reject, and for nested values.
+fn canonical_grid(text: &str) -> Option<(Vec<String>, Vec<Vec<String>>)> {
+    let trimmed = text.trim();
+    if !trimmed.starts_with('[') || !trimmed.ends_with(']') {
+        return None;
+    }
+    let mut p = Parser::new(trimmed);
+    let rows = p.parse_array_of_objects()?;
+    let first = rows.first()?;
+    let keys: Vec<String> = first
+        .iter()
+        .map(|(k, _)| crate::json_util::unescape_str(k))
+        .collect();
+    if keys.is_empty() {
+        return None;
+    }
+    let mut grid = Vec::with_capacity(rows.len());
+    for row in &rows {
+        if row.len() != keys.len() {
+            return None;
+        }
+        let mut cells = Vec::with_capacity(row.len());
+        for ((k, v), want) in row.iter().zip(&keys) {
+            if crate::json_util::unescape_str(k) != *want {
+                return None;
+            }
+            cells.push(match v {
+                Value::Str(s) => crate::json_util::unescape_str(s),
+                Value::Num(n) => (*n).to_string(),
+                Value::Bool(b) => b.to_string(),
+                Value::Null => "null".to_string(),
+                Value::Raw(_) => return None,
+            });
+        }
+        grid.push(cells);
+    }
+    Some((keys, grid))
+}
+
+fn emit_uncounted(keys: &[String], rows: &[Vec<String>]) -> Option<String> {
+    let key_ok = |k: &String| !k.is_empty() && !k.contains([',', '{', '}', ':', '\n', '\r']);
+    let cell_ok = |v: &String| !v.contains([',', '\n', '\r']);
+    if !keys.iter().all(key_ok) || !rows.iter().flatten().all(cell_ok) {
+        return None;
+    }
+    let mut out = String::with_capacity(rows.len() * 24);
+    out.push_str("items{");
+    out.push_str(&keys.join(","));
+    out.push_str("}:\n");
+    for row in rows {
+        out.push_str("  ");
+        out.push_str(&row.join(","));
+        out.push('\n');
+    }
+    Some(out)
+}
+
+/// Read back what `try_to_toon_uncounted` writes: the keys, then the rows.
+pub(crate) fn decode_uncounted(encoded: &str) -> Option<(Vec<String>, Vec<Vec<String>>)> {
+    let mut lines = encoded.lines();
+    let header = lines
+        .next()?
+        .strip_prefix("items{")?
+        .strip_suffix("}:")?;
+    let keys: Vec<String> = header.split(',').map(str::to_string).collect();
+    let mut rows = Vec::new();
+    for line in lines {
+        let body = line.strip_prefix("  ")?;
+        let cells: Vec<String> = body.split(',').map(str::to_string).collect();
+        if cells.len() != keys.len() {
+            return None;
+        }
+        rows.push(cells);
+    }
+    if rows.is_empty() {
+        return None;
+    }
+    Some((keys, rows))
+}
+
 // ── Parser ───────────────────────────────────────────────────────────────────
 
 #[derive(Clone)]
@@ -352,7 +454,7 @@ fn emit_toon(name: &str, keys: &[&str], rows: &[Vec<(&str, Value)>]) -> String {
 fn emit_cell(out: &mut String, raw_escaped_json: &str, is_key: bool) {
     // The slice came from inside JSON quotes — it may still contain JSON
     // escapes like \" or \n. For TOON output we want literal characters.
-    let decoded = decode_json_string(raw_escaped_json);
+    let decoded = crate::json_util::unescape_str(raw_escaped_json);
     let needs_quote = decoded.contains(',')
         || decoded.contains('"')
         || decoded.contains('\n')
@@ -397,7 +499,7 @@ fn emit_raw_cell(out: &mut String, raw: &str) {
 /// Strip insignificant whitespace from a JSON slice, preserving string contents
 /// (incl. escapes) verbatim. Byte-wise copy — safe for multibyte UTF-8 because
 /// whole bytes are copied and structural whitespace is ASCII-only.
-fn minify_json(s: &str) -> String {
+pub fn minify_json(s: &str) -> String {
     let b = s.as_bytes();
     let mut out: Vec<u8> = Vec::with_capacity(b.len());
     let mut i = 0;
@@ -439,82 +541,6 @@ fn is_simple_key(k: &str) -> bool {
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-/// Decode a JSON-escaped string slice (the bytes between the JSON quotes).
-fn decode_json_string(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let bytes = s.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'\\' && i + 1 < bytes.len() {
-            match bytes[i + 1] {
-                b'"' => {
-                    out.push('"');
-                    i += 2;
-                }
-                b'\\' => {
-                    out.push('\\');
-                    i += 2;
-                }
-                b'/' => {
-                    out.push('/');
-                    i += 2;
-                }
-                b'n' => {
-                    out.push('\n');
-                    i += 2;
-                }
-                b'r' => {
-                    out.push('\r');
-                    i += 2;
-                }
-                b't' => {
-                    out.push('\t');
-                    i += 2;
-                }
-                b'b' => {
-                    i += 2;
-                }
-                b'f' => {
-                    i += 2;
-                }
-                b'u' if i + 5 < bytes.len() => {
-                    // Best-effort \uXXXX → char (BMP only; ignore surrogates).
-                    if let Ok(hex) = std::str::from_utf8(&bytes[i + 2..i + 6]) {
-                        if let Ok(cp) = u32::from_str_radix(hex, 16) {
-                            if let Some(c) = char::from_u32(cp) {
-                                out.push(c);
-                            }
-                        }
-                    }
-                    i += 6;
-                }
-                _ => {
-                    out.push(bytes[i] as char);
-                    i += 1;
-                }
-            }
-        } else {
-            // Preserve UTF-8 char boundary.
-            let start = i;
-            let c = bytes[i];
-            let len = if c < 0x80 {
-                1
-            } else if c < 0xC0 {
-                1 // malformed lead — treat as single byte
-            } else if c < 0xE0 {
-                2
-            } else if c < 0xF0 {
-                3
-            } else {
-                4
-            };
-            let end = (start + len).min(bytes.len());
-            out.push_str(&s[start..end]);
-            i = end;
-        }
-    }
-    out
-}
 
 #[cfg(test)]
 mod tests {
@@ -650,8 +676,8 @@ mod tests {
 
     #[test]
     fn decodes_json_string_escapes() {
-        assert_eq!(decode_json_string(r#"line\nbreak"#), "line\nbreak");
-        assert_eq!(decode_json_string(r#"esc \"quote\""#), "esc \"quote\"");
-        assert_eq!(decode_json_string("plain"), "plain");
+        assert_eq!(crate::json_util::unescape_str(r#"line\nbreak"#), "line\nbreak");
+        assert_eq!(crate::json_util::unescape_str(r#"esc \"quote\""#), "esc \"quote\"");
+        assert_eq!(crate::json_util::unescape_str("plain"), "plain");
     }
 }

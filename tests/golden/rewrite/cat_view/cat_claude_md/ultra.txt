@@ -1,0 +1,80 @@
+# CLAUDE.md — Project Context
+
+This file provides guidance to Claude Code when working with code in this repo.
+
+## Section 1: Architecture
+
+Paragraph 1: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+Paragraph 2: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+Paragraph 3: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+Paragraph 4: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+Paragraph 5: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+Paragraph 6: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+Paragraph 7: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+Paragraph 8: The system is basically a hook-based bash output compressor that intercepts every tool invocation. It runs output through a compression pipeline before the model sees it. The pipeline has four stages that you should use carefully.
+
+## Section 2: Commands
+
+Paragraph 1: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+Paragraph 2: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+Paragraph 3: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+Paragraph 4: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+Paragraph 5: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+Paragraph 6: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+Paragraph 7: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+Paragraph 8: You can run the tests with cargo test. You should build the release binary with cargo build --release. The benchmark suite is also available for testing performance improvements.
+
+## Section 3: Handler Dispatch
+
+Paragraph 1: The filter module detects the command type and routes to one of thirteen handlers. Each handler implements the Handler trait. Adding a new handler is really just a matter of implementing the trait and registering it.
+Paragraph 2: The filter module detects the command type and routes to one of thirteen handlers. Each handler implements the Handler trait. Adding a new handler is really just a matter of implementing the trait and registering it.
+── outline: 38 entries in lines 31–475 of 485 ──
+L38: ## Section 4: Context Engine
+L51: ## Section 5: Zero-Dependency Constraint
+L62: ## Section 6: Tests
+L73: ## Section 7: Release and Distribution
+L84: ## Section 8: Host Adapters
+L97: ## Section 9: Compression Pipeline
+L108: ## Section 10: Session State
+L119: ## Section 11: Memory Files
+L130: ## Section 12: Configuration
+L143: ## Section 13: MCP Server
+L154: ## Section 14: Protocol
+L165: ## Section 15: Architecture
+L176: ## Section 16: Commands
+L189: ## Section 17: Handler Dispatch
+L200: ## Section 18: Context Engine
+L211: ## Section 19: Zero-Dependency Constraint
+L222: ## Section 20: Tests
+L235: ## Section 21: Release and Distribution
+L246: ## Section 22: Host Adapters
+L257: ## Section 23: Compression Pipeline
+L268: ## Section 24: Session State
+L281: ## Section 25: Memory Files
+L292: ## Section 26: Configuration
+L303: ## Section 27: MCP Server
+L314: ## Section 28: Protocol
+L327: ## Section 29: Architecture
+L338: ## Section 30: Commands
+L349: ## Section 31: Handler Dispatch
+L360: ## Section 32: Context Engine
+L373: ## Section 33: Zero-Dependency Constraint
+L384: ## Section 34: Tests
+L395: ## Section 35: Release and Distribution
+L406: ## Section 36: Host Adapters
+L419: ## Section 37: Compression Pipeline
+L430: ## Section 38: Session State
+L441: ## Section 39: Memory Files
+L452: ## Section 40: Configuration
+L465: ## Section 41: MCP Server
+── last 10 of 485 lines ──
+## Section 42: Protocol
+
+Paragraph 1: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.
+Paragraph 2: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.
+Paragraph 3: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.
+Paragraph 4: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.
+Paragraph 5: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.
+Paragraph 6: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.
+Paragraph 7: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.
+Paragraph 8: The auto-teach payload is injected at session start. It teaches the model how to interpret squeez markers. The payload is approximately two point four kilobytes of structured text.

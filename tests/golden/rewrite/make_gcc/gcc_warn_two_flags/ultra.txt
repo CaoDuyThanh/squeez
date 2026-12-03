@@ -1,0 +1,3 @@
+ok: built | warnings: 2
+warn -Wsign-compare x1 (warn.c:6:15)
+warn -Wunused-variable x1 (warn.c:5:9)

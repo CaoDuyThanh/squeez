@@ -1,0 +1,20 @@
+commit 81f0d7e5b60b7ab4777832c8e1aff85a55795adb
+Author: Dev Ker <dev@example.com>
+Date:   Fri Nov 27 17:23:38 2026 +0700
+
+    tweak b
+
+commit 76afdbe6bd2dc071bd7058b9cedb107836005b96
+Author: Dev Ker <dev@example.com>
+Date:   Fri Nov 27 17:23:38 2026 +0700
+
+    add x to a
+    
+    Longer body line one.
+    Body line two, with detail.
+
+commit 783c81d4d5a9630f6af663bd46787cce7a187ed9
+Author: Dev Ker <dev@example.com>
+Date:   Fri Nov 27 17:23:38 2026 +0700
+
+    init files

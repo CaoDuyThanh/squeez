@@ -1,0 +1,2 @@
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to '/tmp/claude-1000/-media-thanh-data-Projects-squeez/509355ec-7237-451b-9105-d66fd5974fcf/scratchpad/gitremote.gnNW/remote.git'

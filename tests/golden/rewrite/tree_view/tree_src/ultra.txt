@@ -1,0 +1,43 @@
+src
+  commands/ (50)
+    benchmark.rs
+    build.rs
+    cloud.rs
+    compress_md/ (3)
+    compress_output.rs
+    compress_prompt.rs
+    config_cmd.rs
+    data_tool.rs
+    database.rs
+    discover.rs
+    discover_suggest.rs
+    docker.rs
+    doctor.rs
+    export.rs
+    filter_packs.rs
+    filter_stdin.rs
+    flag_force.rs
+    focus.rs
+    fs.rs
+    gateway_sim.rs
+    generic.rs
+    git.rs
+    hook/ (5)
+    image_diet.rs
+    init.rs
+    mcp_server.rs
+    mod.rs
+    network.rs
+    next_build.rs
+    package_mgr.rs
+    persona.rs
+    playwright.rs
+    reporters/ (8)
+    wrap/ (4)
+  context/ (11)
+  economy/ (13)
+  hosts/ (12)
+  rewrite/ (46)
+  strategies/ (10)
++118 more files
+11 directories, 167 files

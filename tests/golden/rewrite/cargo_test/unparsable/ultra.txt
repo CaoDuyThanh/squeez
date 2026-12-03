@@ -1,0 +1,25 @@
+Execute all unit and integration tests and build examples of a local package
+
+Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+
+Arguments:
+  [TESTNAME]  If specified, only run tests containing this string in their names
+  [ARGS]...   Arguments for the test binary
+
+Options:
+L10:      --no-run                   Compile, but don't run tests
+L11:      --no-fail-fast             Run all tests regardless of failure
+L12:      --future-incompat-report   Outputs a future incompatibility report at the end of the build
+L13:      --message-format <FMT>     Error format [possible values: human, short, json,
+L14:                                 json-diagnostic-short, json-diagnostic-rendered-ansi,
+... +42 lines
+Manifest Options:
+      --manifest-path <PATH>  Path to Cargo.toml
+      --lockfile-path <PATH>  Path to Cargo.lock (unstable)
+      --ignore-rust-version   Ignore `rust-version` specification in packages
+      --locked                Assert that `Cargo.lock` will remain unchanged
+      --offline               Run without accessing the network
+      --frozen                Equivalent to specifying both --locked and --offline
+
+Run `cargo help test` for more detailed information.
+Run `cargo test -- --help` for test binary options.

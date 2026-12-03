@@ -1,0 +1,13 @@
+126 sockets | ESTABLISHED 77, LISTEN 36, UDP 13
+by process: chrome 61, claude 22, code 16, nxnode.bi 5, cli 4
+listening:
+8092 code localhost:52271
+8092 code localhost:43571
+8125 code localhost:27631
+8125 code localhost:32807
+8125 code localhost:34215
+8134 code localhost:58540
+8134 code localhost:41239
+8134 code localhost:35603
+11545 code localhost:41901
+12909 code localhost:40127

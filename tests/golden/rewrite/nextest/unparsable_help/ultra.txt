@@ -1,0 +1,84 @@
+Build and run tests.
+
+This command builds test binaries and queries them for the tests they contain, then runs each test
+in parallel.
+
+For more information, see https://nexte.st/docs/running.
+
+Usage: cargo nextest run [OPTIONS] [FILTERS]... [-- <FILTERS_AND_ARGS>...]
+
+Arguments:
+... +169 lines
+L180:  -R, --rerun <RUN_ID_OR_RECORDING>
+L181:          Rerun tests that failed or didn't complete in a previous recorded run.
+L182:          
+... +50 lines
+L233:      --retries <N>
+L234:          Number of retries for failing tests [default: from profile].
+L235:          
+... +5 lines
+L241:      --flaky-result <RESULT>
+L242:          Whether to treat flaky tests as passing or failing [default: from profile].
+L243:          
+L244:          "pass" treats tests that pass on retry as passing; "fail" treats them as failing.
+L245:
+... +1 line
+L247:          - pass: Treat flaky tests as passing
+L248:          - fail: Treat flaky tests as failing
+L249:          
+... +1 line
+L251:
+L252:      --fail-fast
+L253:          Stop running tests after the first failure
+L254:          
+... +1 line
+L256:
+L257:      --no-fail-fast
+L258:          Run all tests regardless of failure
+L259:          
+... +1 line
+L261:
+L262:      --max-fail <N[:MODE]>
+L263:          Number of failures after which to stop running tests.
+L264:          
+... +31 lines
+L296:          Possible values:
+L297:          - auto: Automatically determine behavior, defaulting to fail
+L298:          - pass: Silently exit with code 0
+L299:          - warn: Produce a warning and exit with code 0
+L300:          - fail: Produce an error message and exit with code 4
+L301:          
+... +12 lines
+L314:Reporter options:
+L315:      --failure-output <WHEN>
+L316:          When to display output for failed tests
+L317:          
+L318:          [env: NEXTEST_FAILURE_OUTPUT=]
+L319:          [possible values: immediate, immediate-final, final, never]
+... +10 lines
+L330:          [env: NEXTEST_STATUS_LEVEL=]
+L331:          [possible values: none, fail, retry, slow, leak, pass, skip, all]
+L332:
+... +3 lines
+L336:          [env: NEXTEST_FINAL_STATUS_LEVEL=]
+L337:          [possible values: none, fail, flaky, slow, skip, pass, all]
+L338:
+... +2 lines
+L341:          
+L342:          By default, test output produced by --failure-output and --success-output is indented for
+L343:          visual clarity. This flag disables that behavior.
+... +1 line
+L345:          This option has no effect with --no-capture, since that passes through standard output and
+L346:          standard error.
+L347:          
+... +133 lines
+          recommended versions of nextest. This option overrides those checks.
+
+  -P, --profile <PROFILE>
+          The nextest profile to use.
+          
+          Nextest's configuration supports multiple profiles, which can be used to set up different
+          configurations for different purposes. (For example, a configuration for local runs and
+          one for CI.) This option selects the profile to use.
+          
+          [env: NEXTEST_PROFILE=]

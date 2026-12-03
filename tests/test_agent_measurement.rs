@@ -82,8 +82,8 @@ fn measured_siblings_price_the_ones_still_running() {
 
 #[test]
 fn measured_values_survive_the_json_round_trip() {
-    // The last_burst_tag bug: a field present in the struct and the Default but
-    // absent from to_json/from_json reverts silently on every load.
+    // A field present in the struct and the Default but absent from
+    // to_json/from_json reverts silently on every load.
     let dir = std::env::temp_dir().join(format!("squeez_measure_{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();

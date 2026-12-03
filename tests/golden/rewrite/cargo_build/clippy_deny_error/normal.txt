@@ -1,0 +1,26 @@
+    Checking clippy_demo v0.2.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/build/clippy)
+error: unused variable: `unused`
+ --> src/main.rs:2:9
+  |
+2 |     let unused = 5;
+  |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_unused`
+  |
+  = note: `-D unused-variables` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(unused_variables)]`
+
+error: unneeded `return` statement
+ --> src/main.rs:3:5
+  |
+3 |     return v.len() as u32;
+  |     ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_return
+  = note: `-D clippy::needless-return` implied by `-D warnings`
+  = help: to override `-D warnings` add `#[allow(clippy::needless_return)]`
+help: remove `return`
+  |
+3 -     return v.len() as u32;
+3 +     v.len() as u32
+  |
+
+error: could not compile `clippy_demo` (bin "clippy_demo") due to 2 previous errors

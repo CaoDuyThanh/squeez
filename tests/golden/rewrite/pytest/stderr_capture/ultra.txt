@@ -1,0 +1,4 @@
+ok: 0 | fail: 1 | 0.03s
+FAIL tests/test_stream.py::test_writes_to_stderr  line 7
+  E       AssertionError: stream check
+  E       assert 1 == 2

@@ -6,10 +6,8 @@ use squeez::context::cache::SessionContext;
 use squeez::session::unix_now;
 
 fn make_active_ctx(idle_secs: u64) -> SessionContext {
-    let mut ctx = SessionContext::default();
     // Simulate "last activity was idle_secs ago"
-    ctx.last_activity_ts = unix_now().saturating_sub(idle_secs);
-    ctx
+    SessionContext { last_activity_ts: unix_now().saturating_sub(idle_secs), ..SessionContext::default() }
 }
 
 #[test]
@@ -42,8 +40,7 @@ fn warning_condition_met_when_idle_exceeds_threshold() {
 
 #[test]
 fn json_roundtrip_preserves_last_activity_ts() {
-    let mut ctx = SessionContext::default();
-    ctx.last_activity_ts = 1_700_000_000;
+    let ctx = SessionContext { last_activity_ts: 1_700_000_000, ..SessionContext::default() };
     let restored = SessionContext::from_json(&ctx.to_json());
     assert_eq!(restored.last_activity_ts, 1_700_000_000);
 }

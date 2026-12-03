@@ -5,19 +5,15 @@
 // squeez can't intercept the model's response stream, only suggest.
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
+#[derive(Default)]
 pub enum Persona {
     Off,
     Lite,
     Full,
+    #[default]
     Ultra,
 }
 
-impl Default for Persona {
-    fn default() -> Self {
-        // User chose Ultra as the default during PR2 design.
-        Persona::Ultra
-    }
-}
 
 pub fn from_str(s: &str) -> Persona {
     match s.trim().to_lowercase().as_str() {

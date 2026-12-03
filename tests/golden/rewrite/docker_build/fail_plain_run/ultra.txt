@@ -1,0 +1,16 @@
+fail: built | 700ms
+ERROR [2/2] RUN sh -c "echo broke; false"  Dockerfile:2
+  process "/bin/sh -c sh -c \"echo broke; false\"" did not complete successfully: exit code: 1
+#5 [2/2] RUN sh -c "echo broke; false"
+#5 0.416 broke
+------
+ > [2/2] RUN sh -c "echo broke; false":
+0.416 broke
+------
+Dockerfile:2
+--------------------
+   1 |     FROM rust:1-bookworm
+   2 | >>> RUN sh -c "echo broke; false"
+   3 |
+--------------------
+ERROR: failed to solve: process "/bin/sh -c sh -c \"echo broke; false\"" did not complete successfully: exit code: 1

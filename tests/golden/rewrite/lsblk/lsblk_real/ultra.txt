@@ -1,0 +1,11 @@
+NAME SIZE TYPE MOUNTPOINT
+24 loop devices (snap images)
+sda 223.6G disk
+├─sda1 512M part /boot/efi
+├─sda2 1K part
+├─sda5 1.4G part /boot
+└─sda6 221.7G part
+  └─sda6_crypt 221.6G crypt
+    ├─vgubuntu-root 220.7G lvm /
+    └─vgubuntu-swap_1 980M lvm [SWAP]
+sdb 465.8G disk /media/thanh/data

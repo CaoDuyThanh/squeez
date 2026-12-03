@@ -1,0 +1,4 @@
+array: 33 items
+{"from":"because","to":"b/c","lang":"en","sources":["en.rs","persona_ultra.md"],"ctx_wins":"0/3","mean_delta_cl100k":-1,"mean_delta_o200k":-1,"verdict":"COSTS"}
+{"from":"without","to":"w/o","lang":"en","sources":["en.rs","persona_ultra.md"],"ctx_wins":"0/3","mean_delta_cl100k":-1,"mean_delta_o200k":-1,"verdict":"COSTS"}
+{"from":"com","to":"c/","lang":"pt-BR","sources":["pt_br.rs"],"ctx_wins":"0/3","mean_delta_cl100k":-0.67,"mean_delta_o200k":-0.67,"verdict":"COSTS"}

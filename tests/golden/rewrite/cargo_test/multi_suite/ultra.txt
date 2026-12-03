@@ -1,0 +1,4 @@
+ok: 6 | fail: 1 | ignored: 1 | 0.00s
+FAIL adds_wrong_in_integration  tests/it.rs:10:5
+  assertion `left == right` failed: integration sum
+  left: 5 | right: 6

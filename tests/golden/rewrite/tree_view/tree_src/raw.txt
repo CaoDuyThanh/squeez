@@ -1,0 +1,181 @@
+src
+|-- commands
+|   |-- benchmark.rs
+|   |-- build.rs
+|   |-- cloud.rs
+|   |-- compress_md
+|   |   |-- locale.rs
+|   |   |-- locales
+|   |   `-- mod.rs
+|   |-- compress_output.rs
+|   |-- compress_prompt.rs
+|   |-- config_cmd.rs
+|   |-- data_tool.rs
+|   |-- database.rs
+|   |-- discover.rs
+|   |-- discover_suggest.rs
+|   |-- docker.rs
+|   |-- doctor.rs
+|   |-- export.rs
+|   |-- filter_packs.rs
+|   |-- filter_stdin.rs
+|   |-- flag_force.rs
+|   |-- focus.rs
+|   |-- fs.rs
+|   |-- gateway_sim.rs
+|   |-- generic.rs
+|   |-- git.rs
+|   |-- hook
+|   |   |-- canary.rs
+|   |   |-- lifecycle.rs
+|   |   |-- mod.rs
+|   |   |-- shell.rs
+|   |   `-- statusline.rs
+|   |-- image_diet.rs
+|   |-- init.rs
+|   |-- mcp_server.rs
+|   |-- mod.rs
+|   |-- network.rs
+|   |-- next_build.rs
+|   |-- package_mgr.rs
+|   |-- persona.rs
+|   |-- playwright.rs
+|   |-- protocol.rs
+|   |-- prune.rs
+|   |-- receipt.rs
+|   |-- reporters
+|   |   |-- cargo_test.rs
+|   |   |-- eslint_json.rs
+|   |   |-- git_status.rs
+|   |   |-- go_test_ndjson.rs
+|   |   |-- jest_json.rs
+|   |   |-- mod.rs
+|   |   |-- pytest.rs
+|   |   `-- ruff_json.rs
+|   |-- retrieve_cmd.rs
+|   |-- runtime.rs
+|   |-- setup.rs
+|   |-- status.rs
+|   |-- test_runner.rs
+|   |-- text_proc.rs
+|   |-- track.rs
+|   |-- track_result.rs
+|   |-- typescript.rs
+|   |-- uninstall.rs
+|   |-- update.rs
+|   |-- wrangler.rs
+|   |-- wrap
+|   |   |-- extract.rs
+|   |   |-- mod.rs
+|   |   |-- shell.rs
+|   |   `-- spawn.rs
+|   `-- wrap_win32.rs
+|-- config.rs
+|-- context
+|   |-- cache.rs
+|   |-- factsheet.rs
+|   |-- hash.rs
+|   |-- intensity.rs
+|   |-- mod.rs
+|   |-- retrieve.rs
+|   |-- sensitive.rs
+|   |-- single_file.rs
+|   |-- stash_index.rs
+|   |-- summarize.rs
+|   `-- transcript.rs
+|-- economy
+|   |-- advisories.rs
+|   |-- agent_tracker.rs
+|   |-- auto_mode.rs
+|   |-- budget.rs
+|   |-- budget_advisor.rs
+|   |-- burn_rate.rs
+|   |-- calibrate.rs
+|   |-- efficiency.rs
+|   |-- enterprise.rs
+|   |-- handler_stats.rs
+|   |-- mod.rs
+|   |-- nudge.rs
+|   `-- preservation.rs
+|-- filter.rs
+|-- filter_dsl.rs
+|-- hosts
+|   |-- buddy.rs
+|   |-- claude_code.rs
+|   |-- codex.rs
+|   |-- copilot.rs
+|   |-- gemini.rs
+|   |-- hermes.rs
+|   |-- memory_file.rs
+|   |-- memory_size.rs
+|   |-- mod.rs
+|   |-- opencode.rs
+|   |-- pi.rs
+|   `-- settings_json.rs
+|-- json_util.rs
+|-- lib.rs
+|-- main.rs
+|-- memory.rs
+|-- rewrite
+|   |-- biome.rs
+|   |-- bundle_install.rs
+|   |-- cargo_build.rs
+|   |-- cargo_test.rs
+|   |-- cat_view.rs
+|   |-- columns.rs
+|   |-- curl.rs
+|   |-- docker_build.rs
+|   |-- docker_table.rs
+|   |-- dsl_pack.rs
+|   |-- du_df.rs
+|   |-- env_listing.rs
+|   |-- eslint.rs
+|   |-- find_paths.rs
+|   |-- generic.rs
+|   |-- git_common.rs
+|   |-- git_diff.rs
+|   |-- git_log.rs
+|   |-- git_ops.rs
+|   |-- git_refs.rs
+|   |-- git_status.rs
+|   |-- go_test.rs
+|   |-- golangci_lint.rs
+|   |-- gradle_mvn.rs
+|   |-- grep.rs
+|   |-- jest.rs
+|   |-- json_data.rs
+|   |-- kubectl_get.rs
+|   |-- logs_tail.rs
+|   |-- ls_listing.rs
+|   |-- make_gcc.rs
+|   |-- mod.rs
+|   |-- mypy.rs
+|   |-- nextest.rs
+|   |-- npm_install.rs
+|   |-- pip_install.rs
+|   |-- ps_table.rs
+|   |-- pytest.rs
+|   |-- ruff.rs
+|   |-- shellcheck.rs
+|   |-- terraform.rs
+|   |-- tree_view.rs
+|   |-- tsc.rs
+|   |-- vitest.rs
+|   |-- wget.rs
+|   `-- xcodebuild.rs
+|-- session.rs
+|-- spawn.rs
+|-- strategies
+|   |-- dedup.rs
+|   |-- grouping.rs
+|   |-- log_template.rs
+|   |-- mod.rs
+|   |-- normal.rs
+|   |-- normal_families.rs
+|   |-- smart_filter.rs
+|   |-- success_collapse.rs
+|   |-- toon.rs
+|   `-- truncation.rs
+`-- tokens.rs
+
+11 directories, 167 files

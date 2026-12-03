@@ -9,12 +9,11 @@
 //!                Claude Opus 4.7   input $5.00 / 1M tokens
 //! Quality model: fraction of "key terms" from baseline that survive compression
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use crate::commands::compress_md::{compress_text, Mode as MdMode};
 use crate::config::Config;
-use crate::context::summarize::{apply_with_format, SummaryFormat};
 use crate::economy::preservation;
 use crate::filter;
 use crate::json_util;
@@ -87,12 +86,8 @@ enum ScenarioKind {
     Filter { hint: String },
     /// Use compress_text() in Ultra mode.
     Markdown,
-    /// Spawn binary via wrap for N calls (cross-call or summarize).
-    Wrap { calls: usize },
-    /// Read the same file twice with `noise_calls` unrelated reads in between,
-    /// measuring what the second read costs. Past `recent_window` the windowed
-    /// dedup can't see the first read; the session-long store can.
-    ReadReread { noise_calls: usize },
+    /// Spawn the squeez binary via `wrap` on one fixture (summaries, Ultra views).
+    Wrap,
 }
 
 /// Controls how quality is scored for a scenario.
@@ -213,21 +208,49 @@ fn make_repetitive_output() -> String {
 }
 
 fn make_kubectl_pods() -> String {
-    let mut out = String::new();
-    out.push_str("NAMESPACE       NAME                                      READY   STATUS             RESTARTS   AGE\n");
+    // Laid out like kubectl's own tab writer: every column is as wide as its
+    // widest cell plus three spaces, the last column is not padded.
     let namespaces = ["default", "kube-system", "monitoring", "ingress-nginx", "cert-manager"];
     let statuses = ["Running", "Running", "Running", "Running", "CrashLoopBackOff", "Error", "Pending"];
     let apps = ["api-server", "worker", "scheduler", "prometheus", "grafana", "redis", "postgres", "nginx"];
+    let mut rows: Vec<[String; 6]> = vec![[
+        "NAMESPACE".into(),
+        "NAME".into(),
+        "READY".into(),
+        "STATUS".into(),
+        "RESTARTS".into(),
+        "AGE".into(),
+    ]];
     for i in 0..60 {
         let ns = namespaces[i % namespaces.len()];
         let app = apps[i % apps.len()];
         let status = statuses[i % statuses.len()];
         let ready = if status == "Running" { "1/1" } else { "0/1" };
-        out.push_str(&format!(
-            "{:<16}{:<42}{:<8}{:<19}{:<11}{}\n",
-            ns, format!("{}-{:x}-{:x}", app, i * 0x1a2b, i * 0x3c4d),
-            ready, status, i % 5, format!("{}d", i / 5 + 1)
-        ));
+        rows.push([
+            ns.to_string(),
+            format!("{}-{:x}-{:x}", app, i * 0x1a2b, i * 0x3c4d),
+            ready.to_string(),
+            status.to_string(),
+            (i % 5).to_string(),
+            format!("{}d", i / 5 + 1),
+        ]);
+    }
+    let mut widths = [0usize; 6];
+    for r in &rows {
+        for (w, c) in widths.iter_mut().zip(r.iter()) {
+            *w = (*w).max(c.chars().count() + 3);
+        }
+    }
+    let mut out = String::new();
+    for r in &rows {
+        for (i, c) in r.iter().enumerate() {
+            if i == 5 {
+                out.push_str(c);
+            } else {
+                out.push_str(&format!("{:<w$}", c, w = widths[i]));
+            }
+        }
+        out.push('\n');
     }
     out
 }
@@ -471,10 +494,10 @@ fn make_agent_heavy() -> String {
     for i in 0..8 {
         out.push_str(&format!("--- Agent spawn #{} ---\n", i + 1));
         out.push_str("Starting sub-agent worker...\n");
-        out.push_str(&format!("Agent(Explore) initializing context window (up to 200K tokens)\n"));
+        out.push_str("Agent(Explore) initializing context window (up to 200K tokens)\n");
         out.push_str(&format!("  Reading src/module_{}/mod.rs ... done\n", i));
         out.push_str(&format!("  Reading src/module_{}/lib.rs ... done\n", i));
-        out.push_str(&format!("  Searching for pattern: fn handle_request ...\n"));
+        out.push_str("  Searching for pattern: fn handle_request ...\n");
         out.push_str(&format!("  Found {} matches in {} files\n", 12 + i, 4 + i));
         for j in 0..15 {
             out.push_str(&format!(
@@ -516,7 +539,7 @@ fn make_session_state_md() -> String {
 // ─── Efficiency-proof fixture generators ─────────────────────────────────────
 
 /// 1000-line deterministic Rust source with dense signature coverage.
-/// Used by sig-mode proof case "sig_mode_rust_1000".
+/// Used by the single-file view proof case "single_file_view_vs_raw".
 fn make_large_rust_source() -> String {
     let mut out = String::with_capacity(60_000);
     out.push_str("//! Auto-generated deterministic Rust fixture — do not edit by hand.\n");
@@ -528,10 +551,10 @@ fn make_large_rust_source() -> String {
     for i in 0..10 {
         out.push_str(&format!("/// Struct {} docstring.\n", i));
         out.push_str(&format!("pub struct Widget{} {{\n", i));
-        out.push_str(&format!("    pub id: u64,\n"));
-        out.push_str(&format!("    pub name: String,\n"));
-        out.push_str(&format!("    pub value: f64,\n"));
-        out.push_str(&format!("    pub metadata: HashMap<String, String>,\n"));
+        out.push_str("    pub id: u64,\n");
+        out.push_str("    pub name: String,\n");
+        out.push_str("    pub value: f64,\n");
+        out.push_str("    pub metadata: HashMap<String, String>,\n");
         out.push_str("}\n\n");
 
         out.push_str(&format!("impl Widget{} {{\n", i));
@@ -540,7 +563,7 @@ fn make_large_rust_source() -> String {
             out.push_str(&format!("    /// Method {} on Widget{}.\n", j, i));
             out.push_str(&format!("    pub fn method_{}(&self, arg: u64) -> String {{\n", j));
             out.push_str(&format!("        let x = self.id + arg + {};\n", j));
-            out.push_str(&format!("        format!(\"widget_{{}}_{{}}\", self.name, x)\n"));
+            out.push_str("        format!(\"widget_{}_{}\", self.name, x)\n");
             out.push_str("    }\n\n");
         }
         // 1 async fn per impl block
@@ -563,7 +586,7 @@ fn make_large_rust_source() -> String {
 
     // 3 unsafe fn
     for i in 0..3 {
-        out.push_str(&format!("/// Safety: caller must ensure pointer is valid.\n"));
+        out.push_str("/// Safety: caller must ensure pointer is valid.\n");
         out.push_str(&format!("pub unsafe fn raw_write_{}(ptr: *mut u8, val: u8) {{\n", i));
         out.push_str("    *ptr = val;\n");
         out.push_str("}\n\n");
@@ -598,137 +621,6 @@ fn make_large_rust_source() -> String {
     }
     out.push_str("    pub fn internal_helper(x: u64) -> u64 { x.wrapping_mul(0x9e37_79b9) }\n");
     out.push_str("}\n");
-    out
-}
-
-/// 1000-line deterministic Python source with class/def density.
-/// Used by sig-mode proof case "sig_mode_python_1000".
-fn make_large_python_source() -> String {
-    let mut out = String::with_capacity(55_000);
-    out.push_str("#!/usr/bin/env python3\n");
-    out.push_str("\"\"\"Auto-generated deterministic Python fixture — do not edit.\"\"\"\n");
-    out.push_str("from __future__ import annotations\n");
-    out.push_str("from typing import Any, Dict, List, Optional, Tuple\n");
-    out.push_str("import asyncio\n");
-    out.push_str("import hashlib\n\n");
-
-    // 10 classes, each with 5–6 methods
-    for i in 0..10 {
-        out.push_str(&format!("class Service{i}:\n"));
-        out.push_str(&format!("    \"\"\"Service class {i} docstring.\"\"\"\n\n"));
-        out.push_str("    def __init__(self, name: str, port: int) -> None:\n");
-        out.push_str("        self.name = name\n");
-        out.push_str("        self.port = port\n");
-        out.push_str("        self._cache: Dict[str, Any] = {}\n\n");
-        for j in 0..4 {
-            out.push_str(&format!("    def method_{j}(self, key: str, value: int) -> str:\n"));
-            out.push_str(&format!("        \"\"\"Method {j} on Service{i}.\"\"\"\n"));
-            out.push_str(&format!("        result = hashlib.md5(f\"{{}}{{}}\".format(key, value).encode()).hexdigest()\n"));
-            out.push_str("        self._cache[key] = result\n");
-            out.push_str("        return result\n\n");
-        }
-        out.push_str(&format!("    async def fetch_{i}(self, url: str) -> bytes:\n"));
-        out.push_str("        \"\"\"Async fetch.\"\"\"\n");
-        out.push_str("        await asyncio.sleep(0)\n");
-        out.push_str("        return url.encode()\n\n");
-        out.push_str(&format!("    @staticmethod\n"));
-        out.push_str(&format!("    def parse_{i}(data: bytes) -> Dict[str, Any]:\n"));
-        out.push_str("        return {\"raw\": data.hex()}\n\n");
-    }
-
-    // Standalone functions
-    for i in 0..10 {
-        out.push_str(&format!("def utility_function_{i}(items: List[int], factor: float = 1.0) -> List[float]:\n"));
-        out.push_str(&format!("    \"\"\"Utility {i}.\"\"\"\n"));
-        out.push_str("    return [x * factor for x in items]\n\n");
-    }
-
-    // Async standalone functions
-    for i in 0..5 {
-        out.push_str(&format!("async def async_worker_{i}(queue: asyncio.Queue) -> None:\n"));
-        out.push_str(&format!("    \"\"\"Async worker {i}.\"\"\"\n"));
-        out.push_str("    while not queue.empty():\n");
-        out.push_str("        item = await queue.get()\n");
-        out.push_str("        queue.task_done()\n\n");
-    }
-
-    // Pad to 1000 lines
-    let current = out.lines().count();
-    let needed = 1000usize.saturating_sub(current + 2);
-    for i in 0..needed {
-        out.push_str(&format!("# padding line {} — benchmark fixture\n", i));
-    }
-    out.push_str("# end of fixture\n");
-    out
-}
-
-/// 1200-line deterministic cargo build output with errors and warnings.
-/// Used by structured_vs_prose proof case.
-fn make_massive_cargo_output() -> String {
-    let mut out = String::with_capacity(80_000);
-
-    // 300 Compiling lines
-    let crates = [
-        "serde", "tokio", "hyper", "reqwest", "clap", "anyhow", "thiserror",
-        "tracing", "axum", "tower", "futures", "bytes", "http", "mime", "rand",
-    ];
-    for i in 0..300 {
-        let name = crates[i % crates.len()];
-        out.push_str(&format!(
-            "   Compiling {} v{}.{}.{} (/home/user/.cargo/registry/src/{}-{}/{})\n",
-            name, i / 50, i % 10, i % 5, name, i, name
-        ));
-    }
-
-    // 200 warning lines in 20 blocks of 10
-    for block in 0..20 {
-        let src = format!("src/module_{}/handler.rs", block);
-        for j in 0..8 {
-            out.push_str(&format!(
-                "warning: unused variable `var_{}` --> {}:{}:{}\n",
-                j, src, 10 + j * 4, 5
-            ));
-            out.push_str(&format!("  |\n"));
-            out.push_str(&format!("{}| let var_{} = compute();\n", 10 + j * 4, j));
-            out.push_str(&format!("  |     ^^^^^ help: if unused, prefix with `_var_{}`\n", j));
-            out.push_str(&format!("  |\n"));
-        }
-    }
-
-    // 20 error blocks
-    let error_codes = [
-        "E0432", "E0308", "E0502", "E0515", "E0382",
-        "E0277", "E0283", "E0034", "E0106", "E0507",
-    ];
-    for i in 0..20 {
-        let code = error_codes[i % error_codes.len()];
-        let src = format!("src/service_{}/mod.rs", i);
-        out.push_str(&format!(
-            "error[{}]: type mismatch in argument {} of function `process_{}`\n",
-            code, i, i
-        ));
-        out.push_str(&format!(" --> {}:{}:{}\n", src, 20 + i * 3, 8));
-        out.push_str("  |\n");
-        out.push_str(&format!("{}| let result = process_{}(value);\n", 20 + i * 3, i));
-        out.push_str("  |              ^^^^^^^^^ expected `u64`, found `&str`\n");
-        out.push_str("  |\n");
-        out.push_str(&format!(
-            "note: function `process_{}` defined here\n --> {}:{}:1\n\n",
-            i, src, 5 + i
-        ));
-    }
-
-    out.push_str(&format!("error: aborting due to {} previous errors\n", 20));
-    out.push_str("For more information about these errors, try `rustc --explain E0432`.\n");
-    out.push_str("error: could not compile `myproject` due to 20 previous errors\n\n");
-
-    // Pad to 1200 lines
-    let current = out.lines().count();
-    let needed = 1200usize.saturating_sub(current + 2);
-    for i in 0..needed {
-        out.push_str(&format!("# [note] build step {} completed in 0.{}s\n", i, i % 9 + 1));
-    }
-    out.push_str("Build finished at 2026-04-18T00:00:00Z\n");
     out
 }
 
@@ -791,144 +683,29 @@ impl EfficiencyResult {
     }
 }
 
-/// Run 6 deterministic proof cases and return evidence that each shipped feature
+/// Run the deterministic proof cases and return evidence that each shipped feature
 /// actually saves tokens.
 pub fn run_efficiency_proof() -> Vec<EfficiencyResult> {
     let mut results = Vec::with_capacity(5);
 
-    // ── US-001 / sig_mode_rust_1000 ─────────────────────────────────────────
-    // FLOOR: 80.0 — a 1000-line Rust file with ~50+ signature lines compresses
-    // to ~6-9% of raw size; any threshold below 80% is trivially achievable.
+    // ── US-001 / single_file_view_vs_raw ────────────────────────────────────
+    // FLOOR: 60.0 — the single-file view (T-260; the cat rewriter's Ultra form)
+    // replaces a 1000-line Rust file with its outline and the lines that matter.
+    // Baseline is the raw `cat` output. The sig-mode on/off comparison no longer
+    // exists (the sig-mode cases were retired with the removal task T-271).
     {
         let content = make_large_rust_source();
         let lines: Vec<String> = content.lines().map(|l| l.to_string()).collect();
         let baseline_tokens = content.len() / 4;
 
-        let mut cfg = Config::default();
-        cfg.sig_mode_enabled = true;
-        cfg.sig_mode_threshold_lines = 400; // default
-        cfg.show_header = "off".to_string();
-        cfg.adaptive_intensity = false;
-
+        let cfg = Config { mode: crate::config::Mode::Ultra, ..Config::default() };
         let out = filter::compress("cat file.rs", lines, &cfg);
-        let compressed_str = out.join("\n");
-        let compressed_tokens = compressed_str.len() / 4;
+        let compressed_tokens = out.join("\n").len() / 4;
         let reduction = reduction_pct(baseline_tokens, compressed_tokens);
-        // FLOOR: 80.0 — sig-mode replaces 1000-line body with ~50-80 sig lines
-        let floor = 80.0_f64;
+        let floor = 60.0_f64;
         results.push(EfficiencyResult::new(
-            "sig_mode_rust_1000",
+            "single_file_view_vs_raw",
             "US-001",
-            baseline_tokens,
-            compressed_tokens,
-            reduction,
-            floor,
-        ));
-    }
-
-    // ── US-001 / sig_mode_python_1000 ───────────────────────────────────────
-    // FLOOR: 65.0 — Python files have lower signature density than Rust (fewer
-    // keyword prefixes) but still achieve significant reduction on 1000-line files.
-    {
-        let content = make_large_python_source();
-        let lines: Vec<String> = content.lines().map(|l| l.to_string()).collect();
-        let baseline_tokens = content.len() / 4;
-
-        let mut cfg = Config::default();
-        cfg.sig_mode_enabled = true;
-        cfg.sig_mode_threshold_lines = 400;
-        cfg.show_header = "off".to_string();
-        cfg.adaptive_intensity = false;
-
-        let out = filter::compress("cat module.py", lines, &cfg);
-        let compressed_str = out.join("\n");
-        let compressed_tokens = compressed_str.len() / 4;
-        let reduction = reduction_pct(baseline_tokens, compressed_tokens);
-        // FLOOR: 65.0 — Python class+def signatures are less keyword-dense
-        // but padding lines dominate the 1000-line fixture, giving ≥65% savings.
-        let floor = 65.0_f64;
-        results.push(EfficiencyResult::new(
-            "sig_mode_python_1000",
-            "US-001",
-            baseline_tokens,
-            compressed_tokens,
-            reduction,
-            floor,
-        ));
-    }
-
-    // ── US-001 / sig_mode_delta_vs_baseline_pipeline ────────────────────────
-    // Prove sig-mode itself is pulling its weight: measure the ADDITIONAL
-    // reduction sig-mode delivers on top of the regular (non-sig-mode)
-    // FsHandler pipeline. The full pipeline already compresses via
-    // smart_filter + truncation even with sig_mode off — a naive
-    // "sig_mode_off vs raw" control conflates sig-mode's savings with those
-    // ambient wins. Here baseline = pipeline-without-sig-mode output, and
-    // compressed = pipeline-with-sig-mode output; reduction_pct is the
-    // incremental % removed by sig-mode alone.
-    //
-    // FLOOR: 10.0 — sig-mode vs raw saves ~80% (see sig_mode_rust_1000), but
-    // vs the non-sig pipeline the marginal win is smaller because the
-    // non-sig path already truncates to the first 50 lines. Viewer commands
-    // (cat/tail/…) correctly skip grouping since lines are file CONTENT,
-    // not a file list; this makes the baseline smaller, which in turn
-    // narrows the delta vs sig-mode. Measured delta: ~15%.
-    {
-        let content = make_large_rust_source();
-        let lines: Vec<String> = content.lines().map(|l| l.to_string()).collect();
-
-        let mut cfg_off = Config::default();
-        cfg_off.sig_mode_enabled = false;
-        cfg_off.show_header = "off".to_string();
-        cfg_off.adaptive_intensity = false;
-        let out_off = filter::compress("cat file.rs", lines.clone(), &cfg_off);
-        let baseline_tokens = out_off.join("\n").len() / 4;
-
-        let mut cfg_on = cfg_off.clone();
-        cfg_on.sig_mode_enabled = true;
-        let out_on = filter::compress("cat file.rs", lines, &cfg_on);
-        let compressed_tokens = out_on.join("\n").len() / 4;
-
-        let reduction = reduction_pct(baseline_tokens, compressed_tokens);
-        let floor = 10.0_f64;
-        results.push(EfficiencyResult::new(
-            "sig_mode_delta_vs_pipeline",
-            "US-001",
-            baseline_tokens,
-            compressed_tokens,
-            reduction,
-            floor,
-        ));
-    }
-
-    // ── US-003 / structured_vs_prose ────────────────────────────────────────
-    // FLOOR: 50.0 — Structured format emits 1 JSON line + 5 tail lines vs
-    // Prose which emits ~30-40 lines; on a 1200-line input the savings are
-    // proportional to input size, not output size, so 50% is conservative.
-    {
-        let content = make_massive_cargo_output();
-        let lines: Vec<String> = content.lines().map(|l| l.to_string()).collect();
-        let line_count = lines.len();
-
-        let prose_out = apply_with_format(lines.clone(), "cargo build", SummaryFormat::Prose);
-        let structured_out = apply_with_format(lines, "cargo build", SummaryFormat::Structured);
-
-        let prose_bytes = prose_out.join("\n").len();
-        let structured_bytes = structured_out.join("\n").len();
-
-        let baseline_tokens = prose_bytes / 4;
-        let compressed_tokens = structured_bytes / 4;
-        let reduction = reduction_pct(baseline_tokens, compressed_tokens);
-        // FLOOR: 50.0 — Structured is 1 JSON line + 5 tail; Prose is ~30+ lines.
-        // On a 1200-line cargo output both summaries are tiny vs raw, but
-        // Structured is measurably smaller than Prose.
-        // Note: if prose and structured happen to be same size on very small outputs,
-        // we measure the delta — 50% reflects the head/tail savings.
-        let floor = 30.0_f64; // FLOOR: 30.0 — conservative to account for large error extracts
-        let _ = line_count; // used for documentation; floor reflects actual output shape
-        results.push(EfficiencyResult::new(
-            "structured_vs_prose",
-            "US-003",
             baseline_tokens,
             compressed_tokens,
             reduction,
@@ -940,7 +717,8 @@ pub fn run_efficiency_proof() -> Vec<EfficiencyResult> {
     // FLOOR: 80.0 — C6 applies C1+C2+C3+C5 combined optimisations vs C0 raw;
     // the hypothesis grid consistently shows C6 at ≥85% on the agent_heavy corpus.
     {
-        let grid = run_hypothesis_grid();
+        // The efficiency floors measure the lossy compressor, so the grid runs at Ultra.
+        let grid = run_hypothesis_grid_in(crate::config::Mode::Ultra);
         let c0 = grid.iter().find(|r| r.id == "C0");
         let c6 = grid.iter().find(|r| r.id == "C6");
         if let (Some(c0), Some(c6)) = (c0, c6) {
@@ -1003,8 +781,7 @@ pub fn run_efficiency_proof() -> Vec<EfficiencyResult> {
 /// whatever version is on disk, not this build.
 fn run_overhead_session(calls: usize) -> (usize, usize) {
     let cfg = Config {
-        adaptive_intensity: false, // fixed config for reproducibility
-        show_header: "off".to_string(),
+        mode: bench_mode(), // fixed config for reproducibility
         ..Config::default()
     };
 
@@ -1027,15 +804,12 @@ fn run_overhead_session(calls: usize) -> (usize, usize) {
 
         // The header line as wrap formats it (budget/agent tags omitted —
         // they only add to the overhead, so this measurement is conservative).
-        let header = format!(
-            "# squeez [echo] {}→{} tokens (-{}%) 0ms",
+        let header = crate::commands::wrap::format_header(
+            "echo",
             input_tokens,
             output_tokens,
-            if input_tokens > 0 {
-                100usize.saturating_sub(output_tokens * 100 / input_tokens)
-            } else {
-                0
-            },
+            0,
+            Some("0000000000000000"),
         );
         let header_tokens = crate::tokens::estimate(&header);
 
@@ -1093,8 +867,8 @@ fn print_efficiency_proof_table(results: &[EfficiencyResult]) {
     println!("╚═══════════════════════════════════════════════════════════════════════════════════╝");
     println!();
     println!(
-        "{:<8}  {:<28}  {:>8}  {:>10}  {:>9}  {:>6}  {:>10}  {}",
-        "FEATURE", "LABEL", "BASELINE", "COMPRESSED", "REDUCTION", "FLOOR", "WARM-SAVE", "STATUS"
+        "{:<8}  {:<28}  {:>8}  {:>10}  {:>9}  {:>6}  {:>10}  STATUS",
+        "FEATURE", "LABEL", "BASELINE", "COMPRESSED", "REDUCTION", "FLOOR", "WARM-SAVE"
     );
     println!("{}", "─".repeat(100));
     for r in results {
@@ -1190,50 +964,6 @@ fn shell_path(path: &std::path::Path) -> String {
     // wrap runs this as a shell command, not an argv array. Treat fixture paths
     // as data (including spaces, quotes, dollar signs and command substitutions).
     format!("'{}'", text.replace('\'', "'\"'\"'"))
-}
-
-#[cfg(test)]
-mod review_path_tests {
-    use super::*;
-
-    #[test]
-    fn review_shell_path_quotes_spaces_and_shell_metacharacters() {
-        assert_eq!(shell_path(std::path::Path::new("a b/'$(echo injected);.txt")),
-            "'a b/'\"'\"'$(echo injected);.txt'");
-    }
-
-    #[test]
-    fn review_shell_path_is_literal_when_executed_by_bash() {
-        let dir = std::env::temp_dir().join(format!("squeez-bench-path-review-{}-{}",
-            std::process::id(), std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("a b'$(echo injected);.txt");
-        std::fs::write(&path, "LITERAL FIXTURE CONTENT\n").unwrap();
-        #[cfg(windows)]
-        let bash = std::path::PathBuf::from(std::env::var_os("ProgramFiles")
-            .unwrap_or_else(|| "C:/Program Files".into())).join("Git/bin/bash.exe");
-        #[cfg(not(windows))]
-        let bash = std::path::PathBuf::from("bash");
-        let result = std::process::Command::new(bash).args(["-c", &format!("cat {}", shell_path(&path))])
-            .output().expect("benchmark path test requires the same bash as wrap");
-        std::fs::remove_dir_all(&dir).unwrap();
-        assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
-        assert_eq!(result.stdout, b"LITERAL FIXTURE CONTENT\n");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn review_shell_path_preserves_unix_backslashes() {
-        assert_eq!(shell_path(std::path::Path::new(r"/tmp/a\b.txt")), "'/tmp/a\\b.txt'");
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn review_shell_path_handles_extended_drive_and_unc() {
-        assert_eq!(shell_path(std::path::Path::new(r"\\?\C:\a b\x.txt")), "'C:/a b/x.txt'");
-        assert_eq!(shell_path(std::path::Path::new(r"\\?\UNC\server\share\x.txt")), "'//server/share/x.txt'");
-    }
 }
 
 fn make_large_claude_md() -> String {
@@ -1439,7 +1169,7 @@ fn make_next_build() -> String {
 
 // ─── Scenario construction ────────────────────────────────────────────────────
 
-fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
+fn build_scenarios(fixtures: &Path) -> Vec<Scenario> {
     let mut s: Vec<Scenario> = Vec::new();
     let load = |name: &str| -> Option<String> {
         std::fs::read_to_string(fixtures.join(name)).ok()
@@ -1476,7 +1206,7 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
             quality_mode: QualityMode::Keywords,
         });
     }
-    f!("git_diff",     "git_diff.txt",             "git diff",   ["---", "+++"]);
+    f!("git_diff",     "git_diff.txt",             "git diff",   ["src/auth.ts", "+3 -3", "src/config.ts", "+2 -1", "src/middleware/auth.ts", "+5 -2"]);
     f!("git_status",   "git_status.txt",           "git status", []);
     f!("docker_logs",  "docker_logs.txt",          "docker",     []);
     f!("npm_install",  "npm_install.txt",          "npm",        ["added"]);
@@ -1487,16 +1217,30 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
     f!("git_copilot",  "git_copilot_session.txt",  "git",        []);
 
     // ── Built-in filter-DSL pack coverage ────────────────────────────────────
-    // These commands have no dedicated handler and fell through to
-    // GenericHandler until the shipped rule pack landed. Benchmarking them is
+    // These commands have no rewriter and no dedicated handler, so they used
+    // the generic renderer until the shipped rule pack landed. Benchmarking them is
     // what makes the pack's contribution visible instead of asserted — the
     // hint is the command string the DSL matches on.
-    f!("pip_install",      "pip_install.txt",         "pip install",      ["Successfully installed"]);
+    f!("pip_install",      "pip_install.txt",         "pip install",      ["install", "5"]);
     f!("systemctl_status", "systemctl_status.txt",    "systemctl status", ["Active:"]);
     f!("rsync_transfer",   "rsync_transfer.txt",      "rsync ",           ["total size"]);
     f!("shellcheck_run",   "shellcheck_findings.txt", "shellcheck ",      ["SC2086"]);
-    f!("mypy_errors",      "mypy_errors.txt",         "mypy ",            ["error:", "Found"]);
-    f!("bundle_install",   "bundle_install.txt",      "bundle install",   ["Bundle complete"]);
+    // Keywords, not Signal: the signal terms are `file:line:` tokens that only the
+    // raw layout prints. The required facts are every failing file and the message.
+    if let Some(content) = load("mypy_errors.txt") {
+        s.push(Scenario {
+            name: "mypy_errors".to_string(),
+            category: "bash_output".to_string(),
+            kind: ScenarioKind::Filter { hint: "mypy ".to_string() },
+            content,
+            required_keywords: ["handler_1.py", "handler_2.py", "handler_3.py", "handler_4.py", "handler_5.py", "handler_6.py", "handler_7.py", "handler_8.py", "handler_9.py", "handler_10.py", "handler_11.py", "handler_12.py", "Incompatible return value type"]
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
+            quality_mode: QualityMode::Keywords,
+        });
+    }
+    f!("bundle_install",   "bundle_install.txt",      "bundle install",   ["install", "84 gems"]);
 
     // Synthetic filter scenarios
     s.push(Scenario {
@@ -1504,8 +1248,20 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         category: "bash_output".to_string(),
         kind: ScenarioKind::Filter { hint: "cargo build".to_string() },
         content: make_cargo_build(),
-        required_keywords: vec!["error".to_string()],
-        quality_mode: QualityMode::Signal,
+        // Both failures with their code, location and message: Normal prints the
+        // blocks verbatim, Ultra prints one line per error. The warnings are
+        // grouped in Ultra (count and first location), so they are not checked
+        // location by location: Keywords, not Signal.
+        required_keywords: vec![
+            "E0432".to_string(),
+            "src/main.rs:3:5".to_string(),
+            "unresolved import `crate::missing`".to_string(),
+            "E0308".to_string(),
+            "src/filter.rs:42:10".to_string(),
+            "mismatched types".to_string(),
+            "unused variable `x`".to_string(),
+        ],
+        quality_mode: QualityMode::Keywords,
     });
     s.push(Scenario {
         name: "tsc_errors".to_string(),
@@ -1536,7 +1292,9 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         category: "bash_output".to_string(),
         kind: ScenarioKind::Filter { hint: "kubectl get pods".to_string() },
         content: make_kubectl_pods(),
-        required_keywords: vec!["Running".to_string(), "NAME".to_string()],
+        // Every non-running pod (id and status). Ultra lists those rows and drops
+        // the header and the Running rows by design.
+        required_keywords: KUBECTL_NON_RUNNING.iter().map(|s| s.to_string()).collect(),
         quality_mode: QualityMode::Signal,
     });
     if let Some(content) = load("xcodebuild_build.txt") {
@@ -1554,7 +1312,7 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         category: "bash_output".to_string(),
         kind: ScenarioKind::Filter { hint: "pytest".to_string() },
         content: make_pytest_failures(),
-        // Exercises src/commands/reporters/pytest.rs — output shape changes
+        // Exercises the pytest rewriter (src/rewrite/pytest.rs) — output shape changes
         // (failures-only via the "short test summary info" section), so
         // quality is Keywords: exact failing test IDs must survive verbatim.
         required_keywords: vec![
@@ -1572,8 +1330,8 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         required_keywords: vec!["FAIL".to_string(), "failed".to_string()],
         quality_mode: QualityMode::Signal,
     });
-    // cargo_test_failures: exercises the structured reporter in
-    // src/commands/reporters/cargo_test.rs — format changes shape (FAIL n/m
+    // cargo_test_failures: exercises the cargo test rewriter
+    // (src/rewrite/cargo_test.rs) — format changes shape (FAIL n/m
     // header + per-test panic detail) so quality is Keywords, not Signal.
     s.push(Scenario {
         name: "cargo_test_failures".to_string(),
@@ -1587,7 +1345,27 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         ],
         quality_mode: QualityMode::Keywords,
     });
-    // jest_json_failures: exercises src/commands/reporters/jest_json.rs —
+    // Real `cargo test` captures (T-264): the rewriter family's own fixtures
+    // (tests/golden/rewrite/cargo_test). The keywords are text both the Normal
+    // and the Ultra rendering must keep: failing ids, the left/right values and
+    // the counts.
+    for (name, file, keywords) in [
+        ("cargo_test_real_fail", "cargo_test_fail.txt", vec!["adds_wrong", "boom", "left: 4", "right: 5"]),
+        ("cargo_test_real_ok", "cargo_test_ok.txt", vec!["ok: 5", "ignored: 1"]),
+        ("cargo_test_real_multi", "cargo_test_multi.txt", vec!["adds_wrong_in_integration", "left: 5", "right: 6"]),
+    ] {
+        if let Some(content) = load(file) {
+            s.push(Scenario {
+                name: name.to_string(),
+                category: "bash_output".to_string(),
+                kind: ScenarioKind::Filter { hint: "cargo test".to_string() },
+                content,
+                required_keywords: keywords.into_iter().map(str::to_string).collect(),
+                quality_mode: QualityMode::Keywords,
+            });
+        }
+    }
+    // jest_json_failures: exercises the jest JSON rewriter (src/rewrite/jest.rs) —
     // nested-JSON parse, node_modules stack-frame dropping.
     s.push(Scenario {
         name: "jest_json_failures".to_string(),
@@ -1600,21 +1378,23 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         ],
         quality_mode: QualityMode::Keywords,
     });
-    // go_test_ndjson_failures: exercises src/commands/reporters/go_test_ndjson.rs
+    // go_test_ndjson_failures: exercises the go test rewriter (src/rewrite/go_test.rs)
     // -- one JSON event per line, package/test aggregation.
     s.push(Scenario {
         name: "go_test_ndjson_failures".to_string(),
         category: "bash_output".to_string(),
         kind: ScenarioKind::Filter { hint: "go test -json ./...".to_string() },
         content: make_go_test_ndjson_failures(),
+        // The bare test name: the raw NDJSON (Normal) carries it, and so does
+        // the condensed reporter form (Ultra), whichever package prefix it uses.
         required_keywords: vec![
-            "redundancy::TestFuzzyMatch".to_string(),
+            "TestFuzzyMatch".to_string(),
             "got 0.72, want 0.85".to_string(),
         ],
         quality_mode: QualityMode::Keywords,
     });
     // eslint_json_failures / ruff_json_failures: exercise
-    // src/commands/reporters/{eslint_json,ruff_json}.rs -- rule grouping.
+    // the eslint and ruff rewriters (src/rewrite/eslint.rs, ruff.rs) -- rule grouping.
     s.push(Scenario {
         name: "eslint_json_failures".to_string(),
         category: "bash_output".to_string(),
@@ -1641,7 +1421,8 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         category: "bash_output".to_string(),
         kind: ScenarioKind::Filter { hint: "curl http://localhost:3000".to_string() },
         content: make_curl_html_response(),
-        required_keywords: vec!["Section".to_string()],
+        // The page title survives in both layouts; Ultra summarises the body.
+        required_keywords: vec!["Band World Cup".to_string()],
         quality_mode: QualityMode::Keywords,
     });
     // agent_directory_output: Explore-agent markdown summary — validates that
@@ -1661,7 +1442,8 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         category: "bash_output".to_string(),
         kind: ScenarioKind::Filter { hint: "az pipelines runs show".to_string() },
         content: make_az_json(),
-        required_keywords: vec!["a1b2c3d4e5f6789".to_string()],
+        // Ultra keeps the top-level keys and types; scalar values are stashed.
+        required_keywords: vec!["commit".to_string(), "version".to_string()],
         quality_mode: QualityMode::Keywords,
     });
     // curl_json: bare `curl` single-line ~40 KB success body (no --json flag) —
@@ -1671,7 +1453,8 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         category: "bash_output".to_string(),
         kind: ScenarioKind::Filter { hint: "curl https://api.example.com/users".to_string() },
         content: make_curl_json(),
-        required_keywords: vec!["deadbeef12345678cafe".to_string()],
+        // Ultra keeps the top-level keys and types; scalar values are stashed.
+        required_keywords: vec!["request_id".to_string(), "status".to_string()],
         quality_mode: QualityMode::Keywords,
     });
     // next_build: `next build` route table + chunk sizes — validates S4.1 routing.
@@ -1759,19 +1542,6 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         quality_mode: QualityMode::Keywords,
     });
 
-    // read_reread_distant: the same source file read twice, 25 unrelated reads
-    // apart — past `recent_window`, so only the session-long read store can
-    // collapse it. Measures what a long session pays to re-read what it
-    // already has.
-    s.push(Scenario {
-        name: "read_reread_distant".to_string(),
-        category: "economy".to_string(),
-        kind: ScenarioKind::ReadReread { noise_calls: 25 },
-        content: make_large_claude_md(),
-        required_keywords: vec![],
-        quality_mode: QualityMode::Keywords,
-    });
-
     // ── Adversarial scenarios (where squeez should NOT win) ──────────────────
     // A suite that only measures favourable inputs proves nothing about the
     // tool — it proves the fixtures were chosen well. These three are picked
@@ -1809,17 +1579,6 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
         required_keywords: vec![],
         quality_mode: QualityMode::Keywords,
     });
-    s.push(Scenario {
-        name: "adversarial_reread_tiny".to_string(),
-        category: "adversarial".to_string(),
-        // Re-reading a 3-line file: the dedup marker would cost more than the
-        // content, so the net-win gate must decline and the reduction must be
-        // ~0%. This is the regression guard for the gate itself.
-        kind: ScenarioKind::ReadReread { noise_calls: 25 },
-        content: "a = 1\nb = 2\nc = 3\n".to_string(),
-        required_keywords: vec![],
-        quality_mode: QualityMode::Keywords,
-    });
 
     // ── Wrap (binary spawn) scenarios ─────────────────────────────────────────
     // Keywords-only: the wrap output format changes intentionally
@@ -1830,19 +1589,11 @@ fn build_scenarios(fixtures: &PathBuf) -> Vec<Scenario> {
             s.push(Scenario {
                 name: "summarize_huge".to_string(),
                 category: "wrap_summarize".to_string(),
-                kind: ScenarioKind::Wrap { calls: 1 },
+                kind: ScenarioKind::Wrap,
                 content,
-                required_keywords: vec!["squeez:summary".to_string()],
-                quality_mode: QualityMode::Keywords,
-            });
-        }
-        if let Some(content) = load("context_crosscall_1.txt") {
-            s.push(Scenario {
-                name: "crosscall_redundancy_3x".to_string(),
-                category: "wrap_crosscall".to_string(),
-                kind: ScenarioKind::Wrap { calls: 3 },
-                content,
-                required_keywords: vec!["squeez: identical to".to_string()],
+                // The failure the file ends with. A single-file Ultra view
+                // (T-260) keeps the tail verbatim, so this line survives the cut.
+                required_keywords: vec!["FAILED: integration test suite".to_string()],
                 quality_mode: QualityMode::Keywords,
             });
         }
@@ -1953,8 +1704,7 @@ fn extract_signal_terms(text: &str) -> Vec<String> {
 
 fn run_filter(scenario: &Scenario, hint: &str, iterations: usize) -> ScenarioResult {
     let config = Config {
-        adaptive_intensity: false, // fixed config for reproducibility
-        show_header: "off".to_string(),
+        mode: bench_mode(), // fixed config for reproducibility
         ..Config::default()
     };
 
@@ -1989,86 +1739,11 @@ fn run_filter(scenario: &Scenario, hint: &str, iterations: usize) -> ScenarioRes
         quality_score: qscore,
         quality_pass: qscore >= QUALITY_PASS_THRESHOLD,
         info_preservation: preservation_score,
-        compression_risk: preservation::is_compression_risk(reduction, preservation_score),
+        compression_risk: preservation::is_compression_risk(reduction, preservation_score)
+            && risk_exemption(&scenario.name).is_none(),
         context_saved_tokens: 0,
         iterations,
     }
-}
-
-/// Cost of re-reading an unchanged file after the windowed dedup has lost
-/// sight of it. Baseline is what the second read costs today; compressed is
-/// what it costs with the session-long store.
-fn run_read_reread(scenario: &Scenario, noise_calls: usize, iterations: usize) -> ScenarioResult {
-    let baseline_tokens = scenario.content.len() / 4;
-    let payload = read_payload("/bench/target.rs", &scenario.content);
-
-    let mut latencies_us: Vec<u64> = Vec::with_capacity(iterations);
-    let mut last_output = scenario.content.clone();
-
-    for iter in 0..iterations {
-        let dir = std::env::temp_dir().join(format!(
-            "squeez_bench_reread_{}_{}",
-            std::process::id(),
-            iter
-        ));
-        let _ = std::fs::create_dir_all(&dir);
-        let cfg = Config::default();
-
-        let t0 = Instant::now();
-        let _ = crate::commands::compress_output::compute_rewrite(&payload, "Read", &dir, &cfg);
-        for i in 0..noise_calls {
-            let noise = read_payload(
-                &format!("/bench/noise{i}.rs"),
-                &format!("noise file {i}\nsecond line\nthird line\n"),
-            );
-            let _ = crate::commands::compress_output::compute_rewrite(&noise, "Read", &dir, &cfg);
-        }
-        let second = crate::commands::compress_output::compute_rewrite(&payload, "Read", &dir, &cfg);
-        latencies_us.push(t0.elapsed().as_micros() as u64);
-        last_output = second.unwrap_or_else(|| scenario.content.clone());
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    latencies_us.sort_unstable();
-    let median_us = latencies_us[latencies_us.len() / 2];
-    let compressed_tokens = last_output.len() / 4;
-    let reduction = reduction_pct(baseline_tokens, compressed_tokens);
-    // Keywords mode: the replacement is a deliberate pointer, not a condensed
-    // rendering of the content, so term-overlap scoring does not apply.
-    let qscore = quality_score(
-        &scenario.content,
-        &last_output,
-        &scenario.required_keywords,
-        &scenario.quality_mode,
-    );
-
-    ScenarioResult {
-        name: scenario.name.clone(),
-        category: scenario.category.clone(),
-        baseline_tokens,
-        compressed_tokens,
-        reduction_pct: reduction,
-        latency_us: median_us,
-        quality_score: qscore,
-        quality_pass: qscore >= QUALITY_PASS_THRESHOLD,
-        // The content is not summarised, it is referenced — the model still
-        // holds the first read. Scoring it as lossy compression would be wrong.
-        info_preservation: 1.0,
-        compression_risk: false,
-        context_saved_tokens: baseline_tokens.saturating_sub(compressed_tokens),
-        iterations,
-    }
-}
-
-/// Minimal PostToolUse Read payload for `path`.
-fn read_payload(path: &str, content: &str) -> String {
-    let escaped = content
-        .replace('\\', "\\\\")
-        .replace('"', "\\\"")
-        .replace('\n', "\\n");
-    format!(
-        r#"{{"tool_name":"Read","file_path":"{path}","tool_result":{{"content":"{escaped}"}}}}"#
-    )
 }
 
 fn run_markdown(scenario: &Scenario, iterations: usize) -> ScenarioResult {
@@ -2101,13 +1776,34 @@ fn run_markdown(scenario: &Scenario, iterations: usize) -> ScenarioResult {
         quality_score: qscore,
         quality_pass: qscore >= QUALITY_PASS_THRESHOLD,
         info_preservation: preservation_score,
-        compression_risk: preservation::is_compression_risk(reduction, preservation_score),
+        compression_risk: preservation::is_compression_risk(reduction, preservation_score)
+            && risk_exemption(&scenario.name).is_none(),
         context_saved_tokens: 0,
         iterations,
     }
 }
 
-fn run_wrap(scenario: &Scenario, calls: usize, iterations: usize) -> ScenarioResult {
+fn run_wrap(scenario: &Scenario, iterations: usize) -> ScenarioResult {
+    // Summaries and cross-call pointers are Ultra-only behaviours (Normal never
+    // replaces output). Under Normal these scenarios are skipped, not failed:
+    // iterations 0 keeps them out of the quality counts.
+    let ultra_only = matches!(scenario.category.as_str(), "wrap_summarize");
+    if ultra_only && bench_mode() == crate::config::Mode::Normal {
+        return ScenarioResult {
+            name: scenario.name.clone(),
+            category: scenario.category.clone(),
+            baseline_tokens: scenario.content.len() / 4,
+            compressed_tokens: scenario.content.len() / 4,
+            reduction_pct: 0.0,
+            latency_us: 0,
+            quality_score: 0.0,
+            quality_pass: true,
+            info_preservation: 1.0,
+            compression_risk: false,
+            context_saved_tokens: 0,
+            iterations: 0,
+        };
+    }
     let binary = match find_binary() {
         Some(b) => b,
         None => {
@@ -2166,41 +1862,23 @@ fn run_wrap(scenario: &Scenario, calls: usize, iterations: usize) -> ScenarioRes
         let iter_state_dir = tmp_dir.join(format!("state_{}", _iter));
         let _ = std::fs::create_dir_all(iter_state_dir.join("sessions"));
         let _ = std::fs::create_dir_all(iter_state_dir.join("memory"));
-
-        let mut run_total_compressed = 0usize;
-        let mut iter_output = String::new();
-
-        let t_run_start = Instant::now();
-        for call_idx in 0..calls {
-            // Multi-call (crosscall) scenarios use the numbered fixture files 1/2/3.
-            // Single-call scenarios always use the scenario's own temp fixture file.
-            let input_file = if calls > 1 {
-                let alt = format!("context_crosscall_{}.txt", call_idx + 1);
-                let alt_path = fixtures_dir().join(&alt);
-                if alt_path.exists() { alt_path } else { fixture_file.clone() }
-            } else {
-                fixture_file.clone()
-            };
-
-            let t0 = Instant::now();
-            let output = std::process::Command::new(&binary)
-                .arg("wrap")
-                .arg(format!("cat {}", shell_path(&input_file)))
-                .env("SQUEEZ_DIR", &iter_state_dir)
-                .output();
-            let elapsed = t0.elapsed().as_micros() as u64;
-            all_latencies_us.push(elapsed);
-
-            if let Ok(out) = output {
-                let s = String::from_utf8_lossy(&out.stdout).to_string();
-                run_total_compressed += s.len() / 4;
-                if call_idx + 1 == calls {
-                    iter_output = s;
-                }
-            }
+        // The wrap child reads its level from this state dir's config.
+        if bench_mode() == crate::config::Mode::Ultra {
+            let _ = std::fs::write(iter_state_dir.join("config.ini"), "mode = ultra\n");
         }
-        let _ = t_run_start; // suppress warning
-        total_compressed_tokens_per_run.push(run_total_compressed);
+
+        let t0 = Instant::now();
+        let output = std::process::Command::new(&binary)
+            .arg("wrap")
+            .arg(format!("cat {}", shell_path(&fixture_file)))
+            .env("SQUEEZ_DIR", &iter_state_dir)
+            .output();
+        all_latencies_us.push(t0.elapsed().as_micros() as u64);
+        let mut iter_output = String::new();
+        if let Ok(out) = output {
+            iter_output = String::from_utf8_lossy(&out.stdout).to_string();
+        }
+        total_compressed_tokens_per_run.push(iter_output.len() / 4);
         last_output_all_calls = iter_output;
 
         let _ = std::fs::remove_dir_all(&iter_state_dir);
@@ -2215,8 +1893,7 @@ fn run_wrap(scenario: &Scenario, calls: usize, iterations: usize) -> ScenarioRes
         all_latencies_us[all_latencies_us.len() / 2]
     };
 
-    // Baseline tokens = content * calls (what we'd send without dedup)
-    let baseline_total = baseline_tokens * calls;
+    let baseline_total = baseline_tokens;
     let avg_compressed: usize = if total_compressed_tokens_per_run.is_empty() {
         baseline_total
     } else {
@@ -2243,12 +1920,9 @@ fn run_wrap(scenario: &Scenario, calls: usize, iterations: usize) -> ScenarioRes
         quality_score: qscore,
         quality_pass: qscore >= QUALITY_PASS_THRESHOLD,
         info_preservation: preservation_score,
-        compression_risk: preservation::is_compression_risk(reduction, preservation_score),
-        context_saved_tokens: if baseline_total > avg_compressed {
-            baseline_total - avg_compressed
-        } else {
-            0
-        },
+        compression_risk: preservation::is_compression_risk(reduction, preservation_score)
+            && risk_exemption(&scenario.name).is_none(),
+        context_saved_tokens: baseline_total.saturating_sub(avg_compressed),
         iterations,
     }
 }
@@ -2257,10 +1931,7 @@ fn run_scenario(scenario: &Scenario, iterations: usize) -> ScenarioResult {
     match &scenario.kind {
         ScenarioKind::Filter { hint } => run_filter(scenario, hint, iterations),
         ScenarioKind::Markdown => run_markdown(scenario, iterations),
-        ScenarioKind::Wrap { calls } => run_wrap(scenario, *calls, iterations),
-        ScenarioKind::ReadReread { noise_calls } => {
-            run_read_reread(scenario, *noise_calls, iterations)
-        }
+        ScenarioKind::Wrap => run_wrap(scenario, iterations),
     }
 }
 
@@ -2349,8 +2020,8 @@ pub fn print_human(report: &BenchmarkReport) {
 
     // ── Per-scenario table ──────────────────────────────────────────────────
     println!(
-        "{:<32} {:>8} {:>8} {:>10} {:>8} {:>7} {:>7}  {}",
-        "SCENARIO", "BEFORE", "AFTER", "REDUCTION", "LATENCY", "QUALITY", "PRESERV", "STATUS"
+        "{:<32} {:>8} {:>8} {:>10} {:>8} {:>7} {:>7}  STATUS",
+        "SCENARIO", "BEFORE", "AFTER", "REDUCTION", "LATENCY", "QUALITY", "PRESERV"
     );
     println!("{}", "─".repeat(92));
 
@@ -2482,7 +2153,7 @@ pub fn print_human(report: &BenchmarkReport) {
     println!("  Best gains:   high-volume/noisy outputs (ps aux, logs, repetitive lines)");
     println!("  Moderate:     structured diffs and markdown prose");
     println!("  Trade-off:    ultra-mode truncates aggressively — use --no-squeez for deep diffs");
-    println!("  Recommendation: keep adaptive_intensity=true for maximum context budget savings");
+    println!("  Recommendation: mode = normal keeps every line; mode = ultra trades lines for savings");
     println!();
 }
 
@@ -2582,6 +2253,11 @@ fn strip_subagent_lines(text: &str) -> String {
 ///
 /// Fixed input: make_agent_heavy() + "\n" + make_cargo_build()
 pub fn run_hypothesis_grid() -> Vec<HypothesisResult> {
+    run_hypothesis_grid_in(bench_mode())
+}
+
+/// The C0–C6 grid at compression level `mode`.
+fn run_hypothesis_grid_in(mode: crate::config::Mode) -> Vec<HypothesisResult> {
     let raw_input = format!("{}\n{}", make_agent_heavy(), make_cargo_build());
     let baseline_tokens = raw_input.len() / 4;
 
@@ -2598,8 +2274,7 @@ pub fn run_hypothesis_grid() -> Vec<HypothesisResult> {
 
     // C1: strip subagent-spawn lines before filter, then compress with default config.
     let cfg_default = Config {
-        adaptive_intensity: false,
-        show_header: "off".to_string(),
+        mode,
         ..Config::default()
     };
     let c1_text = strip_subagent_lines(&raw_input);
@@ -2608,8 +2283,7 @@ pub fn run_hypothesis_grid() -> Vec<HypothesisResult> {
 
     // C2: default config with max_lines = 50 (simulates "concise" persona prompt).
     let cfg_c2 = Config {
-        adaptive_intensity: false,
-        show_header: "off".to_string(),
+        mode,
         max_lines: 50,
         ..Config::default()
     };
@@ -2618,8 +2292,7 @@ pub fn run_hypothesis_grid() -> Vec<HypothesisResult> {
 
     // C3: compact_threshold_tokens halved to 32_000 (aggressive context budget).
     let cfg_c3 = Config {
-        adaptive_intensity: false,
-        show_header: "off".to_string(),
+        mode,
         compact_threshold_tokens: 32_000,
         ..Config::default()
     };
@@ -2639,8 +2312,7 @@ pub fn run_hypothesis_grid() -> Vec<HypothesisResult> {
     // C6: combined — C1 line strip + C2 max_lines + C3 compact_threshold + C5 synthetic delta.
     // Uses the most aggressive config (C2+C3 merged) to guarantee lowest compressed_tokens.
     let cfg_c6 = Config {
-        adaptive_intensity: false,
-        show_header: "off".to_string(),
+        mode,
         max_lines: 50,
         compact_threshold_tokens: 32_000,
         ..Config::default()
@@ -2764,7 +2436,74 @@ pub fn hypothesis_to_json(grid: &[HypothesisResult]) -> String {
     out
 }
 
+/// Non-running pods of the `kubectl_pods` fixture: the ids every layout must keep.
+const KUBECTL_NON_RUNNING: &[&str] = &[
+    "grafana-68ac-f134",
+    "redis-82d7-12d81",
+    "postgres-9d02-169ce",
+    "prometheus-11fd9-2974f",
+    "grafana-13a04-2d39c",
+    "redis-1542f-30fe9",
+    "scheduler-1d706-43d6a",
+    "prometheus-1f131-479b7",
+    "grafana-20b5c-4b604",
+    "worker-28e33-5e385",
+    "scheduler-2a85e-61fd2",
+    "prometheus-2c289-65c1f",
+    "api-server-34560-789a0",
+    "worker-35f8b-7c5ed",
+    "scheduler-379b6-8023a",
+    "nginx-3fc8d-92fbb",
+    "api-server-416b8-96c08",
+    "worker-430e3-9a855",
+    "postgres-4b3ba-ad5d6",
+    "nginx-4cde5-b1223",
+    "api-server-4e810-b4e70",
+    "redis-56ae7-c7bf1",
+    "postgres-58512-cb83e",
+    "nginx-59f3d-cf48b",
+    "CrashLoopBackOff",
+    "Error",
+    "Pending",
+];
+
 // ─── CLI entry ────────────────────────────────────────────────────────────────
+
+/// `--mode ultra` for the scenario suite; default is normal (lossless).
+static BENCH_ULTRA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// The compression level the scenario suite runs at (set by `--mode`).
+/// Scenarios whose compression-risk flag is not counted, with the reason. A
+/// success or listing run has no failure for Ultra to drop, and two scenarios
+/// are lossy by design (their originals are stashed and retrievable). Every
+/// other scenario keeps the flag.
+const RISK_EXEMPT: &[(&str, &str)] = &[
+    ("git_status", "listing: branch and counts are the content"),
+    ("ps_aux", "listing: one row per process"),
+    ("systemctl_status", "status listing: unit state kept"),
+    ("rsync_transfer", "success run: no failure to keep"),
+    ("xcode_build", "success run (BUILD SUCCEEDED): no failure to keep"),
+    ("cargo_test_real_ok", "success run: no failure to keep"),
+    ("pip_install", "success run: count kept in Ultra, packages in Normal"),
+    ("curl_html_response", "success response: title kept, body summarised by design"),
+    ("az_json", "success response: keys and types kept, scalars stashed"),
+    ("curl_json", "success response: keys and types kept, scalars stashed"),
+    ("agent_directory_output", "intended lossy (decision 11a): original stashed, retrievable"),
+    ("agent_heavy", "intended lossy (decision 11a): original stashed, retrievable"),
+];
+
+/// The reason a scenario is exempt from the compression-risk flag, if it is.
+fn risk_exemption(name: &str) -> Option<&'static str> {
+    RISK_EXEMPT.iter().find(|(n, _)| *n == name).map(|(_, reason)| *reason)
+}
+
+fn bench_mode() -> crate::config::Mode {
+    if BENCH_ULTRA.load(std::sync::atomic::Ordering::Relaxed) {
+        crate::config::Mode::Ultra
+    } else {
+        crate::config::Mode::Normal
+    }
+}
 
 pub fn run(args: &[String]) -> i32 {
     let mut json_mode = false;
@@ -2781,6 +2520,11 @@ pub fn run(args: &[String]) -> i32 {
     while i < args.len() {
         match args[i].as_str() {
             "--json" => json_mode = true,
+            "--mode" => {
+                i += 1;
+                let ultra = args.get(i).is_some_and(|v| v.trim().eq_ignore_ascii_case("ultra"));
+                BENCH_ULTRA.store(ultra, std::sync::atomic::Ordering::Relaxed);
+            }
             "--list" => list_only = true,
             "--baseline" => baseline_mode = true,
             "--hypothesis" => hypothesis_mode = true,
@@ -2920,7 +2664,6 @@ const SHOWCASE: &[&str] = &[
     "read_reread_distant",
     "ps_aux",
     "high_context_adaptive",
-    "crosscall_redundancy_3x",
 ];
 
 /// Best-case view, explicitly labelled as one.
@@ -3060,6 +2803,7 @@ fn print_help() {
     eprintln!("  --showcase              Best-case table, labelled as such (prints the full-suite average too)");
     eprintln!("  --hypothesis            Run C0–C6 hypothesis grid (7 deterministic scenarios)");
     eprintln!("  --efficiency-proof      Prove US-001/US-003/US-004 savings (exit 0=all pass)");
+    eprintln!("  --mode <normal|ultra>   Run the scenario suite at that level (default: normal)");
     eprintln!("  --json                  Print JSON report to stdout");
     eprintln!("  --output, -o <file>     Write JSON report to <file>");
     eprintln!("  --help, -h              Show this help");
@@ -3072,4 +2816,48 @@ fn print_help() {
     eprintln!("  squeez benchmark --scenario git");
     eprintln!("  squeez benchmark --json --output bench/report.json");
     eprintln!("  squeez benchmark -n 5 --scenario bash_output");
+}
+
+#[cfg(test)]
+mod review_path_tests {
+    use super::*;
+
+    #[test]
+    fn review_shell_path_quotes_spaces_and_shell_metacharacters() {
+        assert_eq!(shell_path(std::path::Path::new("a b/'$(echo injected);.txt")),
+            "'a b/'\"'\"'$(echo injected);.txt'");
+    }
+
+    #[test]
+    fn review_shell_path_is_literal_when_executed_by_bash() {
+        let dir = std::env::temp_dir().join(format!("squeez-bench-path-review-{}-{}",
+            std::process::id(), std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("a b'$(echo injected);.txt");
+        std::fs::write(&path, "LITERAL FIXTURE CONTENT\n").unwrap();
+        #[cfg(windows)]
+        let bash = std::path::PathBuf::from(std::env::var_os("ProgramFiles")
+            .unwrap_or_else(|| "C:/Program Files".into())).join("Git/bin/bash.exe");
+        #[cfg(not(windows))]
+        let bash = std::path::PathBuf::from("bash");
+        let result = std::process::Command::new(bash).args(["-c", &format!("cat {}", shell_path(&path))])
+            .output().expect("benchmark path test requires the same bash as wrap");
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+        assert_eq!(result.stdout, b"LITERAL FIXTURE CONTENT\n");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn review_shell_path_preserves_unix_backslashes() {
+        assert_eq!(shell_path(std::path::Path::new(r"/tmp/a\b.txt")), "'/tmp/a\\b.txt'");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn review_shell_path_handles_extended_drive_and_unc() {
+        assert_eq!(shell_path(std::path::Path::new(r"\\?\C:\a b\x.txt")), "'C:/a b/x.txt'");
+        assert_eq!(shell_path(std::path::Path::new(r"\\?\UNC\server\share\x.txt")), "'//server/share/x.txt'");
+    }
 }

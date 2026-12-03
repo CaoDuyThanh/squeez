@@ -40,20 +40,6 @@ pub fn banner_suffix(f: Focus) -> &'static str {
     }
 }
 
-/// Rule 9 — cap an advisory burst at 5 lines. The queue that fed this was
-/// already drained, so the tail is dropped rather than deferred; the count
-/// line keeps that honest instead of silently hiding it.
-pub fn cap_advisories(warnings: Vec<String>, f: Focus) -> Vec<String> {
-    const MAX: usize = 5;
-    if f == Focus::Off || warnings.len() <= MAX {
-        return warnings;
-    }
-    let dropped = warnings.len() - MAX;
-    let mut out: Vec<String> = warnings.into_iter().take(MAX).collect();
-    out.push(format!("[squeez: +{} more advisories suppressed]", dropped));
-    out
-}
-
 const ADHD: &str = include_str!("../../assets/focus_adhd.md");
 const ADHD_PT_BR: &str = include_str!("../../assets/focus_adhd_pt_br.md");
 

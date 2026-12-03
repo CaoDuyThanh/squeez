@@ -50,7 +50,7 @@ fn group_by_file(lines: Vec<String>) -> Vec<String> {
             let count = file_count.get(&file).copied().unwrap_or(0);
             if count >= 5 {
                 if collapsed.insert(file.clone()) {
-                    out.push(format!("{}: {} matches [squeez: collapsed]", file, count));
+                    out.push(format!("{}: {} matches", file, count));
                 }
                 continue;
             }
@@ -101,7 +101,7 @@ mod tests {
         lines.push("other.rs:1:something".into());
         let cfg = Config::default();
         let out = TextProcHandler.compress("grep foo", lines, &cfg);
-        let collapsed: Vec<_> = out.iter().filter(|l| l.contains("collapsed")).collect();
+        let collapsed: Vec<_> = out.iter().filter(|l| l.contains("src/main.rs") && l.contains("matches")).collect();
         assert_eq!(collapsed.len(), 1);
         assert!(collapsed[0].contains("src/main.rs"));
         assert!(collapsed[0].contains("6 matches"));

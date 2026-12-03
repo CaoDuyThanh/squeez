@@ -4,18 +4,21 @@ use squeez::strategies::truncation::{apply, Keep};
 fn truncates_head() {
     let lines: Vec<String> = (0..100).map(|i| i.to_string()).collect();
     let r = apply(lines, 20, Keep::Head);
-    assert_eq!(r.len(), 21);
+    // The kept lines only: no notice line. The header key marks cut output.
+    assert_eq!(r.len(), 20);
     assert_eq!(r[0], "0");
-    assert!(r[20].contains("80 lines truncated"));
+    assert_eq!(r[19], "19");
+    assert!(!r.iter().any(|l| l.contains("lines truncated")), "notice must be gone: {r:?}");
 }
 
 #[test]
 fn truncates_tail() {
     let lines: Vec<String> = (0..100).map(|i| i.to_string()).collect();
     let r = apply(lines, 20, Keep::Tail);
-    assert_eq!(r.len(), 21);
-    assert_eq!(r[1], "80"); // first kept line
-    assert!(r[0].contains("80 lines truncated"));
+    assert_eq!(r.len(), 20);
+    assert_eq!(r[0], "80"); // first kept line
+    assert_eq!(r[19], "99");
+    assert!(!r.iter().any(|l| l.contains("lines truncated")), "notice must be gone: {r:?}");
 }
 
 #[test]

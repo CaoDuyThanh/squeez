@@ -1,0 +1,48 @@
+terraform_data.web: Refreshing state... [id=6ae6bd4e-4b18-fbf9-c12b-44827229137a]
+terraform_data.logs: Refreshing state... [id=230a7856-a13c-45f9-c091-f291741f909f]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+  - destroy
+
+Terraform will perform the following actions:
+
+  # terraform_data.api will be created
+  + resource "terraform_data" "api" {
+      + id     = (known after apply)
+      + input  = "new"
+      + output = (known after apply)
+    }
+
+  # terraform_data.logs will be destroyed
+  # (because terraform_data.logs is not in configuration)
+  - resource "terraform_data" "logs" {
+      - id     = "230a7856-a13c-45f9-c091-f291741f909f" -> null
+      - input  = {
+          - env  = "dev"
+          - tier = "gold"
+        } -> null
+      - output = {
+          - env  = "dev"
+          - tier = "gold"
+        } -> null
+    }
+
+  # terraform_data.web will be updated in-place
+  ~ resource "terraform_data" "web" {
+        id     = "6ae6bd4e-4b18-fbf9-c12b-44827229137a"
+      ~ input  = "v1" -> "v2"
+      ~ output = "v1" -> (known after apply)
+    }
+
+Plan: 1 to add, 1 to change, 1 to destroy.
+terraform_data.api: Creating...
+terraform_data.logs: Destroying... [id=230a7856-a13c-45f9-c091-f291741f909f]
+terraform_data.logs: Destruction complete after 0s
+terraform_data.web: Modifying... [id=6ae6bd4e-4b18-fbf9-c12b-44827229137a]
+terraform_data.api: Creation complete after 0s [id=1ac6f6ef-0e49-8db5-f7a7-d20d0effdbcc]
+terraform_data.web: Modifications complete after 0s [id=6ae6bd4e-4b18-fbf9-c12b-44827229137a]
+
+Apply complete! Resources: 1 added, 1 changed, 1 destroyed.

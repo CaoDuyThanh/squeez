@@ -1,5 +1,5 @@
 //! User-declarable filter pipelines (E8) — a small, zero-dep DSL for the
-//! long tail of commands `GenericHandler` can't meaningfully compress.
+//! long tail of commands the generic renderer can't meaningfully compress.
 //! Subset-INI, extending `config.rs`'s line parser with `[filter "name"]`
 //! sections holding an ORDERED pipeline of stages (order in the file is
 //! preserved — this is not a flat key=value map).
@@ -18,6 +18,8 @@
 //! literal substrings, or a simple `*`-glob — never a regex crate.
 
 use std::path::PathBuf;
+
+use crate::strategies::smart_filter::strip_ansi;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Stage {
@@ -280,10 +282,8 @@ fn apply_stage(stage: &Stage, lines: Vec<String>) -> Vec<String> {
             if lines.len() <= *n {
                 lines
             } else {
-                let dropped = lines.len() - n;
-                let mut kept: Vec<String> = lines.into_iter().take(*n).collect();
-                kept.push(format!("[squeez: {} more lines dropped by max_lines]", dropped));
-                kept
+                // No notice line: the header's key marks cut output.
+                lines.into_iter().take(*n).collect()
             }
         }
         Stage::OnEmpty(text) => {
@@ -296,24 +296,6 @@ fn apply_stage(stage: &Stage, lines: Vec<String>) -> Vec<String> {
     }
 }
 
-fn strip_ansi(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut chars = s.chars().peekable();
-    while let Some(c) = chars.next() {
-        if c == '\x1b' && chars.peek() == Some(&'[') {
-            chars.next();
-            while let Some(&nc) = chars.peek() {
-                chars.next();
-                if nc.is_ascii_alphabetic() {
-                    break;
-                }
-            }
-        } else {
-            out.push(c);
-        }
-    }
-    out
-}
 
 // ── Layered lookup ──────────────────────────────────────────────────────
 
@@ -326,7 +308,7 @@ pub fn user_filters_path() -> PathBuf {
 }
 
 /// The shipped rule pack. The DSL engine has always been able to cover the
-/// long tail `GenericHandler` can't; what was missing was any content in it,
+/// long tail the generic renderer can't; what was missing was any content in it,
 /// so every user started from an empty `filters.ini`.
 pub const BUILTIN_FILTERS: &str = include_str!("../assets/filters_builtin.ini");
 
@@ -560,8 +542,8 @@ match_line = "INFO" unless "ERROR"
         let d = one(ini);
         let lines: Vec<String> = (0..10).map(|i| format!("line {}", i)).collect();
         let out = apply(&d, lines);
-        assert_eq!(out.len(), 4); // 3 kept + 1 annotation
-        assert!(out[3].contains("7 more lines dropped"));
+        assert_eq!(out.len(), 3); // 3 kept, no annotation line
+        assert!(!out.iter().any(|l| l.contains("[squeez")), "no annotation in tool output");
     }
 
     #[test]

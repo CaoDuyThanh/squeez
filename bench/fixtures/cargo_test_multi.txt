@@ -1,0 +1,45 @@
+   Compiling ct v0.1.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/ct)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target-ct/debug/deps/ct-2c7fb5b913fd71cd)
+
+running 6 tests
+test tests::math::adds_negative ... ok
+test tests::text::slow ... ignored
+test tests::math::adds_wrong ... ok
+test tests::math::adds ... ok
+test tests::text::boom ... ok
+test tests::text::trims ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/it.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target-ct/debug/deps/it-e313c8304b8fbf3e)
+
+running 2 tests
+test adds_in_integration ... ok
+test adds_wrong_in_integration ... FAILED
+
+failures:
+
+---- adds_wrong_in_integration stdout ----
+
+thread 'adds_wrong_in_integration' (1023279) panicked at tests/it.rs:10:5:
+assertion `left == right` failed: integration sum
+  left: 5
+ right: 6
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    adds_wrong_in_integration
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test it`
+   Doc-tests ct
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: 1 target failed:
+    `--test it`

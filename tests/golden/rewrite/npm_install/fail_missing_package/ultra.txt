@@ -1,0 +1,9 @@
+fail: install
+ERROR squeez-no-such-package-xyzzy@^1.0.0 (E404)
+  404 Not Found - GET https://registry.npmjs.org/squeez-no-such-package-xyzzy - Not found
+  404
+  404  'squeez-no-such-package-xyzzy@^1.0.0' is not in this registry.
+  404
+  404 Note that you can also install from a
+  404 tarball, folder, http url, or git url.
+  A complete log of this run can be found in: /home/thanh/.npm/_logs/2026-11-27T08_14_58_978Z-debug-0.log

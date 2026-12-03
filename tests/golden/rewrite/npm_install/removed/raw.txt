@@ -1,0 +1,4 @@
+
+removed 47 packages, and audited 2 packages in 597ms
+
+found 0 vulnerabilities

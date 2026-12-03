@@ -13,18 +13,24 @@ FIXTURES="$(dirname "$0")/fixtures"
 REPORT="$(dirname "$0")/report.md"
 FAIL=0; TOTAL=0
 
+# SQUEEZ_BENCH_MODE=ultra (default): the lossy reduction floors below.
+# SQUEEZ_BENCH_MODE=normal: lossless. Normal may not grow the output, and it
+# is held to the floor 0 instead of 30. Mode comes from a throwaway config,
+# so the developer's own config.ini never changes the numbers.
+MODE="${SQUEEZ_BENCH_MODE:-ultra}"
+CFG_DIR="$(mktemp -d)"
+trap 'rm -rf "$CFG_DIR"' EXIT
+[ "$MODE" = ultra ] && printf 'mode = ultra\n' > "$CFG_DIR/config.ini"
+
 printf "%-35s %8s %8s %10s %8s %6s\n" FIXTURE BEFORE AFTER REDUCTION LATENCY STATUS > "$REPORT"
 printf '%.0s─' {1..78} >> "$REPORT"; echo >> "$REPORT"
 
 for f in "$FIXTURES"/*.txt; do
     name=$(basename "$f")
-    # context_crosscall_* fixtures exercise wrap.rs cross-call dedup; they
-    # are run by bench/run_context.sh, not by filter-mode bench.
     # Synthetic fixtures (cargo_build, tsc_errors, verbose_log, repetitive,
     # kubectl_pods) are exercised by `squeez benchmark`, not this script —
     # their expected reduction ratios and latency bounds differ.
     case "$name" in
-        context_crosscall_*) continue ;;
         cargo_build.txt)     continue ;;
         tsc_errors.txt)      continue ;;
         verbose_log.txt)     continue ;;
@@ -42,12 +48,16 @@ for f in "$FIXTURES"/*.txt; do
     # through to GenericHandler and under-report the rule's effect.
     hint="${name%%_*}"
     case "$name" in
+        git_log_*.txt)           hint="git log --oneline" ;;
+        git_diff*.txt)           hint="git diff" ;;
+        grep_rg.txt)             hint="grep -rn TODO ." ;;
         pip_install.txt)         hint="pip install" ;;
         bundle_install.txt)      hint="bundle install" ;;
         systemctl_status.txt)    hint="systemctl status" ;;
         rsync_transfer.txt)      hint="rsync -av src/ dst/" ;;
         shellcheck_findings.txt) hint="shellcheck deploy.sh" ;;
         mypy_errors.txt)         hint="mypy src/" ;;
+        cargo_test_*.txt)        hint="cargo test" ;;
     esac
 
     # mdcompress_* fixtures use the markdown compressor instead of filter.
@@ -61,7 +71,7 @@ for f in "$FIXTURES"/*.txt; do
         t1=$(date +%s%N)
     else
         t0=$(date +%s%N)
-        compressed=$(echo "$input" | "$SQUEEZ" filter "$hint" 2>/dev/null || echo "$input")
+        compressed=$(echo "$input" | SQUEEZ_DIR="$CFG_DIR" "$SQUEEZ" filter "$hint" 2>/dev/null || echo "$input")
         t1=$(date +%s%N)
     fi
     ms=$(( (t1 - t0) / 1000000 ))
@@ -80,6 +90,13 @@ for f in "$FIXTURES"/*.txt; do
     # that honest, tokenizer-validated fix.
     threshold=30
     if [ "$hint" = "mdcompress" ]; then threshold=10; fi
+    if [ "$MODE" = normal ]; then threshold=0; fi
+    # git_diff.txt is 54 lines. Ultra caps a diff at 45 lines (150 × 0.3), and
+    # the 9 lines it drops are short, so the saving is ~4% by characters. The
+    # old 38% came from the status path (see the hint comment above). This
+    # fixture only checks that Ultra does not grow it; git_diff_large.txt keeps
+    # the usual floor.
+    if [ "$name" = "git_diff.txt" ] && [ "$MODE" = ultra ]; then threshold=0; fi
     status="✅"; [ "$pct" -lt "$threshold" ] && { status="❌"; FAIL=$((FAIL+1)); }
     [ "$ms" -gt 100 ] && { status="❌ slow"; FAIL=$((FAIL+1)); }
     TOTAL=$((TOTAL+1))

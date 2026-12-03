@@ -1,0 +1,8 @@
+branch: main (ahead 2, behind 1 of origin/main)
+staged:
+M  b.txt
+D  bin.dat
+unstaged:
+ M a.txt
+untracked:
+?? c.txt

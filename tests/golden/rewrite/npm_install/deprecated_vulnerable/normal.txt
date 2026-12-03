@@ -1,0 +1,10 @@
+installed: 49 packages | 48 added | 2s
+warn: deprecated har-validator@5.1.5: this library is no longer supported
+warn: deprecated uuid@3.4.0: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+warn: deprecated request@2.88.2: request has been deprecated, see https://github.com/request/request/issues/3142
+warn: 5 vulnerabilities (3 moderate, 2 critical)
+3 packages are looking for funding
+  run `npm fund` for details
+Some issues need review, and may require choosing
+a different dependency.
+Run `npm audit` for details.

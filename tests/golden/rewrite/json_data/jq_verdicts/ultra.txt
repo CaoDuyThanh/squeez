@@ -1,0 +1,5 @@
+{
+  "SAVES": 13,
+  "NEUTRAL": 13,
+  "COSTS": 7
+}

@@ -1,0 +1,9 @@
+Using Python 3.11.14 environment at: uvvenv
+Resolved 5 packages in 1.25s
+Prepared 5 packages in 182ms
+Installed 5 packages in 13ms
+ + certifi==2026.11.20
+ + charset-normalizer==3.5.3
+ + idna==3.20
+ + requests==2.34.2
+ + urllib3==2.8.0

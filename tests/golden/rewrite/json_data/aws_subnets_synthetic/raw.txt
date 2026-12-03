@@ -1,0 +1,26 @@
+[
+    {
+        "SubnetId": "subnet-0a1b2c3d4e5f60001",
+        "CidrBlock": "10.0.1.0/24",
+        "AvailabilityZone": "us-east-1a",
+        "State": "available"
+    },
+    {
+        "SubnetId": "subnet-0a1b2c3d4e5f60002",
+        "CidrBlock": "10.0.2.0/24",
+        "AvailabilityZone": "us-east-1b",
+        "State": "available"
+    },
+    {
+        "SubnetId": "subnet-0a1b2c3d4e5f60003",
+        "CidrBlock": "10.0.3.0/24",
+        "AvailabilityZone": "us-east-1c",
+        "State": "pending"
+    },
+    {
+        "SubnetId": "subnet-0a1b2c3d4e5f60004",
+        "CidrBlock": "10.0.4.0/24",
+        "AvailabilityZone": "us-east-1a",
+        "State": "available"
+    }
+]

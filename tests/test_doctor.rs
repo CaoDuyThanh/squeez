@@ -1,3 +1,4 @@
+use std::path::Path;
 use squeez::commands::doctor;
 use squeez::config::Config;
 use squeez::hosts::claude_code::hooks_manifest;
@@ -21,7 +22,7 @@ fn tmp() -> PathBuf {
 
 /// Healthy install: embedded hooks on disk, hooks referenced in settings,
 /// fresh handler_stats + a session log with nonzero tokens_est.
-fn healthy_install(dir: &PathBuf) -> PathBuf {
+fn healthy_install(dir: &Path) -> PathBuf {
     let hooks = dir.join("hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     for (name, content) in hooks_manifest() {
@@ -58,7 +59,7 @@ fn healthy_install_passes_all_checks() {
 fn disabled_config_is_a_fail() {
     let dir = tmp();
     let settings = healthy_install(&dir);
-    let cfg = Config::from_str("enabled = false\n");
+    let cfg = Config::from_ini("enabled = false\n");
     let (lines, has_fail) = doctor::run_with(&dir, &settings, &cfg);
     assert!(has_fail);
     assert!(
@@ -72,7 +73,7 @@ fn disabled_config_is_a_fail() {
 fn focus_puts_failures_first_and_ends_with_one_action() {
     let dir = tmp();
     let settings = healthy_install(&dir);
-    let cfg = Config::from_str("enabled = false\nfocus = adhd\n");
+    let cfg = Config::from_ini("enabled = false\nfocus = adhd\n");
     let (lines, has_fail) = doctor::run_with(&dir, &settings, &cfg);
     assert!(has_fail);
     // Line 0 is the version header; the first check line must be the failure.
@@ -86,7 +87,7 @@ fn focus_puts_failures_first_and_ends_with_one_action() {
 fn focus_off_keeps_original_doctor_order() {
     let dir = tmp();
     let settings = healthy_install(&dir);
-    let cfg = Config::from_str("enabled = false\n");
+    let cfg = Config::from_ini("enabled = false\n");
     let (lines, _) = doctor::run_with(&dir, &settings, &cfg);
     assert!(lines[1].starts_with("[ok]"), "got: {lines:?}");
     assert!(!lines.iter().any(|l| l.starts_with("Next: ")));
@@ -97,7 +98,7 @@ fn focus_off_keeps_original_doctor_order() {
 fn healthy_install_under_focus_says_nothing_to_fix() {
     let dir = tmp();
     let settings = healthy_install(&dir);
-    let cfg = Config::from_str("focus = adhd\n");
+    let cfg = Config::from_ini("focus = adhd\n");
     let (lines, _) = doctor::run_with(&dir, &settings, &cfg);
     assert_eq!(lines.last().unwrap(), "Next: nothing to fix — pipeline healthy.");
     let _ = std::fs::remove_dir_all(&dir);
@@ -194,7 +195,7 @@ fn quick_check_silent_when_healthy_and_loud_when_disabled() {
     let dir = tmp();
     let settings = healthy_install(&dir);
     assert_eq!(doctor::quick_check(&dir, &settings, &Config::default()), None);
-    let cfg = Config::from_str("enabled = false\n");
+    let cfg = Config::from_ini("enabled = false\n");
     let w = doctor::quick_check(&dir, &settings, &cfg).expect("warning line");
     assert!(w.contains("squeez doctor"));
     assert!(w.len() <= 80, "banner line must stay short: {}", w.len());
@@ -211,7 +212,7 @@ fn host_store(tail: &str) -> PathBuf {
     dir
 }
 
-fn install_scripts_of(host: &str, dir: &PathBuf) {
+fn install_scripts_of(host: &str, dir: &Path) {
     let hooks = dir.join("hooks");
     std::fs::create_dir_all(&hooks).unwrap();
     for (name, body) in squeez::hosts::find(host).unwrap().hook_scripts() {

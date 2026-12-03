@@ -1,0 +1,1 @@
+sub1/ (1) | sub2/ (0) | my  double  name.txt 2 | plain.txt 2 | +1 hidden

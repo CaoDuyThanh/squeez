@@ -1,0 +1,3 @@
+branch: main (up to date with origin/main)
+staged:
+R  a.txt -> renamed.txt

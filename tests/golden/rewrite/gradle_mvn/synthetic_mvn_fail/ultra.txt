@@ -1,0 +1,10 @@
+/work/app/src/main/java/com/example/App.java:5:17 error: ';' expected
+/work/app/src/main/java/com/example/App.java:5:17 error: ';' expected
+[INFO] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project app: Compilation failure
+[INFO] skip non existent resourceDirectory /work/app/src/main/resources
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 1 source file with javac [debug target 17] to target/classes
+[INFO] Total time:  1.234 s
+[ERROR]
+[ERROR] -> [Help 1]

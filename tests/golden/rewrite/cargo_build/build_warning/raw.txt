@@ -1,0 +1,11 @@
+   Compiling clippy_demo v0.2.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/build/clippy)
+warning: unused variable: `unused`
+ --> src/main.rs:2:9
+  |
+2 |     let unused = 5;
+  |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_unused`
+  |
+  = note: `#[warn(unused_variables)]` on by default
+
+warning: `clippy_demo` (bin "clippy_demo") generated 1 warning (run `cargo fix --bin "clippy_demo"` to apply 1 suggestion)
+    Finished dev [unoptimized + debuginfo] target(s) in 0.59s

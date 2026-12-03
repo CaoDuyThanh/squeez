@@ -1,0 +1,148 @@
+src/a.js:1:5 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This variable unused is unused.
+  
+  > 1 │ var unused = 1;
+      │     ^^^^^^
+    2 │ let config = readFileSync("x.json", "utf8");
+    3 │ console.log(config);
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend unused with an underscore.
+  
+    1   │ - var·unused·=·1;
+      1 │ + var·_unused·=·1;
+    2 2 │   let config = readFileSync("x.json", "utf8");
+    3 3 │   console.log(config);
+  
+
+src/a.js:2:1 lint/style/useConst  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This let declares a variable that is only assigned once.
+  
+    1 │ var unused = 1;
+  > 2 │ let config = readFileSync("x.json", "utf8");
+      │ ^^^
+    3 │ console.log(config);
+    4 │ export function run() {
+  
+  i 'config' is never reassigned.
+  
+    1 │ var unused = 1;
+  > 2 │ let config = readFileSync("x.json", "utf8");
+      │     ^^^^^^
+    3 │ console.log(config);
+    4 │ export function run() {
+  
+  i A variable that is never reassigned is clearer as const, because it prevents the binding from being reassigned.
+  
+  i Safe fix: Use const instead.
+  
+    1 1 │   var unused = 1;
+    2   │ - let·config·=·readFileSync("x.json",·"utf8");
+      2 │ + const·config·=·readFileSync("x.json",·"utf8");
+    3 3 │   console.log(config);
+    4 4 │   export function run() {
+  
+
+src/a.js:3:1 lint/suspicious/noConsole  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Don't use console.
+  
+    1 │ var unused = 1;
+    2 │ let config = readFileSync("x.json", "utf8");
+  > 3 │ console.log(config);
+      │ ^^^^^^^^^^^
+    4 │ export function run() {
+    5 │   let value = 2;
+  
+  i The use of console is often reserved for debugging.
+  
+  i Unsafe fix: Remove console.
+  
+    1 1 │   var unused = 1;
+    2 2 │   let config = readFileSync("x.json", "utf8");
+    3   │ - console.log(config);
+    4 3 │   export function run() {
+    5 4 │     let value = 2;
+  
+
+src/a.js:5:3 lint/style/useConst  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This let declares a variable that is only assigned once.
+  
+    3 │ console.log(config);
+    4 │ export function run() {
+  > 5 │   let value = 2;
+      │   ^^^
+    6 │   return value;
+    7 │ }
+  
+  i 'value' is never reassigned.
+  
+    3 │ console.log(config);
+    4 │ export function run() {
+  > 5 │   let value = 2;
+      │       ^^^^^
+    6 │   return value;
+    7 │ }
+  
+  i A variable that is never reassigned is clearer as const, because it prevents the binding from being reassigned.
+  
+  i Safe fix: Use const instead.
+  
+    3 3 │   console.log(config);
+    4 4 │   export function run() {
+    5   │ - ··let·value·=·2;
+      5 │ + ··const·value·=·2;
+    6 6 │     return value;
+    7 7 │   }
+  
+
+src/b.js:2:3 lint/suspicious/noConsole  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ! Don't use console.
+  
+    1 │ export function report(total) {
+  > 2 │   console.warn("total", total);
+      │   ^^^^^^^^^^^^
+    3 │   return missingHelper(total);
+    4 │ }
+  
+  i The use of console is often reserved for debugging.
+  
+  i Unsafe fix: Remove console.
+  
+    1 1 │   export function report(total) {
+    2   │ - ··console.warn("total",·total);
+    3 2 │     return missingHelper(total);
+    4 3 │   }
+  
+
+src/b.js:6:12 lint/suspicious/noDoubleEquals  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Using == may be unsafe if you are relying on type coercion.
+  
+    4 │ }
+    5 │ export function same(a, b) {
+  > 6 │   return a == b;
+      │            ^^
+    7 │ }
+    8 │ 
+  
+  i == is only allowed when comparing against null.
+  
+  i Unsafe fix: Use === instead.
+  
+    6 │ ··return·a·===·b;
+      │              +   
+
+Checked 3 files in 2ms. No fixes applied.
+Found 1 error.
+Found 5 warnings.
+lint ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × Some errors were emitted while running checks.
+  
+

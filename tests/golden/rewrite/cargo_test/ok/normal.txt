@@ -1,0 +1,20 @@
+build: ct v0.1.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/ct) | test [unoptimized + debuginfo] | 0.08s
+suite: unittests src/lib.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target-ct/debug/deps/ct-2c7fb5b913fd71cd)
+ok: 5
+tests::math
+  adds
+  adds_negative
+  adds_wrong
+tests::text
+  boom
+  trims
+failed: 0
+ignored: 1
+tests::text
+  slow
+finished 0.00s
+suite: Doc-tests ct
+ok: 0
+failed: 0
+finished 0.00s
+total: ok 5 | fail: 0 | ignored: 1 | 0.00s

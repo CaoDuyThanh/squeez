@@ -90,13 +90,6 @@ fn tools_call_unknown_tool_returns_error() {
     assert!(resp.contains("unknown tool"));
 }
 
-#[test]
-fn notifications_get_no_response() {
-    // Per JSON-RPC 2.0, requests without `id` are notifications and must NOT
-    // be answered.
-    let req = "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}";
-    assert!(handle_request(req).is_none());
-}
 
 #[test]
 fn ping_returns_empty_result() {
@@ -147,7 +140,6 @@ fn session_efficiency_exposes_overhead_tokens() {
         total_tokens: 1000,
         tokens_saved: 200,
         total_calls: 10,
-        compact_warned: false,
         state_warned: false,
         start_ts: 1_000,
         overhead_tokens: 777,

@@ -1,0 +1,33 @@
+75 paths
+.
+./Cargo.toml
+./bench
+./bench/capture.sh
+./bench/run.sh
+./bench/fixtures
+./bench/fixtures/git_status.txt
+./bench/fixtures/git_log_200.txt
+./bench/fixtures/find_deep.txt
+./bin
+./bin/squeez
+./uninstall.sh
+./target
+./tests
+./tests/test_generic.rs
+./tests/test_git.rs
+./tests/test_runtime.rs
+./tests/test_truncation.rs
+./tests/test_package_mgr.rs
+./tests/test_grouping.rs
+./tests/test_database.rs
+./tests/test_dedup.rs
+./tests/test_docker.rs
+./tests/test_test_runner.rs
+./tests/test_wrap_integration.rs
+./tests/test_config.rs
+./tests/test_smart_filter.rs
+./tests/test_cloud.rs
+./tests/test_build.rs
+./tests/test_fs.rs
++45 more
+dirs: ./tests (18), . (15), ./src/commands (15), ./src (6), ./.omc/state (5)

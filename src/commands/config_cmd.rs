@@ -26,12 +26,12 @@ enum Kind {
     U32,
     U64,
     F32,
+    Fraction,
     Persona,
     Focus,
-    Summary,
+    Mode,
     Lang,
     List,
-    Header,
     FlagForce,
 }
 
@@ -41,12 +41,12 @@ impl Kind {
             Kind::Bool => "bool (true|false)",
             Kind::Usize | Kind::U32 | Kind::U64 => "integer",
             Kind::F32 => "float",
+            Kind::Fraction => "number in (0, 1]",
             Kind::Persona => "off|lite|full|ultra",
             Kind::Focus => "off|adhd",
-            Kind::Summary => "prose|structured|auto",
+            Kind::Mode => "normal|ultra|auto",
             Kind::Lang => "en|pt-BR",
             Kind::List => "comma-separated list",
-            Kind::Header => "always|net|off",
             Kind::FlagForce => "off|env|full",
         }
     }
@@ -56,7 +56,6 @@ impl Kind {
 /// Keep in sync with `Config` (a test asserts `field_value` covers every key).
 const SCHEMA: &[(&str, Kind)] = &[
     ("enabled", Kind::Bool),
-    ("show_header", Kind::Header),
     ("max_lines", Kind::Usize),
     ("dedup_min", Kind::Usize),
     ("git_log_max_commits", Kind::Usize),
@@ -67,13 +66,8 @@ const SCHEMA: &[(&str, Kind)] = &[
     ("compact_threshold_tokens", Kind::U64),
     ("memory_retention_days", Kind::U32),
     ("adaptive_intensity", Kind::Bool),
-    ("context_cache_enabled", Kind::Bool),
-    ("redundancy_cache_enabled", Kind::Bool),
-    ("read_dedup_session_long", Kind::Bool),
-    ("summarize_threshold_lines", Kind::Usize),
     ("persona", Kind::Persona),
     ("focus", Kind::Focus),
-    ("auto_compress_md", Kind::Bool),
     ("lang", Kind::Lang),
     ("agent_warn_threshold_pct", Kind::F32),
     ("burn_rate_warn_calls", Kind::U64),
@@ -81,8 +75,6 @@ const SCHEMA: &[(&str, Kind)] = &[
     ("read_max_lines", Kind::Usize),
     ("grep_max_results", Kind::Usize),
     ("max_call_log", Kind::Usize),
-    ("recent_window", Kind::U64),
-    ("similarity_threshold", Kind::F32),
     ("ultra_trigger_pct", Kind::F32),
     ("mcp_prior_summaries_default", Kind::Usize),
     ("mcp_recent_calls_default", Kind::Usize),
@@ -91,7 +83,10 @@ const SCHEMA: &[(&str, Kind)] = &[
     ("sig_mode_threshold_lines", Kind::Usize),
     ("sig_mode_include_indented", Kind::Bool),
     ("memory_file_warn_tokens", Kind::Usize),
-    ("summary_format", Kind::Summary),
+    ("mode", Kind::Mode),
+    ("auto_step_up", Kind::Fraction),
+    ("auto_decay", Kind::Fraction),
+    ("auto_p_max", Kind::Fraction),
     ("agent_prompt_max_tokens", Kind::Usize),
     ("plan_mode_passthrough", Kind::Bool),
     ("nudge_enabled", Kind::Bool),
@@ -100,7 +95,6 @@ const SCHEMA: &[(&str, Kind)] = &[
     ("nudge_cmd_repeat_threshold", Kind::U32),
     ("handler_stats_enabled", Kind::Bool),
     ("doctor_stale_days", Kind::U64),
-    ("read_summarize_threshold_lines", Kind::Usize),
     ("summarize_threshold_bytes", Kind::Usize),
     ("screenshot_repeat_window_secs", Kind::U64),
     ("strip_edit_preamble", Kind::Bool),
@@ -108,10 +102,6 @@ const SCHEMA: &[(&str, Kind)] = &[
     ("wrap_timeout_secs", Kind::U64),
     ("tokenizer_scale", Kind::F32),
     ("subagent_result_warn_tokens", Kind::Usize),
-    ("amplification_aware", Kind::Bool),
-    ("amplification_min_calls", Kind::U64),
-    ("amplification_min_remaining", Kind::U64),
-    ("amplification_min_call_tokens", Kind::U64),
     ("quota_error_threshold", Kind::U32),
     ("cache_idle_warn_secs", Kind::U64),
     ("parallel_agent_burst_window_secs", Kind::U64),
@@ -120,18 +110,11 @@ const SCHEMA: &[(&str, Kind)] = &[
     ("call_rate_warn_per_min", Kind::U32),
     ("retrieve_enabled", Kind::Bool),
     ("retrieve_ttl_days", Kind::U64),
-    ("retrieve_min_lines", Kind::Usize),
     ("log_template_enabled", Kind::Bool),
     ("log_template_min", Kind::Usize),
-    ("relevance_truncation_enabled", Kind::Bool),
     ("wrap_bash", Kind::Bool),
     ("bash_risk_patterns", Kind::List),
-    ("success_collapse", Kind::Bool),
-    ("success_collapse_deny", Kind::List),
     ("flag_force", Kind::FlagForce),
-    ("flag_force_deny", Kind::List),
-    ("preservation_guard", Kind::Bool),
-    ("preservation_floor", Kind::F32),
     ("builtin_filters", Kind::Bool),
     ("buddy", Kind::Bool),
 ];
@@ -152,7 +135,6 @@ fn config_path() -> PathBuf {
 fn field_value(c: &Config, key: &str) -> Option<String> {
     let v = match key {
         "enabled" => c.enabled.to_string(),
-        "show_header" => c.show_header.to_string(),
         "max_lines" => c.max_lines.to_string(),
         "dedup_min" => c.dedup_min.to_string(),
         "git_log_max_commits" => c.git_log_max_commits.to_string(),
@@ -163,13 +145,8 @@ fn field_value(c: &Config, key: &str) -> Option<String> {
         "compact_threshold_tokens" => c.compact_threshold_tokens.to_string(),
         "memory_retention_days" => c.memory_retention_days.to_string(),
         "adaptive_intensity" => c.adaptive_intensity.to_string(),
-        "context_cache_enabled" => c.context_cache_enabled.to_string(),
-        "redundancy_cache_enabled" => c.redundancy_cache_enabled.to_string(),
-        "read_dedup_session_long" => c.read_dedup_session_long.to_string(),
-        "summarize_threshold_lines" => c.summarize_threshold_lines.to_string(),
         "persona" => crate::commands::persona::as_str(c.persona).to_string(),
         "focus" => crate::commands::focus::as_str(c.focus).to_string(),
-        "auto_compress_md" => c.auto_compress_md.to_string(),
         "lang" => c.lang.clone(),
         "agent_warn_threshold_pct" => c.agent_warn_threshold_pct.to_string(),
         "burn_rate_warn_calls" => c.burn_rate_warn_calls.to_string(),
@@ -177,8 +154,6 @@ fn field_value(c: &Config, key: &str) -> Option<String> {
         "read_max_lines" => c.read_max_lines.to_string(),
         "grep_max_results" => c.grep_max_results.to_string(),
         "max_call_log" => c.max_call_log.to_string(),
-        "recent_window" => c.recent_window.to_string(),
-        "similarity_threshold" => c.similarity_threshold.to_string(),
         "ultra_trigger_pct" => c.ultra_trigger_pct.to_string(),
         "mcp_prior_summaries_default" => c.mcp_prior_summaries_default.to_string(),
         "mcp_recent_calls_default" => c.mcp_recent_calls_default.to_string(),
@@ -187,8 +162,11 @@ fn field_value(c: &Config, key: &str) -> Option<String> {
         "sig_mode_threshold_lines" => c.sig_mode_threshold_lines.to_string(),
         "sig_mode_include_indented" => c.sig_mode_include_indented.to_string(),
         "memory_file_warn_tokens" => c.memory_file_warn_tokens.to_string(),
-        "summary_format" => c.summary_format.clone(),
+        "mode" => c.mode.as_str().to_string(),
         "agent_prompt_max_tokens" => c.agent_prompt_max_tokens.to_string(),
+        "auto_step_up" => c.auto_step_up.to_string(),
+        "auto_decay" => c.auto_decay.to_string(),
+        "auto_p_max" => c.auto_p_max.to_string(),
         "plan_mode_passthrough" => c.plan_mode_passthrough.to_string(),
         "nudge_enabled" => c.nudge_enabled.to_string(),
         "nudge_error_threshold" => c.nudge_error_threshold.to_string(),
@@ -196,7 +174,6 @@ fn field_value(c: &Config, key: &str) -> Option<String> {
         "nudge_cmd_repeat_threshold" => c.nudge_cmd_repeat_threshold.to_string(),
         "handler_stats_enabled" => c.handler_stats_enabled.to_string(),
         "doctor_stale_days" => c.doctor_stale_days.to_string(),
-        "read_summarize_threshold_lines" => c.read_summarize_threshold_lines.to_string(),
         "summarize_threshold_bytes" => c.summarize_threshold_bytes.to_string(),
         "screenshot_repeat_window_secs" => c.screenshot_repeat_window_secs.to_string(),
         "strip_edit_preamble" => c.strip_edit_preamble.to_string(),
@@ -204,10 +181,6 @@ fn field_value(c: &Config, key: &str) -> Option<String> {
         "wrap_timeout_secs" => c.wrap_timeout_secs.to_string(),
         "tokenizer_scale" => c.tokenizer_scale.to_string(),
         "subagent_result_warn_tokens" => c.subagent_result_warn_tokens.to_string(),
-        "amplification_aware" => c.amplification_aware.to_string(),
-        "amplification_min_calls" => c.amplification_min_calls.to_string(),
-        "amplification_min_remaining" => c.amplification_min_remaining.to_string(),
-        "amplification_min_call_tokens" => c.amplification_min_call_tokens.to_string(),
         "quota_error_threshold" => c.quota_error_threshold.to_string(),
         "cache_idle_warn_secs" => c.cache_idle_warn_secs.to_string(),
         "parallel_agent_burst_window_secs" => c.parallel_agent_burst_window_secs.to_string(),
@@ -216,18 +189,11 @@ fn field_value(c: &Config, key: &str) -> Option<String> {
         "call_rate_warn_per_min" => c.call_rate_warn_per_min.to_string(),
         "retrieve_enabled" => c.retrieve_enabled.to_string(),
         "retrieve_ttl_days" => c.retrieve_ttl_days.to_string(),
-        "retrieve_min_lines" => c.retrieve_min_lines.to_string(),
         "log_template_enabled" => c.log_template_enabled.to_string(),
         "log_template_min" => c.log_template_min.to_string(),
-        "relevance_truncation_enabled" => c.relevance_truncation_enabled.to_string(),
         "wrap_bash" => c.wrap_bash.to_string(),
         "bash_risk_patterns" => c.bash_risk_patterns.join(","),
-        "success_collapse" => c.success_collapse.to_string(),
-        "success_collapse_deny" => c.success_collapse_deny.join(","),
         "flag_force" => c.flag_force.clone(),
-        "flag_force_deny" => c.flag_force_deny.join(","),
-        "preservation_guard" => c.preservation_guard.to_string(),
-        "preservation_floor" => c.preservation_floor.to_string(),
         "builtin_filters" => c.builtin_filters.to_string(),
         "buddy" => c.buddy.to_string(),
         _ => return None,
@@ -250,12 +216,13 @@ fn validate(key: &str, value: &str) -> Result<String, String> {
         Kind::U32 => v.parse::<u32>().is_ok(),
         Kind::U64 => v.parse::<u64>().is_ok(),
         Kind::F32 => v.parse::<f32>().is_ok(),
+        // NaN and infinities fail both comparisons, so they are rejected too.
+        Kind::Fraction => v.parse::<f64>().is_ok_and(|x| x > 0.0 && x <= 1.0),
         Kind::Persona => matches!(v.to_lowercase().as_str(), "off" | "lite" | "full" | "ultra"),
         Kind::Focus => matches!(v.to_lowercase().as_str(), "off" | "adhd"),
-        Kind::Summary => matches!(v, "prose" | "structured" | "auto"),
+        Kind::Mode => matches!(v.to_lowercase().as_str(), "normal" | "ultra" | "auto"),
         Kind::Lang => matches!(v.to_lowercase().as_str(), "en" | "pt-br"),
         Kind::List => !v.is_empty(),
-        Kind::Header => matches!(v.to_lowercase().as_str(), "always" | "net" | "off"),
         Kind::FlagForce => matches!(v.to_lowercase().as_str(), "off" | "env" | "full"),
     };
     if !ok {
@@ -267,7 +234,7 @@ fn validate(key: &str, value: &str) -> Result<String, String> {
     // Normalize a couple of kinds so the written form matches what the loader
     // and the rest of the codebase expect.
     let normalized = match kind {
-        Kind::Persona | Kind::Focus | Kind::Header | Kind::FlagForce => v.to_lowercase(),
+        Kind::Persona | Kind::Focus | Kind::FlagForce => v.to_lowercase(),
         Kind::Lang => {
             if v.eq_ignore_ascii_case("pt-br") {
                 "pt-BR".to_string()
@@ -311,10 +278,7 @@ fn write_ini(path: &Path, contents: &str) -> std::io::Result<()> {
 /// existing uncommented assignment in place; otherwise appends.
 fn write_set(path: &Path, key: &str, value: &str) -> std::io::Result<()> {
     let existing = read_ini(path);
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
+    let now = crate::session::unix_now();
     let header = format!(
         "# squeez config — managed by `squeez config` (last set: {key} @ {})",
         crate::session::unix_to_date(now)
@@ -365,22 +329,9 @@ fn write_reset(path: &Path, keys: &[&str]) -> std::io::Result<()> {
 }
 
 fn load_from(path: &Path) -> Config {
-    Config::from_str(&read_ini(path))
+    Config::from_ini(&read_ini(path))
 }
 
-fn json_escape(s: &str) -> String {
-    let mut out = String::with_capacity(s.len() + 2);
-    for c in s.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\t' => out.push_str("\\t"),
-            _ => out.push(c),
-        }
-    }
-    out
-}
 
 pub fn run(args: &[String]) -> i32 {
     let path = config_path();
@@ -504,9 +455,9 @@ pub fn run(args: &[String]) -> i32 {
                     let changed = value != default;
                     items.push(format!(
                         "{{\"key\":\"{}\",\"value\":\"{}\",\"default\":\"{}\",\"changed\":{}}}",
-                        json_escape(key),
-                        json_escape(&value),
-                        json_escape(&default),
+                        crate::json_util::escape_str(key),
+                        crate::json_util::escape_str(&value),
+                        crate::json_util::escape_str(&default),
                         changed
                     ));
                 }
@@ -569,7 +520,6 @@ mod tests {
         assert!(validate("max_lines", "lots").is_err());
         assert!(validate("ultra_trigger_pct", "high").is_err());
         assert!(validate("persona", "caveman").is_err());
-        assert!(validate("summary_format", "fancy").is_err());
     }
 
     #[test]
@@ -603,6 +553,39 @@ mod tests {
     }
 
     #[test]
+    fn auto_keys_are_readable_with_their_defaults() {
+        let c = Config::default();
+        assert_eq!(field_value(&c, "auto_step_up").unwrap(), "0.1");
+        assert_eq!(field_value(&c, "auto_decay").unwrap(), "0.5");
+        assert_eq!(field_value(&c, "auto_p_max").unwrap(), "0.95");
+    }
+
+    #[test]
+    fn auto_keys_accept_values_in_zero_one_and_are_written() {
+        assert_eq!(validate("auto_step_up", "0.1").unwrap(), "0.1");
+        assert_eq!(validate("auto_decay", " 1 ").unwrap(), "1");
+        assert_eq!(validate("auto_p_max", "0.95").unwrap(), "0.95");
+
+        let dir = std::env::temp_dir().join(format!("sqcfg_auto_{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&dir);
+        let path = dir.join("config.ini");
+        std::fs::write(&path, "lang = en\n").unwrap();
+        write_set(&path, "auto_step_up", &validate("auto_step_up", "0.2").unwrap()).unwrap();
+        assert!((load_from(&path).auto_step_up - 0.2).abs() < 1e-12);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn auto_keys_reject_zero_negative_above_one_and_non_numbers() {
+        for key in ["auto_step_up", "auto_decay", "auto_p_max"] {
+            for bad in ["0", "-0.1", "1.5", "NaN", "inf", "abc", ""] {
+                let err = validate(key, bad).expect_err(&format!("{key} = {bad:?} must be rejected"));
+                assert!(err.contains(key) && err.contains("(0, 1]"), "unclear message: {err}");
+            }
+        }
+    }
+
+    #[test]
     fn set_get_round_trips_and_preserves_comments() {
         let dir = std::env::temp_dir().join(format!("sqcfg_{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
@@ -630,5 +613,30 @@ mod tests {
         assert!(raw2.contains("# my comment"));
 
         let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod escape_tests {
+    use crate::json_util::{escape_str, unescape_str};
+
+    /// The old local copy dropped `\r`, `\t` and control characters, so a value
+    /// written by `squeez config set` could not be read back. The shared escape
+    /// must round-trip them and leave no raw control character in the JSON.
+    #[test]
+    fn values_with_cr_tab_and_control_chars_round_trip_as_valid_json() {
+        let s = "a\rb\tc\u{1}d\"e\\f\ng";
+        let escaped = escape_str(s);
+        assert!(
+            !escaped.chars().any(|c| (c as u32) < 0x20),
+            "raw control char left in JSON: {escaped:?}"
+        );
+        assert_eq!(unescape_str(&escaped), s);
+    }
+
+    #[test]
+    fn surrogate_pair_unescapes_to_the_astral_char() {
+        assert_eq!(unescape_str(r"😀"), "😀");
+        assert_eq!(unescape_str(r"café"), "café");
     }
 }

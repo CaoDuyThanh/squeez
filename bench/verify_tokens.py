@@ -62,7 +62,6 @@ except Exception as exc:  # local tiktoken install may lack this encoding's cach
 # not by single-pass filter — excluded from this deterministic filter check and
 # verified separately by `squeez benchmark`.
 SKIP = {
-    "context_crosscall_1.txt", "context_crosscall_2.txt", "context_crosscall_3.txt",
     "summarize_huge.txt",  # wrap-mode summarize, not filter
 }
 

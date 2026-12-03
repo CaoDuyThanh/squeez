@@ -35,7 +35,8 @@ use crate::config::Config;
 use crate::memory::Summary;
 use crate::session::home_dir;
 
-use super::{memory_file, memory_size, HostAdapter, HostCaps};
+use super::memory_file::{self, strip_squeez_block};
+use super::{memory_size, HostAdapter, HostCaps};
 
 /// The Python plugin dropped into ~/.hermes/plugins/squeez-fallback/__init__.py
 const HERMES_PLUGIN: &str = include_str!("../../plugins/hermes/__init__.py");
@@ -225,24 +226,13 @@ impl HostAdapter for HermesAdapter {
         for s in summaries {
             block.push_str(&format!("- {}\n", s.display_line()));
         }
+        block.push_str(&crate::commands::retrieve_cmd::teach_line(&crate::commands::retrieve_cmd::squeez_bin()));
         block.push_str("<!-- squeez:end -->\n");
 
         let cleaned = strip_squeez_block(&existing);
         let contents = format!("{}\n{}", block, cleaned.trim_start());
         file.commit(&contents)
     }
-}
-
-fn strip_squeez_block(s: &str) -> String {
-    if !s.contains("<!-- squeez:start -->") {
-        return s.to_string();
-    }
-    let start = s.find("<!-- squeez:start -->").unwrap_or(0);
-    let end = s
-        .find("<!-- squeez:end -->")
-        .map(|i| i + "<!-- squeez:end -->".len() + 1)
-        .unwrap_or(start);
-    format!("{}{}", &s[..start], &s[end.min(s.len())..])
 }
 
 #[cfg(test)]
@@ -294,20 +284,6 @@ mod tests {
         assert_eq!(dir, PathBuf::from("/tmp/squeez-hermes-probe"));
     }
 
-    #[test]
-    fn strip_squeez_block_inside_existing_soul_md() {
-        let s = "# SOUL\n<!-- squeez:start -->\nfoo\n<!-- squeez:end -->\n## after\n";
-        let out = strip_squeez_block(s);
-        assert!(!out.contains("<!-- squeez:start -->"));
-        assert!(out.contains("# SOUL"));
-        assert!(out.contains("## after"));
-    }
-
-    #[test]
-    fn strip_squeez_block_passthrough_when_absent() {
-        let s = "# SOUL\nnothing to strip\n";
-        assert_eq!(strip_squeez_block(s), s);
-    }
 
     #[test]
     fn name_is_hermes() {

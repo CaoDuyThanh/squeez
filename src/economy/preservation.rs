@@ -187,9 +187,7 @@ fn scan_line(line: &str, anchors: &mut Anchors) {
             continue;
         }
         // No line ref — record path/file alone
-        if has_slash {
-            anchors.file_paths.insert(tok.to_string());
-        } else if has_dot && tok.chars().any(|c| c.is_ascii_alphabetic()) {
+        if has_slash || (has_dot && tok.chars().any(|c| c.is_ascii_alphabetic())) {
             anchors.file_paths.insert(tok.to_string());
         }
     }

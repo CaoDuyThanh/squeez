@@ -1,0 +1,128 @@
+   Compiling nt v0.1.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/nt_crate)
+warning: function `unused_helper` is never used
+ --> src/lib.rs:5:4
+  |
+5 | fn unused_helper() -> i32 {
+  |    ^^^^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+warning: `nt` (lib) generated 1 warning
+warning: `nt` (lib test) generated 1 warning (1 duplicate)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+Nextest run ID 32f567ed-2473-4865-a47f-4c48cad73d58 with nextest profile: default
+Starting 10 tests across 2 binaries (1 test skipped)
+ok: 5 | fail: 5 | skipped: 1 | warnings: 1 | 0.008s
+ok: 5
+nt tests
+  add_0_0_0 0.006s
+  add_1_2_3 0.006s
+  add_neg 0.006s
+  passes 0.006s
+nt::it
+  integ_ok 0.006s
+failed: 5
+nt tests
+  add_0_0_1 0.007s
+  fails_assert_eq 0.006s
+  panics_index 0.005s
+  prints_then_fails 0.005s
+nt::it
+  integ_fail 0.006s
+error: test run failed
+FAIL [   0.005s] ( 6/10) nt tests::panics_index
+  stdout ───
+
+    running 1 test
+    test tests::panics_index ... FAILED
+
+    failures:
+
+    failures:
+        tests::panics_index
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::panics_index' (1108370) panicked at src/lib.rs:10:5:
+    index out of bounds: the len is 0 but the index is 0
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.006s] ( 7/10) nt::it integ_fail
+  stdout ───
+
+    running 1 test
+    test integ_fail ... FAILED
+
+    failures:
+
+    failures:
+        integ_fail
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'integ_fail' (1108373) panicked at tests/it.rs:10:5:
+    assertion `left == right` failed: integration sum
+      left: 5
+     right: 6
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.005s] ( 8/10) nt tests::prints_then_fails
+  stdout ───
+
+    running 1 test
+    debug line from the test
+    test tests::prints_then_fails ... FAILED
+
+    failures:
+
+    failures:
+        tests::prints_then_fails
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::prints_then_fails' (1108369) panicked at src/lib.rs:36:9:
+    assertion failed: add(1, 2) == 4
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.006s] ( 9/10) nt tests::fails_assert_eq
+  stdout ───
+
+    running 1 test
+    test tests::fails_assert_eq ... FAILED
+
+    failures:
+
+    failures:
+        tests::fails_assert_eq
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::fails_assert_eq' (1108375) panicked at src/lib.rs:24:9:
+    assertion `left == right` failed: two plus two
+      left: 4
+     right: 5
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAIL [   0.007s] (10/10) nt tests::add_0_0_1
+  stdout ───
+
+    running 1 test
+    test tests::add_0_0_1 ... FAILED
+
+    failures:
+
+    failures:
+        tests::add_0_0_1
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+  stderr ───
+
+    thread 'tests::add_0_0_1' (1108378) panicked at src/lib.rs:54:5:
+    assertion `left == right` failed
+      left: 0
+     right: 1
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

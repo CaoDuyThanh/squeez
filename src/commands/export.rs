@@ -170,10 +170,7 @@ pub fn run(args: &[String]) -> i32 {
     let summaries =
         std::fs::read_to_string(crate::session::memory_dir().join("summaries.jsonl")).unwrap_or_default();
     let stats = HandlerStats::load(&crate::session::sessions_dir());
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs() as i64)
-        .unwrap_or(0);
+    let now = crate::session::unix_now() as i64;
     let snap = snapshot(&summaries, &stats, now, days, handlers);
     // An endpoint always speaks OTLP.
     let body = if otlp || endpoint.is_some() { to_otlp(&snap) } else { to_json(&snap) };

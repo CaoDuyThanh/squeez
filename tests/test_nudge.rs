@@ -145,8 +145,7 @@ fn cmd_repeat_nudge_triggers_for_expensive_cmds_only() {
 
 #[test]
 fn nudge_thresholds_respect_config_overrides() {
-    let mut cfg = Config::default();
-    cfg.nudge_error_threshold = 2;
+    let cfg = Config { nudge_error_threshold: 2, ..Config::default() };
     let err = vec!["error: zap".to_string()];
 
     let mut ctx = SessionContext::default();

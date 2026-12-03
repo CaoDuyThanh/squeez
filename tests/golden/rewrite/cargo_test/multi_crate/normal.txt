@@ -1,0 +1,38 @@
+info: syncing channel updates for 'stable-x86_64-unknown-linux-gnu'
+info: latest update on 2026-11-12, rust version 1.100.0 (0ef1bc386 2026-11-09)
+info: downloading component 'cargo'
+info: downloading component 'clippy'
+info: downloading component 'rust-docs'
+info: downloading component 'rust-std'
+info: downloading component 'rustc'
+info: downloading component 'rustfmt'
+info: installing component 'cargo'
+info: installing component 'clippy'
+info: installing component 'rust-docs'
+info: installing component 'rust-std'
+info: installing component 'rustc'
+info: installing component 'rustfmt'
+    Updating crates.io index
+ Downloading crates ...
+downloaded: libc v0.2.183
+build: libc v0.2.183, squeez v1.50.0 (/media/thanh/data/Projects/squeez) | test [unoptimized + debuginfo] | 10.03s
+suite: unittests src/lib.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target/debug/build/squeez/81f17bc8a18646e0/out/squeez-81f17bc8a18646e0)
+ok: 14
+filter_dsl::tests
+  filters_with_no_tests_excluded_from_reports
+  find_for_command_none_when_no_match
+  find_for_command_prefers_longest_match
+  glob_match_modes
+  ignores_directives_before_any_section
+  inline_tests_pass_and_fail_reported
+  match_line_unless_guard_prevents_swallowing_errors
+  max_lines_caps_and_annotates
+  on_empty_substitutes_when_pipeline_empties_input
+  parses_replace_and_match_line_with_unless
+  parses_section_header_and_stages
+  pipeline_strips_ansi_then_filters_then_heads
+  truncate_line_at_drops_marker_and_tail
+  unknown_directive_skipped_not_fatal
+failed: 0
+filtered: 718
+finished 0.00s

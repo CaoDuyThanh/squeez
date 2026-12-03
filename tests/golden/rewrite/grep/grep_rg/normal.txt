@@ -1,0 +1,144 @@
+src/commands/wrap.rs
+  7:    fn helper_1(x: u64)
+  14:    // TODO(owner) follow up 2
+  21:    TODO: revisit this path
+  28:    TODO: revisit this path
+  35:    TODO: revisit this path
+  42:    let v = compute(6);
+  49:    TODO: revisit this path
+  56:    fn helper_8(x: u64)
+  63:    TODO: revisit this path
+  70:    TODO: revisit this path
+  77:    // TODO(owner) follow up 11
+  84:    // TODO(owner) follow up 12
+  91:    TODO: revisit this path
+  98:    fn helper_14(x: u64)
+  105:    TODO: revisit this path
+  112:    // TODO(owner) follow up 16
+  119:    TODO: revisit this path
+  126:    TODO: revisit this path
+  133:    fn helper_19(x: u64)
+  140:    TODO: revisit this path
+  147:    // TODO(owner) follow up 21
+  154:    TODO: revisit this path
+  161:    fn helper_23(x: u64)
+  168:    TODO: revisit this path
+  175:    fn helper_25(x: u64)
+  182:    let v = compute(26);
+  189:    // TODO(owner) follow up 27
+src/filter.rs
+  7:    TODO: revisit this path
+  14:    let v = compute(2);
+  21:    fn helper_3(x: u64)
+  28:    TODO: revisit this path
+  35:    fn helper_5(x: u64)
+  42:    let v = compute(6);
+  49:    TODO: revisit this path
+  56:    TODO: revisit this path
+  63:    TODO: revisit this path
+  70:    fn helper_10(x: u64)
+  77:    // TODO(owner) follow up 11
+  84:    // TODO(owner) follow up 12
+  91:    let v = compute(13);
+  98:    // TODO(owner) follow up 14
+  105:    // TODO(owner) follow up 15
+  112:    let v = compute(16);
+src/config.rs
+  7:    fn helper_1(x: u64)
+  14:    fn helper_2(x: u64)
+  21:    fn helper_3(x: u64)
+  28:    TODO: revisit this path
+  35:    let v = compute(5);
+  42:    // TODO(owner) follow up 6
+  49:    let v = compute(7);
+  56:    // TODO(owner) follow up 8
+  63:    let v = compute(9);
+  70:    TODO: revisit this path
+  77:    TODO: revisit this path
+  84:    // TODO(owner) follow up 12
+  91:    fn helper_13(x: u64)
+  98:    let v = compute(14);
+  105:    fn helper_15(x: u64)
+  112:    // TODO(owner) follow up 16
+  119:    // TODO(owner) follow up 17
+  126:    TODO: revisit this path
+  133:    TODO: revisit this path
+  140:    let v = compute(20);
+  147:    let v = compute(21);
+  154:    let v = compute(22);
+  161:    // TODO(owner) follow up 23
+  168:    // TODO(owner) follow up 24
+  175:    TODO: revisit this path
+  182:    TODO: revisit this path
+src/context/intensity.rs
+  7:    // TODO(owner) follow up 1
+  14:    TODO: revisit this path
+  21:    TODO: revisit this path
+  28:    let v = compute(4);
+  35:    // TODO(owner) follow up 5
+  42:    let v = compute(6);
+  49:    // TODO(owner) follow up 7
+  56:    let v = compute(8);
+  63:    TODO: revisit this path
+  70:    // TODO(owner) follow up 10
+  77:    let v = compute(11);
+  84:    fn helper_12(x: u64)
+  91:    TODO: revisit this path
+  98:    // TODO(owner) follow up 14
+  105:    TODO: revisit this path
+  112:    fn helper_16(x: u64)
+  119:    let v = compute(17);
+  126:    fn helper_18(x: u64)
+  133:    fn helper_19(x: u64)
+  140:    // TODO(owner) follow up 20
+  147:    // TODO(owner) follow up 21
+  154:    // TODO(owner) follow up 22
+  161:    TODO: revisit this path
+  168:    fn helper_24(x: u64)
+tests/test_intensity.rs
+  7:    // TODO(owner) follow up 1
+  14:    let v = compute(2);
+  21:    fn helper_3(x: u64)
+  28:    // TODO(owner) follow up 4
+  35:    let v = compute(5);
+  42:    // TODO(owner) follow up 6
+  49:    let v = compute(7);
+  56:    // TODO(owner) follow up 8
+  63:    fn helper_9(x: u64)
+  70:    fn helper_10(x: u64)
+  77:    TODO: revisit this path
+  84:    fn helper_12(x: u64)
+  91:    fn helper_13(x: u64)
+  98:    fn helper_14(x: u64)
+  105:    fn helper_15(x: u64)
+  112:    TODO: revisit this path
+  119:    // TODO(owner) follow up 17
+  126:    fn helper_18(x: u64)
+  133:    let v = compute(19);
+  140:    let v = compute(20);
+  147:    TODO: revisit this path
+  154:    fn helper_22(x: u64)
+  161:    // TODO(owner) follow up 23
+  168:    let v = compute(24);
+  175:    let v = compute(25);
+  182:    fn helper_26(x: u64)
+  189:    TODO: revisit this path
+  196:    // TODO(owner) follow up 28
+  203:    // TODO(owner) follow up 29
+  210:    // TODO(owner) follow up 30
+  217:    // TODO(owner) follow up 31
+  224:    // TODO(owner) follow up 32
+  231:    TODO: revisit this path
+  238:    // TODO(owner) follow up 34
+  245:    // TODO(owner) follow up 35
+docs/notes.md
+  7:    fn helper_1(x: u64)
+  14:    TODO: revisit this path
+  21:    fn helper_3(x: u64)
+  28:    // TODO(owner) follow up 4
+  35:    fn helper_5(x: u64)
+  42:    TODO: revisit this path
+  49:    let v = compute(7);
+  56:    TODO: revisit this path
+  63:    TODO: revisit this path
+  70:    TODO: revisit this path

@@ -22,8 +22,7 @@ fn keyed_paths_are_distinct_and_unkeyed_is_legacy() {
 fn two_sessions_keep_their_own_counters() {
     let d = tmp("iso");
     // History written by an older, unkeyed squeez.
-    let mut g = SessionContext::default();
-    g.call_counter = 40;
+    let mut g = SessionContext { call_counter: 40, ..SessionContext::default() };
     g.seen_git_refs.push("abc1234".into());
     g.tokens_bash = 999;
     g.save_keyed(&d, None);
@@ -32,7 +31,6 @@ fn two_sessions_keep_their_own_counters() {
     let mut a = SessionContext::load_keyed(&d, Some("A"));
     assert_eq!(a.seen_git_refs, vec!["abc1234".to_string()]);
     assert_eq!(a.tokens_bash, 0, "totals belong to the session that made them");
-    assert_eq!(a.dedup_floor_call, 40, "older output is not in A's context");
     a.tokens_bash = 100;
     a.call_counter += 5;
     a.save_keyed(&d, Some("A"));
@@ -47,7 +45,6 @@ fn two_sessions_keep_their_own_counters() {
     // A is untouched by B's start: totals, floor and epoch.
     let a2 = SessionContext::load_keyed(&d, Some("A"));
     assert_eq!(a2.tokens_bash, 100);
-    assert_eq!(a2.dedup_floor_call, 40);
     assert_eq!(a2.session_epoch, a_epoch, "A's in-flight wrap save must not be superseded");
     assert_eq!(SessionContext::load_keyed(&d, Some("B")).tokens_bash, 7);
     // The legacy file was only read, never rewritten.

@@ -28,11 +28,11 @@ fn config_lang_default_en() {
 
 #[test]
 fn config_lang_parsed() {
-    let c = Config::from_str("lang=pt\n");
+    let c = Config::from_ini("lang=pt\n");
     assert_eq!(c.lang, "pt");
-    let c2 = Config::from_str("lang = pt-BR\n");
+    let c2 = Config::from_ini("lang = pt-BR\n");
     assert_eq!(c2.lang, "pt-BR");
-    let c3 = Config::from_str("lang = en\n");
+    let c3 = Config::from_ini("lang = en\n");
     assert_eq!(c3.lang, "en");
 }
 

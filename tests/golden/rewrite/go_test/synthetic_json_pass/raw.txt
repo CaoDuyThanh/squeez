@@ -1,0 +1,7 @@
+{"Time":"2026-11-27T10:00:00.000000+07:00","Action":"start","Package":"example.com/m/strx"}
+{"Time":"2026-11-27T10:00:00.010000+07:00","Action":"output","Package":"example.com/m/strx","Output":"=== RUN   TestUpper\n"}
+{"Time":"2026-11-27T10:00:00.011000+07:00","Action":"output","Package":"example.com/m/strx","Output":"--- PASS: TestUpper (0.00s)\n"}
+{"Time":"2026-11-27T10:00:00.012000+07:00","Action":"pass","Package":"example.com/m/strx","Test":"TestUpper","Elapsed":0}
+{"Time":"2026-11-27T10:00:00.013000+07:00","Action":"output","Package":"example.com/m/strx","Output":"PASS\n"}
+{"Time":"2026-11-27T10:00:00.014000+07:00","Action":"output","Package":"example.com/m/strx","Output":"ok  \texample.com/m/strx\t0.004s\n"}
+{"Time":"2026-11-27T10:00:00.015000+07:00","Action":"pass","Package":"example.com/m/strx","Elapsed":0.004}

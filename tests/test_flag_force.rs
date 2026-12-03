@@ -1,12 +1,6 @@
-//! Integration tests for E3 flag forcing, spawning the real binary (same
-//! pattern as tests/test_wrap_integration.rs and test_success_collapse.rs)
-//! so the actual spawn_and_capture refactor and escape/fallback re-run are
-//! exercised end-to-end, not just the pure `commands::flag_force` unit logic.
-//!
-//! Tier "full" tests use a throwaway shell shim named `jest` on PATH instead
-//! of a real jest install, so these tests don't depend on Node/npm being
-//! present and can precisely control whether the injected `--json` flag is
-//! accepted or rejected.
+//! Integration tests for the formatting environment (E3), spawning the real
+//! binary. `squeez wrap` never changes the command it runs: these tests pin the
+//! env tier and assert the spawned argv through a shim on PATH.
 
 use std::process::Command;
 
@@ -28,9 +22,9 @@ fn tmp_squeez_dir(label: &str) -> std::path::PathBuf {
     dir
 }
 
-/// A directory containing an executable shell shim named `jest`, meant to be
+/// A directory containing an executable shell shim named `name`, meant to be
 /// prepended to PATH. `body` is the shim's shell script body.
-fn shim_dir(label: &str, body: &str) -> std::path::PathBuf {
+fn shim_dir(name: &str, label: &str, body: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!(
         "squeez_flag_force_shim_{}_{}",
         label,
@@ -40,7 +34,7 @@ fn shim_dir(label: &str, body: &str) -> std::path::PathBuf {
             .as_nanos()
     ));
     std::fs::create_dir_all(&dir).unwrap();
-    let shim = dir.join("jest");
+    let shim = dir.join(name);
     std::fs::write(&shim, format!("#!/bin/sh\n{}\n", body)).unwrap();
     #[cfg(unix)]
     {
@@ -59,7 +53,7 @@ fn path_with_shim(shim: &std::path::Path) -> String {
 #[test]
 fn tier_env_sets_safe_formatting_vars() {
     let dir = tmp_squeez_dir("env_on");
-    std::fs::write(dir.join("config.ini"), "net_win_min_tokens = 0\n").unwrap();
+    std::fs::write(dir.join("config.ini"), "mode = ultra\nnet_win_min_tokens = 0\n").unwrap();
 
     // Clear these from the test process's own ambient environment first --
     // some dev/agent shells (this one included) already export NO_COLOR=1/
@@ -87,7 +81,7 @@ fn tier_env_sets_safe_formatting_vars() {
 #[test]
 fn tier_off_sets_no_env_vars() {
     let dir = tmp_squeez_dir("off");
-    std::fs::write(dir.join("config.ini"), "net_win_min_tokens = 0\nflag_force = off\n").unwrap();
+    std::fs::write(dir.join("config.ini"), "mode = ultra\nnet_win_min_tokens = 0\nflag_force = off\n").unwrap();
 
     // Explicitly clear these from the test process's own ambient
     // environment before spawning -- some dev/agent shells (this one
@@ -108,109 +102,31 @@ fn tier_off_sets_no_env_vars() {
     std::fs::remove_dir_all(&dir).ok();
 }
 
-#[test]
-fn tier_full_injects_json_and_shows_forced_tag() {
-    let dir = tmp_squeez_dir("full_ok");
-    std::fs::write(dir.join("config.ini"), "net_win_min_tokens = 0\nflag_force = full\n").unwrap();
-    let shim = shim_dir(
-        "full_ok",
-        r#"if [ "$1" = "--json" ]; then echo '{"numTotalTests":1,"numFailedTests":0,"numPassedTests":1,"numPendingTests":0,"numFailedTestSuites":0,"numTotalTestSuites":1,"success":true,"testResults":[]}'; exit 0; fi
-echo "plain text output"; exit 0"#,
-    );
-
+/// The spawned command is the one the agent typed. A shim `git` records its
+/// argv: `status` must arrive alone, with no appended flag, in both modes.
+fn spawned_argv_is_unchanged(mode: &str) {
+    let dir = tmp_squeez_dir(&format!("argv_{mode}"));
+    std::fs::write(dir.join("config.ini"), format!("mode = {mode}\nnet_win_min_tokens = 0\n")).unwrap();
+    let shim = shim_dir("git", &format!("argv_{mode}"), "echo \"ARGV=[$*]\"");
     let out = Command::new(bin())
-        .args(["wrap", "jest"])
+        .args(["wrap", "git status"])
         .env("SQUEEZ_DIR", &dir)
         .env("PATH", path_with_shim(&shim))
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
-    assert_eq!(out.status.code(), Some(0));
-    assert!(stdout.contains("[forced: --json]"), "got: {}", stdout);
-    // The condensed jest_json reporter output, not the raw plain-text branch.
-    assert!(stdout.contains("ok 1 passed"), "got: {}", stdout);
-
+    assert!(stdout.contains("ARGV=[status]"), "{mode}: spawned argv changed: {stdout}");
+    assert!(!stdout.contains("porcelain"), "{mode}: a flag was appended: {stdout}");
     std::fs::remove_dir_all(&dir).ok();
     std::fs::remove_dir_all(&shim).ok();
 }
 
 #[test]
-fn tier_full_falls_back_when_flag_rejected() {
-    let dir = tmp_squeez_dir("full_reject");
-    std::fs::write(dir.join("config.ini"), "net_win_min_tokens = 0\nflag_force = full\n").unwrap();
-    let shim = shim_dir(
-        "full_reject",
-        r#"if [ "$1" = "--json" ]; then echo "error: unrecognized arguments: --json" >&2; exit 1; fi
-echo "plain jest output, 5 passed"; exit 0"#,
-    );
-
-    let out = Command::new(bin())
-        .args(["wrap", "jest"])
-        .env("SQUEEZ_DIR", &dir)
-        .env("PATH", path_with_shim(&shim))
-        .output()
-        .unwrap();
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    // The fallback re-run of the ORIGINAL command must succeed and its
-    // output must be what's shown -- not the rejected --json attempt.
-    assert_eq!(out.status.code(), Some(0));
-    assert!(stdout.contains("plain jest output"), "got: {}", stdout);
-    assert!(!stdout.contains("[forced:"), "got: {}", stdout);
-    assert!(!stdout.contains("unrecognized arguments"), "got: {}", stdout);
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&shim).ok();
+fn wrap_never_changes_the_command_in_normal() {
+    spawned_argv_is_unchanged("normal");
 }
 
 #[test]
-fn tier_full_never_injects_across_pipes() {
-    let dir = tmp_squeez_dir("full_pipe");
-    std::fs::write(dir.join("config.ini"), "net_win_min_tokens = 0\nflag_force = full\n").unwrap();
-    let shim = shim_dir(
-        "full_pipe",
-        r#"if [ "$1" = "--json" ]; then echo "SHOULD NOT SEE THIS"; exit 0; fi
-echo "line one"; echo "line two"; exit 0"#,
-    );
-
-    let out = Command::new(bin())
-        .args(["wrap", "jest | grep line"])
-        .env("SQUEEZ_DIR", &dir)
-        .env("PATH", path_with_shim(&shim))
-        .output()
-        .unwrap();
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(!stdout.contains("SHOULD NOT SEE THIS"), "got: {}", stdout);
-    assert!(!stdout.contains("[forced:"), "got: {}", stdout);
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&shim).ok();
-}
-
-#[test]
-fn tier_full_deny_list_blocks_injection() {
-    let dir = tmp_squeez_dir("full_deny");
-    std::fs::write(
-        dir.join("config.ini"),
-        "net_win_min_tokens = 0\nflag_force = full\nflag_force_deny = jest\n",
-    )
-    .unwrap();
-    let shim = shim_dir(
-        "full_deny",
-        r#"if [ "$1" = "--json" ]; then echo "SHOULD NOT SEE THIS"; exit 0; fi
-echo "plain output"; exit 0"#,
-    );
-
-    let out = Command::new(bin())
-        .args(["wrap", "jest"])
-        .env("SQUEEZ_DIR", &dir)
-        .env("PATH", path_with_shim(&shim))
-        .output()
-        .unwrap();
-    let stdout = String::from_utf8_lossy(&out.stdout);
-    assert!(!stdout.contains("SHOULD NOT SEE THIS"), "got: {}", stdout);
-    assert!(!stdout.contains("[forced:"), "got: {}", stdout);
-    assert!(stdout.contains("plain output"), "got: {}", stdout);
-
-    std::fs::remove_dir_all(&dir).ok();
-    std::fs::remove_dir_all(&shim).ok();
+fn wrap_never_changes_the_command_in_ultra() {
+    spawned_argv_is_unchanged("ultra");
 }

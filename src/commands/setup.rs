@@ -14,7 +14,6 @@ const DEFAULT_CONFIG_INI: &str = "\
 \n\
 enabled = true\n\
 # Header: always | net (only when compression nets a win) | off\n\
-show_header = net\n\
 \n\
 # Persona: off | lite | full | ultra\n\
 # full  = caveman mode (~75% token cut, drop articles, fragments OK)\n\
@@ -28,11 +27,16 @@ git_diff_max_lines = 150\n\
 docker_logs_max_lines = 100\n\
 find_max_results = 50\n\
 \n\
+# Compression level: normal (lossless, default) | ultra (lossy)\n\
+mode = normal\n\
+# Auto mode (mode = auto): per-command learned Normal/Ultra mix\n\
+# auto_step_up: P(ultra) gained per useful outcome (additive)\n\
+# auto_decay: P(ultra) multiplier per harmful outcome\n\
+# auto_p_max: ceiling on P(ultra)\n\
+auto_step_up = 0.1\n\
+auto_decay = 0.5\n\
+auto_p_max = 0.95\n\
 # Context engine\n\
-adaptive_intensity = true\n\
-context_cache_enabled = true\n\
-redundancy_cache_enabled = true\n\
-summarize_threshold_lines = 300\n\
 dedup_min = 2\n\
 read_max_lines = 300\n\
 grep_max_results = 100\n\
@@ -40,7 +44,6 @@ agent_prompt_max_tokens = 2000\n\
 \n\
 # Memory\n\
 memory_retention_days = 30\n\
-auto_compress_md = true\n\
 lang = en\n\
 \n\
 # Pato-buddy companion (XP grows with squeez net savings, 25k tokens = 1 XP)\n\
@@ -95,9 +98,9 @@ fn install_one(adapter: &dyn HostAdapter, bin_path: &std::path::Path) -> Result<
         .install(bin_path)
         .map_err(|e| format!("install: {e}"))?;
     Ok(if created {
-        format!("installed (new config.ini)")
+        "installed (new config.ini)".to_string()
     } else {
-        format!("installed (config.ini preserved)")
+        "installed (config.ini preserved)".to_string()
     })
 }
 
@@ -195,7 +198,7 @@ fn print_help() {
     println!("  SQUEEZ_HOSTS=<a,b>           Same, from the environment (build.sh honours it)");
     println!();
     println!("Supported hosts: claude-code, copilot, opencode, gemini, codex, pi, hermes");
-    println!("Extras are opt-out in config.ini: persona = off, buddy = false, auto_compress_md = false");
+    println!("Extras are opt-out in config.ini: persona = off, buddy = false");
 }
 
 #[cfg(test)]

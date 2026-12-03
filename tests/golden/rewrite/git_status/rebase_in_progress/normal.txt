@@ -1,0 +1,5 @@
+branch: feat
+rebase: in progress onto 455aa18 (branch feat)
+conflicted:
+UU a.txt
+no changes added to commit (use "git add" and/or "git commit -a")

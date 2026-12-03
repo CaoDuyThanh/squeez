@@ -62,14 +62,14 @@ fn opencode_migrate_moves_the_legacy_store_out_of_the_config_tree() {
         std::env::set_var("XDG_STATE_HOME", &state);
         let legacy = home.join("opencode").join("squeez");
         std::fs::create_dir_all(&legacy).unwrap();
-        std::fs::write(legacy.join("config.ini"), "auto_compress_md = false\n").unwrap();
+        std::fs::write(legacy.join("config.ini"), "persona = off\n").unwrap();
         OpenCodeAdapter.migrate_data_dir();
         let d = OpenCodeAdapter.data_dir();
         std::env::remove_var("XDG_STATE_HOME");
         assert!(!legacy.exists());
         assert_eq!(
             std::fs::read_to_string(d.join("config.ini")).unwrap(),
-            "auto_compress_md = false\n"
+            "persona = off\n"
         );
     });
 }

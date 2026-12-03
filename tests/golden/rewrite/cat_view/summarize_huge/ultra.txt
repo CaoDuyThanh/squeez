@@ -1,0 +1,43 @@
+2026-04-07T12:00:00 INFO worker[0] processing job batch step=0
+2026-04-07T12:00:01 INFO worker[1] processing job batch step=1
+2026-04-07T12:00:02 INFO worker[2] processing job batch step=2
+2026-04-07T12:00:03 INFO worker[3] processing job batch step=3
+2026-04-07T12:00:04 INFO worker[4] processing job batch step=4
+2026-04-07T12:00:05 INFO worker[5] processing job batch step=5
+2026-04-07T12:00:06 INFO worker[6] processing job batch step=6
+2026-04-07T12:00:07 INFO worker[7] processing job batch step=7
+2026-04-07T12:00:08 INFO worker[8] processing job batch step=8
+2026-04-07T12:00:09 INFO worker[9] processing job batch step=9
+2026-04-07T12:00:10 INFO worker[10] processing job batch step=0
+2026-04-07T12:00:11 INFO worker[11] processing job batch step=1
+2026-04-07T12:00:12 INFO worker[12] processing job batch step=2
+2026-04-07T12:00:13 INFO worker[13] processing job batch step=3
+2026-04-07T12:00:14 INFO worker[14] processing job batch step=4
+2026-04-07T12:00:15 INFO worker[15] processing job batch step=5
+2026-04-07T12:00:16 INFO worker[16] processing job batch step=6
+2026-04-07T12:00:17 INFO worker[17] processing job batch step=7
+2026-04-07T12:00:18 INFO worker[18] processing job batch step=8
+2026-04-07T12:00:19 INFO worker[19] processing job batch step=9
+2026-04-07T12:00:20 INFO worker[20] processing job batch step=0
+2026-04-07T12:00:21 INFO worker[21] processing job batch step=1
+2026-04-07T12:00:22 INFO worker[22] processing job batch step=2
+2026-04-07T12:00:23 INFO worker[23] processing job batch step=3
+2026-04-07T12:00:24 INFO worker[24] processing job batch step=4
+2026-04-07T12:00:25 INFO worker[25] processing job batch step=5
+2026-04-07T12:00:26 INFO worker[26] processing job batch step=6
+2026-04-07T12:00:27 INFO worker[27] processing job batch step=7
+2026-04-07T12:00:28 INFO worker[28] processing job batch step=8
+2026-04-07T12:00:29 INFO worker[29] processing job batch step=9
+── outline: 0 entries in lines 31–4993 of 5003 ──
+(no headings or signatures found)
+── last 10 of 5003 lines ──
+2026-04-07T12:00:13 INFO worker[4993] processing job batch step=3
+2026-04-07T12:00:14 INFO worker[4994] processing job batch step=4
+2026-04-07T12:00:15 INFO worker[4995] processing job batch step=5
+2026-04-07T12:00:16 INFO worker[4996] processing job batch step=6
+2026-04-07T12:00:17 INFO worker[4997] processing job batch step=7
+2026-04-07T12:00:18 INFO worker[4998] processing job batch step=8
+2026-04-07T12:00:19 INFO worker[4999] processing job batch step=9
+error: connection refused on tcp://10.0.0.1:5432
+error: timeout exceeded waiting for replica sync
+FAILED: integration test suite (3 of 248)

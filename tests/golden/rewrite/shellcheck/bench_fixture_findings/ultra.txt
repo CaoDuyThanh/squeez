@@ -1,0 +1,3 @@
+findings: 8 in 1 file
+SC2086 x8  deploy.sh:7, deploy.sh:14, deploy.sh:21, deploy.sh:28, deploy.sh:35, +3 more
+  Double quote to prevent globbing and word splitting.

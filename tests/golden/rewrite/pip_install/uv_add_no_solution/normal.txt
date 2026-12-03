@@ -1,0 +1,7 @@
+  × No solution found when resolving dependencies for split (markers:
+  │ python_full_version >= '3.10'):
+  ╰─▶ Because squeez-no-such-package-xyzzy was not found in the package
+      registry and your project depends on squeez-no-such-package-xyzzy, we
+      can conclude that your project's requirements are unsatisfiable.
+  help: If you want to add the package regardless of the failed resolution,
+        provide the `--frozen` flag to skip locking and syncing.

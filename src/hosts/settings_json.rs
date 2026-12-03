@@ -306,12 +306,11 @@ fn upgrade_hook_spec(hooks_root: &mut JsonValue, spec: &HookSpec) -> Option<Stri
         }
     }
     let arr = hooks_root.ensure_arr(spec.event);
-    let Some(entry) = arr.iter_mut().find(|m| entry_cmd_any(m, &matches)) else {
+    let Some(entry) = arr.iter_mut().find(|m| entry_cmd_any(m, matches)) else {
         arr.push(spec.to_entry());
         return None;
     };
-    let hooks = entry.get_mut("hooks").and_then(|h| h.as_arr_mut());
-    let Some(hooks) = hooks else { return None };
+    let hooks = entry.get_mut("hooks").and_then(|h| h.as_arr_mut())?;
     let mut only_ours = true;
     for hook in hooks.iter_mut() {
         if !matches(hook.get_str("command")) {
@@ -328,14 +327,6 @@ fn upgrade_hook_spec(hooks_root: &mut JsonValue, spec: &HookSpec) -> Option<Stri
     None
 }
 
-/// Append `entry` under `event` unless a buddy hook is already there.
-pub fn ensure_buddy_hook(hooks_root: &mut JsonValue, event: &str, entry: JsonValue) {
-    let arr = hooks_root.ensure_arr(event);
-    if !has_buddy(arr) {
-        arr.push(entry);
-    }
-}
-
 /// Drop every entry under `event` whose commands match `pred`, removing the
 /// event key entirely once it is empty.
 pub fn strip_entries(root: &mut JsonValue, event: &str, pred: impl Fn(&str) -> bool + Copy) {
@@ -343,6 +334,39 @@ pub fn strip_entries(root: &mut JsonValue, event: &str, pred: impl Fn(&str) -> b
         return;
     };
     arr.retain(|m| !(m.is_obj() && entry_cmd_any(m, pred)));
+    if arr.is_empty() {
+        root.remove(event);
+    }
+}
+
+/// Remove only the individual hooks of `event` whose command matches `pred`.
+///
+/// Unlike [`strip_entries`], a matcher group that also carries a foreign hook
+/// keeps that hook: the group is dropped only once it is emptied by this call,
+/// and the event key only when no group is left. This is the same per-hook
+/// rule the upgrade path follows, so a user's hook sharing a group survives.
+pub fn strip_hook_commands(root: &mut JsonValue, event: &str, pred: impl Fn(&str) -> bool) {
+    let Some(arr) = root.get_mut(event).and_then(|v| v.as_arr_mut()) else {
+        return;
+    };
+    let mut emptied = Vec::with_capacity(arr.len());
+    for group in arr.iter_mut() {
+        let now_empty = match group.get_mut("hooks").and_then(|h| h.as_arr_mut()) {
+            Some(hooks) => {
+                let before = hooks.len();
+                hooks.retain(|h| !pred(h.get_str("command")));
+                before > 0 && hooks.is_empty()
+            }
+            None => false,
+        };
+        emptied.push(now_empty);
+    }
+    let mut group_no = 0;
+    arr.retain(|_| {
+        let keep = !emptied[group_no];
+        group_no += 1;
+        keep
+    });
     if arr.is_empty() {
         root.remove(event);
     }

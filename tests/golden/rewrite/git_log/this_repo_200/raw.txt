@@ -1,0 +1,2807 @@
+commit ca6fb395a87120930cc93e26d9f4f75ed0d1e1b4
+Author: Thanh Cao <thanh.cao@zmp.vn>
+Date:   Fri Nov 27 10:35:34 2026 +0700
+
+    fix(retrieve): absolute CLI path in the teach line; teach line whenever squeez is on
+    
+    The teaching line embeds the absolute squeez binary path for the Bash
+    retrieve fallback, so it works without PATH. stash-search stays bare to keep
+    the line at ~45 tokens.
+    
+    doctor's retrieval check passes when either route works: the MCP tool
+    registration, or the executable absolute CLI path. It warns only when both
+    fail.
+    
+    The instruction block is written whenever squeez is enabled, even with
+    persona and focus off, so a compressed output's key is always explained.
+    
+    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+    Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+commit 44ad470bd68add668184cf91c1f0c1fb04a04e14
+Author: Thanh Cao <thanh.cao@zmp.vn>
+Date:   Fri Nov 27 10:31:15 2026 +0700
+
+    feat(wrap): one-line header; raw output when not compressed
+    
+    The header is now one line: '# squeez [cmd] IN→OUT tok (N lines)', with
+    '| squeez_retrieve key="K"' appended iff the original was stashed. The
+    separate stash marker line and the adaptive/elapsed/anchors tags are gone;
+    budget, agent, enterprise and forced-flag notices print on their own lines.
+    
+    A header is printed only when compressed output ships. A gated, refused,
+    degenerate, unchanged or bypassed call prints the raw output byte-for-byte.
+    
+    Stashing follows what was lost: lossy output (anything beyond the ANSI/
+    progress strip and repeat collapse) is always stashed while retrieval is on;
+    lossless output never is. The size and anchor-score gates are removed.
+    
+    show_header and retrieve_min_lines are retired; an old config.ini still loads.
+    
+    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+    Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+commit 294813fd1d6f0646afb4ea02b13f51f24990b818
+Author: Thanh Cao <thanh.cao@zmp.vn>
+Date:   Fri Nov 27 10:20:39 2026 +0700
+
+    feat(retrieve): CLI fallback for squeez_retrieve and a one-line teach
+    
+    squeez retrieve <key> [--start N --count M] and squeez stash-search <words>
+    expose the MCP tools' logic on the Bash side. Both MCP and CLI now call the
+    same functions in context::retrieve (fetch_credited, slice_lines,
+    format_hits), so retrieval credits the origin handler once on either path.
+    
+    Retrieval commands are on the bypass check, so the Bash hook and squeez wrap
+    return the stored original verbatim. Every host instruction block gains one
+    teaching line (~33 tokens) naming the MCP tool and the CLI fallback.
+    
+    squeez doctor reports whether retrieval is reachable (MCP registered, squeez
+    on PATH) as a warning, never a failure.
+    
+    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+    Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+commit 4927403525f1a018c76702122e04a3ed390b1ce5
+Author: Thanh Cao <thanh.cao@zmp.vn>
+Date:   Fri Nov 27 10:12:27 2026 +0700
+
+    refactor(compress-md): remove automatic session-start markdown compression
+    
+    init no longer compresses CLAUDE.md / AGENTS.md / copilot instructions at
+    session start. The auto_compress_md config key, its calibration profile
+    entries and the run_all_quietly / is_git_tracked helpers are removed; a
+    retired key in an existing config.ini is ignored.
+    
+    The cat-of-markdown viewer path in fs.rs was gated by the same key and is
+    now always on (its default). The manual 'squeez compress-md' command is
+    unchanged.
+    
+    Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+    Signed-off-by: Thanh Cao <thanh.cao@zmp.vn>
+
+commit a7e0ab26d1f7abd2997f540b0ea70aab870545ae
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Tue Nov 24 20:17:41 2026 +0000
+
+    docs: update changelog and benchmarks for v1.50.0
+
+commit 12a3816a6cdf6a4fcac7f8ef7f5062dfd90112bb
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Tue Nov 24 19:05:38 2026 +0000
+
+    docs: update changelog and benchmarks for v1.50.0
+
+commit eed2ca4f2c33e84de03bcff41a657819387caf6f
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Nov 23 18:01:23 2026 +0000
+
+    chore(release): bump version to 1.50.0 [squeez-release-bot]
+
+commit 670f2167806740db1403f326a742e9d2d0906a48
+Merge: f2c6184 c6e56a9
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 15:00:41 2026 -0300
+
+    Merge pull request #296 from claudioemmanuel/feat/innovation-roadmap
+    
+    feat: reliability, compression, budget and visibility roadmap (14 changes)
+
+commit c6e56a974c9a29d94015a69a9ae24e23ca18c963
+Merge: d444a7a f2c6184
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:37:54 2026 -0300
+
+    Merge branch 'main' into feat/innovation-roadmap
+
+commit d444a7a11471e4b22312bfdd5e13e06c9c81bb63
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:35:05 2026 -0300
+
+    docs: renew the README and update the repo guide for the new features
+    
+    The README was 791 lines and opened with three releases of changelog.
+    It now opens with what squeez does and the receipt that proves it, puts
+    install and host support in one place, groups features by what they do
+    for the user (compress, never lose, watch the budget, show the result),
+    documents the new commands and config keys, and keeps the generated
+    benchmark block untouched. Release history lives in CHANGELOG.md, which
+    release-please maintains from commit messages. 298 lines.
+    
+    CLAUDE.md: per-session context files replace the 'unlocked global
+    context.json' note; new modules (canary, read_diff, origins ledger,
+    image diet, receipt/export/gateway-sim, discover --suggest, filter packs,
+    budget advisor) are listed; build.sh honours SQUEEZ_HOSTS.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 460702c6d2e2bc28e13ac37f228c19404c4b977f
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:32:04 2026 -0300
+
+    feat(gateway-sim): measure what an API-level gateway would add, read-only
+    
+    A gateway between the host and the model API would see every tool result
+    whatever the host, but brings credentials, provider terms and the prompt
+    cache into play. Before building one, squeez gateway-sim measures it: it
+    replays Claude Code transcripts (this project's, last --days 7, or given
+    paths), takes each tool result as the model saw it, and reports per tool
+    how many results the hooks already compressed and how many more tokens
+    squeez's pipeline would remove at the gateway (filter::compress for text,
+    the screenshot-diet rule for images). Nothing is written. On this branch's
+    own session: 284 results, 126,534 tokens seen, 14% hooked, a gateway
+    would remove ~6% more.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit a0f32659e3873ec4f1f5aa55605804c0f505852e
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:28:00 2026 -0300
+
+    feat(wrap): signal AI_AGENT to wrapped commands
+    
+    squeez re-parses 13+ tool families after the fact because the tools write
+    for a human terminal. An AI_AGENT / AGENT convention is already forming
+    (agents.md AGENT proposal, agenthint, DuckDB's CLI agent mode). squeez wrap
+    now sets AI_AGENT for the commands it runs when nothing has: forwarding
+    AGENT, claude-code under CLAUDECODE, squeez otherwise; never overriding an
+    existing value and off with flag_force = off. Every tool that adopts the
+    convention then emits agent-friendly output under squeez unchanged.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit c5366fb6def5d1f18e753a076b13339a4c25df9c
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:23:39 2026 -0300
+
+    feat(memory): session-start memory scoped to the repo, across hosts
+    
+    The session banner showed the last three sessions wherever they ran: a
+    session opened in one repository was greeted with another repository's
+    pending errors (observed: band-graph ECONNREFUSED shown in squeez), and
+    work done in another host never appeared. Prior sessions are now chosen
+    by the host's cwd: the newest that ran in the same directory, read from
+    this host's summaries and every other installed host's, the latter
+    labelled '(<date> via <host>)'. Next steps that look like secrets are
+    dropped. With no cwd known the banner is unchanged.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 6cd3a4bfccb05c47f5c2ffb5f85a4168f801235d
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:19:02 2026 -0300
+
+    feat(export): content-free team metrics as JSON or OTLP
+    
+    Everything squeez measures stayed on each developer's machine, so whoever
+    pays for the team's tokens saw none of it. squeez export writes sessions,
+    tokens avoided and per-program calls, tokens in/out and retrieves as JSON
+    or an OTLP/JSON ExportMetricsServiceRequest, to stdout, --out FILE, or an
+    OTLP/HTTP collector (--endpoint http://host:port/v1/metrics; plain HTTP,
+    TLS left to a local collector). Sources are summaries.jsonl totals and
+    handler_stats.json only; no command text, path, output or prompt is read.
+    Program names are exported as base names (a script run by absolute path
+    would otherwise carry the home directory) and --no-handlers drops them.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit ed6982503b3ce8192604d01069052a9fd2fe13a0
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:14:02 2026 -0300
+
+    feat(budget): advise before an expensive command in a nearly full window
+    
+    squeez knew how full the window is (measured from the transcript) and what
+    each program has cost per call (handler stats), and only used them after
+    the fact. When more than budget_advice_pct of the window is used (default
+    0.7, 0 disables) and the program about to run has averaged at least
+    budget_advice_min_tokens per call (default 1500) over 3+ calls, the Bash
+    PreToolUse hook attaches one additionalContext advisory naming both
+    numbers and how to narrow the call, once per program per session. The
+    call itself runs unchanged.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit e5ff247724849af973de8bba4f6d32823692ccca
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:09:06 2026 -0300
+
+    feat(filters): installable filter-DSL packs with a test gate
+    
+    The shipped pack covers 41 commands and every other one waited on the
+    maintainer. squeez filters add <dir|file.ini|git-url> installs a pack of
+    DSL .ini files into <squeez dir>/filters.d/<pack>/, a layer above the
+    shipped pack and below the user's and project's own rules; filters list
+    and filters remove manage them. A pack installs only if every rule has a
+    test_input/test_expect pair and every test passes, the gate the shipped
+    pack meets in CI; nothing is written on refusal.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit cbee82ae5cf475b55bd29f0ddc53fdf31d1b3425
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 14:03:58 2026 -0300
+
+    feat(discover): suggest a filter-DSL rule from a weak command's output
+    
+    discover named the commands squeez compresses poorly and left the rule to
+    be written by hand. discover --suggest "<cmd>" reads that command's real
+    output: stashed blobs its handler produced (blobs/origins.tsv) and/or
+    stdin. Lines sharing their first two words (digits masked) three or more
+    times are noise; each group becomes strip_lines_containing on the text its
+    lines share, rejected if any error-looking line in the samples contains
+    it. The rule carries its own test fixture, is measured on the samples
+    through the DSL engine, and is appended to the user's filters.ini only
+    with --apply (never over an existing rule of that name). Synthetic noisy
+    build: -15% before, -96% after, both error lines kept.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit fd924e0846cf06617d52fd8bc59ab38b601b69d3
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:59:34 2026 -0300
+
+    feat(read): send a hunk, not the file, when a re-read changed little
+    
+    An agent edits three lines of a long file and Reads it again, paying for the
+    whole file a second time while the first read is still in its context. Full
+    reads of 40+ lines now keep a snapshot (stash id) per path. A later full
+    read of the same path, while that earlier read is above the dedup floor,
+    is sent as 'unchanged since Read #N except the hunk below' with one
+    unified hunk and the current file one squeez_retrieve away, when the
+    changed region is at most 30% of the file and the note is a net win.
+    Partial reads, prior sessions and pre-compaction reads are never diffed.
+    read_diff_enabled = false turns it off. 300-line file, one line edited:
+    the re-read is 331 characters.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 2aa8931ff3d4453f1182cf89df7398b34854a1b6
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:54:23 2026 -0300
+
+    feat(retrieve): learn from squeez_retrieve which handlers cut too much
+    
+    A retrieve is the one signal that compression dropped something the model
+    needed, and it fed nothing back. Each stash now records the handler that
+    produced it (blobs/origins.tsv); the first squeez_retrieve of an id credits
+    that handler (paging through one output counts once) in handler_stats,
+    which gains a retrieves column and an 'originals retrieved' line. Once a
+    handler has 5 calls and a retrieve rate of at least retrieve_soften_rate
+    (default 0.2, 0 disables), wrap compresses its output one intensity level
+    lighter (Ultra -> Full -> Lite).
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit fab332abdbd80de32377f8bb0a98e1ee7ab94889
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:49:27 2026 -0300
+
+    style(receipt): use is_multiple_of for digit grouping
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 316b0b64ef25426cfc3c3848879d0f7eb2411494
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:49:20 2026 -0300
+
+    feat(images): downscale oversized screenshots in MCP results
+    
+    Image tokens scale with pixel area (about w*h/750), not bytes, and full-size
+    screenshots dominated the cost of the audited browser session. Images in
+    MCP tool results whose long edge exceeds image_max_edge (default 1024,
+    0 disables) are resized with the platform tool, sips on macOS or
+    ImageMagick elsewhere, so no crate is added. Claude Code passes MCP output
+    through without schema validation, so the same content-block array goes
+    back with the smaller image and a note naming the saved full-size file
+    under <squeez dir>/images. Built-in tools keep their fixed output schema
+    and are not touched. No resizer, an unknown format or any failure leaves
+    the result as it was. 1920x1080 -> 1024x576: ~2764 -> ~786 image tokens.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 52643cffd8f82d4e2d957c4e2e0a5b4db27ddb0b
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:44:13 2026 -0300
+
+    feat(receipt): squeez receipt prices what squeez saved
+    
+    Users saw a reduction per call and never the total. squeez receipt sums
+    the per-session tokens_saved already written to summaries.jsonl, plus a
+    live session that has no summary yet, over --days (default 7), and prices
+    it at the input rate of the model the session ran on: the latest
+    main-thread model id is now read from the transcript and persisted as
+    last_model (--model overrides; default claude-opus-5-5). It also reports
+    the total as context windows of the measured size. Every figure says what
+    it is: tokens are the chars/4 estimate and the dollar figure is a floor,
+    since each avoided token is priced once at the base input rate. --format
+    md renders a shareable table.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit bcdaf27904ce2b29dbbbe4b3afdc89443915826b
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:38:23 2026 -0300
+
+    feat(setup): limit host registration with --host=a,b or SQUEEZ_HOSTS
+    
+    build.sh runs squeez setup, which registered every detected host on each
+    rebuild, so a single-host user had to undo copilot/opencode/gemini/codex
+    every time. --host now takes a comma list (also --hosts=), SQUEEZ_HOSTS
+    does the same from the environment and build.sh inherits it. Unknown
+    hosts abort before anything is installed and the list of available hosts
+    is derived from the registry. Unset keeps today's behaviour.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit b7b60fe8d513db1bf569fd1551ec5ad94ad88777
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:35:22 2026 -0300
+
+    feat(context): per-session context files for concurrent sessions
+    
+    One global context.json was shared by every concurrent session: a second
+    session starting reset the first one's totals, raised its dedup floor and
+    bumped the epoch its in-flight wrap compares before saving, so that write
+    was dropped. When Claude Code tells us the session id (hook payloads,
+    init --stdin, wrap --session, SQUEEZ_SESSION in the compact and
+    session-start scripts), state lives in sessions/ctx/<id>.json with its own
+    lock. A new session inherits the newest history and starts a fresh session
+    on top of it. Without an id nothing changes. Files untouched for 7 days are
+    pruned at init; the status line and MCP server read the newest file.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 7c1f62ecbed6282089f8bc214a3f2f617789ad64
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Nov 23 13:29:36 2026 -0300
+
+    feat(hooks): host-contract canary for Claude Code hook payloads
+    
+    A host update that renames a hook field (tool_result -> tool_response,
+    July 2026) left squeez failing open in silence for three days. Each
+    Claude Code tool hook now checks the fields it reads; a missing one
+    queues a [squeez: host payload changed ...] warning once per session,
+    appends to sessions/host_mismatch.log, and squeez doctor reports it.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit f2c6184279d071e754ca2f51f72e484fe9ba24df
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Nov 13 18:03:27 2026 +0000
+
+    docs: update changelog and benchmarks for v1.49.3
+
+commit 7c08735aab598852a5bcb681877eb5dc6c02f652
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Nov 13 17:50:17 2026 +0000
+
+    chore(release): bump version to 1.49.3 [squeez-release-bot]
+
+commit 01cbfb64b37bfb57e0684e9c21f84499f48d1038
+Merge: c40e510 6f710cf
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Nov 13 14:49:57 2026 -0300
+
+    Merge pull request #294 from claudioemmanuel/perf/hooks-in-rust
+    
+    perf(hooks): run every hook in-process, no Python anywhere
+
+commit 6f710cf8c0c36cc093feba6543f2788acfc7c816
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Nov 13 14:24:56 2026 -0300
+
+    perf(hooks): run every hook in-process, no Python anywhere
+    
+    Every hook script embedded Python for JSON glue: an interpreter probe,
+    one or two Python runs and up to three more squeez processes per event.
+    The logic now lives in `squeez hook <event>` (src/commands/hook/) and
+    the scripts only find the binary.
+    
+    Measured, median of 15, same binary:
+      Claude pretooluse        42 ->  5.5ms   posttooluse  66 -> 6ms
+      statusline               54 ->  5.0ms   subagent-stop 63 -> 5.4ms
+      copilot pre/post      44/64 -> 4.7/5.4ms
+      codex pre/post        43/46 -> 4.9/5.8ms
+      gemini before-tool       44 ->  4.8ms   session-start 85 -> 53ms
+    
+    Each host's rules are ported exactly (Copilot, Codex and Gemini differ
+    in tool keys, input keys, bypass marker and output shape). A
+    differential run of the old scripts against the new ones over 116
+    payloads, comparing parsed stdout and every state file under HOME,
+    differs only where the Python crashed (exit 1, no output) and the port
+    exits 0 with the same empty output. One intended change: Copilot's
+    PostToolUse now measures unknown response shapes (WebFetch, MCP) like
+    Claude Code's does, instead of counting them as 0.
+    
+    Also:
+    - json_util: to_compact; decode 😀 surrogate pairs to one
+      char instead of two U+FFFD.
+    - compress_prompt::compress extracted for in-process use.
+    - doctor: drop the interpreter check; no hook needs one.
+    - host script tests run against the real binary, not an `exit 0` stub,
+      and `no_hook_script_runs_python` keeps it that way.
+    - README/CLAUDE.md/package descriptions: say why squeez is a safe
+      default hook (reversible, refuses net-loss, fails open, cheap).
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit aae54f08bb55bcfde317597dc80eb2691a7bf42d
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Nov 13 14:24:56 2026 -0300
+
+    perf: keep the hot path linear and detect command exit sooner
+    
+    - truncation::apply_relevant scored every line inside the sort
+      comparator (re-lowercasing it O(n log n) times). Score once, then
+      select the top N with select_nth_unstable: 100k lines 1.96s -> 61ms.
+    - shingle_minhash streams a bottom-k instead of collecting, sorting and
+      deduping every shingle hash; FNV is folded in place. ~2.3x faster and
+      bit-identical (sketches are persisted in context.json; a reference
+      test pins it).
+    - wrap polled for child exit every 50ms. Back off from 1ms, capped at
+      10ms: `wrap 'ls -la'` 79ms -> 21ms, benchmark avg latency 3.9 -> 1.2ms.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit c40e510f200d620f499fd70532e1ff48eb9f7f7c
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Oct 30 21:09:49 2026 +0000
+
+    docs: update changelog and benchmarks for v1.49.2
+
+commit a8f5f0fabed99822e73f939d377322ea1c232629
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Oct 30 21:07:04 2026 +0000
+
+    chore(release): bump version to 1.49.2 [squeez-release-bot]
+
+commit 888efb3400ef27b7f5fa2492c9f73154ad017b59
+Merge: 4446cf8 eaa83bc
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Oct 30 18:06:42 2026 -0300
+
+    Merge pull request #293 from claudioemmanuel/fix/hermes-session-savings-292
+    
+    fix(hermes): count output-hook savings in the session summary
+
+commit eaa83bc999cfee5f8095d2ee26c9edc5a050bf7f
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Oct 30 21:02:31 2026 +0000
+
+    fix(hermes): count output-hook savings in the session summary
+    
+    The Hermes plugin compresses output with `squeez filter`, a pure
+    stdin -> stdout pipe that writes nothing to the session ledger, and it
+    never ran `squeez init`, so no Hermes session existed to write to.
+    squeez_session_summary showed no savings for Hermes however much it
+    compressed.
+    
+    - Add `squeez track-filter <cmd> <emitted_chars>` (original output on
+      stdin). It logs a bash event through the same record_bash_event that
+      `squeez wrap` uses, with the same token estimator, so tokens_saved,
+      total_tokens and the JSONL log match what wrap would record.
+    - The plugin calls it after deciding what to emit: the emitted length
+      when it compressed, the original length when it left output as is.
+    - The plugin registers on_session_start and runs
+      `squeez init --host=hermes --session-id=<id> --cwd=<cwd>`, opening
+      the session and finalizing the previous one into memory.
+    
+    Both calls fail open: a missing binary or an error only loses the stat.
+    
+    Fixes #292
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 4446cf8913c5c749709cc0908123a832b1370fd7
+Merge: 9b4e97b 94f06e4
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:59:12 2026 -0300
+
+    Merge pull request #290 from claudioemmanuel/docs/readme-refresh
+    
+    docs(readme): refresh what's new, counts and tables for v1.49
+
+commit 9b4e97bf6af6e50d01386b4eec2955ccf04f0d8f
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Oct 28 21:58:16 2026 +0000
+
+    docs: update changelog and benchmarks for v1.49.1
+
+commit e269510b8adaa4f304ce99ada28bdfd29269f357
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Oct 28 21:57:05 2026 +0000
+
+    docs: update changelog and benchmarks for v1.49.0
+
+commit 94f06e404d5249afeb765871c3f02d309f324fd7
+Merge: 9dfc53f 38f5e17
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:56:26 2026 -0300
+
+    Merge remote-tracking branch 'origin/main' into docs/readme-refresh
+
+commit 9dfc53f23f218c2a6fa59d6fc1a5dea4e6ebad18
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:56:26 2026 -0300
+
+    docs(readme): name the release range the fixes shipped in
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 38f5e17b77c2cefb87b21dfef80a138eafbc6486
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Oct 28 21:55:51 2026 +0000
+
+    chore(release): bump version to 1.49.1 [squeez-release-bot]
+
+commit ec90ee2c98c9f1bf266b2d0262a17ca27c17af8f
+Merge: 0e67ff2 d4c7132
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:55:08 2026 -0300
+
+    Merge pull request #288 from claudioemmanuel/fix/handler-stats-naming-285
+    
+    fix(stats): key handler stats by the program run and evict instead of dropping
+
+commit 0e67ff2b19d32ea0e924c8062771474a94c0eb0e
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Oct 28 21:52:56 2026 +0000
+
+    chore(release): bump version to 1.49.0 [squeez-release-bot]
+
+commit 272b7f789016e54dc1194e4dfb453c443f09a2a8
+Merge: b6100af c5a68c1
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:52:23 2026 -0300
+
+    Merge pull request #289 from claudioemmanuel/feat/host-session-id-286
+    
+    feat(init): record the host session id and cwd on each squeez session
+
+commit b6100af075f312e85e70990a28d492cdfe6767eb
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Oct 28 21:50:45 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.25
+
+commit c5a68c11e1965601eb9a4b5b50d1419a608f0e3e
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:48:29 2026 -0300
+
+    test(init): give the #284 fixture session the host fields
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 5ad4412338cde021957cb2de2598dc23ec2c3f28
+Merge: 6a31afc 8f370d8
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:46:53 2026 -0300
+
+    Merge remote-tracking branch 'origin/main' into feat/host-session-id-286
+
+commit 8f370d8fb898e45e48ebbad54e00ac91e6731209
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Oct 28 21:46:17 2026 +0000
+
+    chore(release): bump version to 1.48.25 [squeez-release-bot]
+
+commit 9109545bb4f05bffc3c32787a60b1f93d658b927
+Merge: 90526fe 61bbb5b
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:46:06 2026 -0300
+
+    Merge pull request #287 from claudioemmanuel/fix/finalize-session-window-284
+    
+    fix(init): count only the session's own events in its summary
+
+commit cdbcade2a5baf3c1ab11f48c9787359d87049f7b
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:44:57 2026 -0300
+
+    docs(readme): refresh what's new, counts and tables for v1.49
+    
+    The What's new section stopped at v1.46.0 while the project is at
+    v1.48.x; the MCP tool count read 17 in two places and eighteen in a
+    third; the coverage table said 'all 5' hosts of seven; the benchmark,
+    test and fixture counts (19 scenarios, 356 tests, 14 fixtures) were
+    several releases old; the handler table lacked ruff, http, go test,
+    the viewer commands and the shipped filter pack; Hermes was described
+    as auto-discovered and command-wrapping after #277 moved it to the
+    output hook.
+    
+    Adds entries for v1.47-v1.48 and v1.49.0 (#284, #285, #286, #275),
+    the missing config keys and per-host config paths, and the doctor /
+    discover / filter-test / prune commands.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 90526fe8a5ff5257868957d4c9770b018ddbbd10
+Merge: 8b009d0 e8defef
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:38:52 2026 -0300
+
+    Merge pull request #277 from V-Sekai-fire/dev/hermes-output-hook-squash
+    
+    fix: Compress Hermes terminal output in the output hook
+
+commit 6a31afcfae0e99698690afbdc2acda9002e8c7f9
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:38:34 2026 -0300
+
+    feat(init): record the host session id and cwd on each squeez session
+    
+    A squeez session could not be tied back to the agent session that
+    started it: current.json and each summary carried only a start time,
+    and the hourly event log is shared by every session of the hour.
+    
+    squeez init now takes --session-id=<id> and --cwd=<dir>, or --stdin to
+    read both from the host's session-start payload. They are stored in
+    current.json, copied into the summary on finalize, and the id is added
+    to the git_snapshot event that opens the session in the shared log.
+    All fields are optional and written only when known.
+    
+    Claude Code: session-start.sh captures the SessionStart payload once
+    and hands it to both compact-summary and init --stdin.
+    OpenCode: the plugin passes the sessionID it already has.
+    
+    Closes #286
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 61bbb5bc03a01713769c7eca92cb5bf60023b3c6
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:30:52 2026 -0300
+
+    test(memory): place fixture events inside the finalized session's window
+    
+    The structured-memory fixtures carried a fixed ts from March 2026 while
+    the session they belong to starts an hour ago; finalize now skips
+    events older than start_ts (#284), so the fixtures are moved into it.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit d4c7132a5214b4ab426fa4d61e927f14ef1598fe
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:28:08 2026 -0300
+
+    fix(stats): key handler stats by the program run and evict instead of dropping
+    
+    handler_stats named each command by its first word, so cd, export,
+    VAR=1 and subshell openers each took a slot, and once the 64-slot table
+    was full every new name was dropped for good (on one install within
+    weeks). squeez discover then under-reported everything added later.
+    
+    Name the entry by the program that produced the output: leading state
+    builtins (cd, export, set, source, ...) and ( / { openers are skipped
+    in extract_name, which also routes 'cd pkg && cargo test' to the test
+    runner instead of the generic handler. A full table now evicts its
+    least-called name, and the table grows to 128.
+    
+    Closes #285
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 9f2377a8978f8211d35f82ec332514da3e11d311
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 28 18:23:21 2026 -0300
+
+    fix(init): count only the session's own events in its summary
+    
+    The hourly session log is shared by every session started in that hour,
+    and finalize summed every bash event in it. A session that ran one echo
+    reported the tokens_saved of the sessions before it, and summing the
+    per-session summaries overcounted by ~8x on a busy install.
+    
+    Skip events whose ts is older than the session's start_ts. Events with
+    no ts (none are written today) are kept as before.
+    
+    Closes #284
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 8b009d0311768aeff33d6cad1ec76003396c8bc6
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 18:14:16 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.24
+
+commit 7473e778532c3fca4e7cd2925f0b09d594d568e2
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 18:11:32 2026 +0000
+
+    chore(release): bump version to 1.48.24 [squeez-release-bot]
+
+commit 99503aadf0ff7719c48956895649017a2ecb2d4b
+Merge: 416de9d 0fa551a
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 15:11:07 2026 -0300
+
+    Merge pull request #283 from claudioemmanuel/fix/doctor-host-aware-267
+    
+    fix(doctor): judge each store by the host that owns it
+
+commit 416de9ddc94dd2db461391bbac804579ad2d8a9b
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 18:09:16 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.23
+
+commit 0fa551a1161a4454e8b0d24722e7e00fe603b272
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 15:08:27 2026 -0300
+
+    fix(doctor): judge each store by the host that owns it
+    
+    doctor compared every store against Claude Code's six hook scripts, so a
+    healthy Copilot/Codex/Gemini store always FAILed and OpenCode's (a plugin
+    host with no scripts) could never pass. The same check fed the
+    SessionStart banner, which showed a permanent false 'pipeline degraded'
+    on every host that exports SQUEEZ_DIR (#267).
+    
+    HostAdapter gains native_data_dir() (data_dir without the SQUEEZ_DIR
+    override, since every host's scripts export it) and hook_scripts(). doctor
+    resolves the store's owner by comparing the last two path components with
+    each host's native store, so Git Bash path shapes still match; anything
+    unrecognised stays Claude Code's. Drift is checked against the owner's
+    scripts with a host-specific setup hint, plugin hosts report nothing to
+    drift, and the Claude settings.json checks run only for Claude Code's
+    store (other hosts' registrations are already audited per host).
+    
+    Closes #267
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 6c2fa72a26f4100c08e441858bc22b65f418ea42
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 18:08:22 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.22
+
+commit 0b5c0cf6841f4d479c547ba3a5b48d6b2dfa20b6
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 18:05:26 2026 +0000
+
+    chore(release): bump version to 1.48.23 [squeez-release-bot]
+
+commit d2b670831c6c29ee5c132ed32310abe2ff78895b
+Merge: d126680 def6a6c
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 15:05:03 2026 -0300
+
+    Merge pull request #279 from claudioemmanuel/fix/codex-windows-hooks-278
+    
+    fix(codex): spawn hooks on Windows and stop dropping PostToolUse payloads
+
+commit d1266803ae03b8813ab31b1c1a7abd0e52838fae
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 18:04:42 2026 +0000
+
+    chore(release): bump version to 1.48.22 [squeez-release-bot]
+
+commit fca83f0918a8edde8a150dfbb2ccf5e485fa0093
+Merge: b04ecb9 3a66861
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 15:04:08 2026 -0300
+
+    Merge pull request #281 from claudioemmanuel/fix/buddy-lang-aware
+    
+    fix(buddy): follow squeez lang — English by default, pt-BR kept
+
+commit b04ecb901b225b52f8ae2ef7643320384d629dd0
+Merge: 18dc282 44f897c
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 15:04:02 2026 -0300
+
+    Merge pull request #280 from claudioemmanuel/fix/opencode-state-dir-270
+    
+    fix(opencode): keep runtime state out of the watched config tree
+
+commit 18dc28212576ebd84a572e76b4dcf1be6f57d649
+Merge: 71a7e68 6cadace
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 15:03:56 2026 -0300
+
+    Merge pull request #282 from claudioemmanuel/test/memory-file-partial-write-flake
+    
+    test(memory_file): count a half-written legacy file as torn, not a failed wipe
+
+commit 6cadace1af07e1847539a151336c2583c040c743
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 15:01:16 2026 -0300
+
+    test(memory_file): count a half-written legacy file as torn, not a failed wipe
+    
+    The negative control classified any damaged file without the end sentinel
+    as a wipe and then asserted it held only the block. A reader can also
+    catch a truncating write half done (seen in CI: 188416 bytes, a page
+    boundary, against 312106 bytes of rules), which is damage but not the
+    wipe this test hunts for. Classify it as torn and keep looking.
+    
+    Refs #269
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 44f897c3fe58a0e4935fac6b32ad664cde012a4d
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 14:59:44 2026 -0300
+
+    fix(opencode): keep runtime state out of the watched config tree
+    
+    squeez kept OpenCode's sessions, memory and config under
+    $XDG_CONFIG_HOME/opencode/squeez, inside the tree OpenCode watches, so
+    every session and memory write became a config event (#270).
+    
+    The store now lives at $XDG_STATE_HOME/squeez/opencode (default
+    ~/.local/state/squeez/opencode); the adapter and the plugin's SQUEEZ_DIR
+    derive it the same way. A new HostAdapter::migrate_data_dir hook runs
+    before setup writes a default config.ini and before init reads one: the
+    legacy store is moved whole, or, when both exist, a config.ini the new
+    store lacks is carried over. A missing config is not neutral — the
+    defaults turn auto_compress_md on.
+    
+    Closes #270
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 3a66861c2cb452fa7761ed172c7552a59724db7e
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 14:58:29 2026 -0300
+
+    fix(buddy): follow squeez lang, keep pt-BR text
+    
+    The buddy now renders in the language set by squeez's config.ini `lang`
+    key (en default, pt-BR/pt-br/pt/pt_BR -> Portuguese), mirroring
+    Locale::from_code. String tables live in lib/i18n.js; state.json now
+    persists language-neutral archetype/intensity ids and legacy Portuguese
+    (or English) labels are canonicalized on load, keeping identity, XP and
+    history. Under lang = pt-BR the output is byte-identical to the
+    Portuguese-only buddy.
+    
+    The /buddy command template ships in both languages
+    (assets/buddy-command.md, assets/buddy-command.pt-BR.md) and setup picks
+    one by cfg.lang. lib/i18n.js is added to the materialized buddy manifest.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit def6a6ca2d109ffc9bbe1776b82e7a215b721ee5
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 14:56:30 2026 -0300
+
+    fix(codex): spawn hooks on Windows and stop dropping PostToolUse payloads
+    
+    Two silent Codex-on-Windows failures (#278):
+    
+    - codex-posttooluse.sh (and gemini-after-tool.sh, same code) passed a str
+      to subprocess.run(input=...) without text=True. Python 3 raised
+      TypeError, the bare except swallowed it, and track-result never ran.
+      Encode the payload as UTF-8 bytes.
+    - Codex hands hook commands to cmd.exe, where bash is rarely on PATH and
+      a command of two quoted paths is mangled by cmd's quote stripping. On
+      Windows setup now resolves Git Bash (PATH minus WSL launchers, then the
+      Git for Windows install dirs), writes a <script>.cmd launcher per hook
+      and registers the launcher alone. The name keeps /hooks/<script> so
+      upgrade, uninstall and doctor still recognise the entries. With no Git
+      Bash, setup fails loudly instead of registering a command that cannot
+      spawn.
+    
+    Closes #278
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 71a7e680ffe028561f8df70bd4d4d96f6d390914
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 17:53:50 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.21
+
+commit 7c6cf5ed20f71edcd3e071c9d3f244b1507b0546
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 17:51:56 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.20
+
+commit 8d07aba5d8eb8c160ae2c2efa9c20c7b2b85ce9c
+Merge: a9704e9 a3534ac
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 14:50:48 2026 -0300
+
+    Merge remote-tracking branch 'origin/main' into fix/buddy-lang-aware
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit a3534ac0bfefe77540e73499dc13283ac1bfc2db
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 17:50:15 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.19
+
+commit 501707c762f2736fc9a8c3fd33ee77a0140e4fed
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 17:49:08 2026 +0000
+
+    chore(release): bump version to 1.48.21 [squeez-release-bot]
+
+commit 890cd516850830585d1ea93893cdd670b311055f
+Merge: c04e909 fbfb465
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 14:48:47 2026 -0300
+
+    Merge pull request #274 from mradwankhalil/fix/269-instruction-write-race
+    
+    fix(hosts): guard instruction-file writes against concurrent init
+
+commit c04e909974650bf4914aca4f056e6d031d316166
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 17:48:30 2026 +0000
+
+    chore(release): bump version to 1.48.20 [squeez-release-bot]
+
+commit 0dd5caab4187a83e8f5c2d661f17a142d8a32fc2
+Merge: e259d38 c9e0522
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 14:48:11 2026 -0300
+
+    Merge pull request #266 from kjduling/fix/opencode-state-dir-265
+    
+    fix(opencode): point the plugin's squeez calls at this host's state directory
+
+commit e259d384989bbcef7843fdfa58c0624d3507b6c4
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 19 17:47:03 2026 +0000
+
+    chore(release): bump version to 1.48.19 [squeez-release-bot]
+
+commit e09f50f6082cb20b2b78c0858195caf8a699c370
+Merge: b8d4653 9081e0f
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 19 14:46:39 2026 -0300
+
+    Merge pull request #273 from mradwankhalil/fix/windows-benchmark-discovery-paths
+    
+    fix(benchmark): discover Windows executable and quote fixture paths
+
+commit e8defefc285a07f5b897cfe2d94191be8dc4e2cf
+Author: K. S. Ernest (iFire) Lee <32321+fire@users.noreply.github.com>
+Date:   Sat Oct 17 10:44:18 2026 -0700
+
+    Compress Hermes terminal output in the output hook
+    
+    The Hermes plugin rewrote commands to `squeez wrap <cmd>` in
+    pre_tool_call and had to skip any command with a pipe, `&&`, `||`, `;`,
+    a redirect, `$(...)` or a newline. Agents chain commands, so it skipped
+    most of them: on one Hermes install, 33 of 4,044 recent terminal calls
+    qualified, holding about 0% of the output.
+    
+    The plugin now uses Hermes's transform_terminal_output hook. The command
+    runs unchanged and its output goes through `squeez filter <command>`.
+    On the same calls it compressed 163 of the 303 outputs of 4,000+
+    characters, 45% smaller, 25% of all terminal output.
+    
+    `squeez filter` drops lines, so the plugin saves the full output, passed
+    through the redactor Hermes uses for its spill files, to
+    $HERMES_HOME/cache/squeez-raw/ (mode 0600, pruned after 24 h) and ends
+    the compressed text with its path. Output is left as is when it is
+    under 4,000 characters, when squeez saves under 20%, when the squeez
+    binary is missing or fails, or when SQUEEZ_OUTPUT_DISABLE=1.
+    
+    Commands starting with squeez, --no-squeez or hermes, or with a prefix
+    declared in SQUEEZ_HERMES_NEVER_WRAP, are still skipped, so output that
+    another plugin already rewrote is not compressed twice. The shell
+    builtins cd, export, source, eval, . and alias were skipped only because
+    wrapping ran them in a subshell; keeping cd alone would skip most agent
+    commands, which start with `cd dir &&`.
+    
+    A small pre_tool_call rewrites `--no-squeez cmd` to `: --no-squeez; cmd`.
+    The shell got the bare prefix before (`eval: --: invalid option`); now it
+    runs the command, and the output hook leaves its output as is.
+    
+    The hook is registered even without the binary and looks for it on
+    every call, because `hermes plugins doctor` runs plugins under a
+    temporary HERMES_HOME. The plugin keeps its name, squeez-fallback, so
+    `squeez setup --host=hermes` installs it unchanged.
+    plugins/hermes/tests/e2e_hermes.py runs it through the real Hermes
+    terminal tool.
+    
+    Signed-off-by: K. S. Ernest (iFire) Lee <32321+fire@users.noreply.github.com>
+
+commit 9081e0fb662bad29355a367db51b973bcc53261b
+Author: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+Date:   Thu Oct 15 18:11:21 2026 +0300
+
+    fix(benchmark): discover Windows executable and quote fixture paths
+    
+    Extract benchmark-only changes from local c9e2c21 and review hardening 4f89287. Preserve extended UNC semantics and Unix backslashes, and pass literal fixture paths through Bash.
+    
+    Signed-off-by: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+
+commit fbfb4654d167f8f093a66eb4f3a8030369da78a4
+Author: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+Date:   Thu Oct 15 21:19:59 2026 +0300
+
+    test(write-race): drive the process race through the shared OpenCode config
+    
+    The OpenCode adapter reads config.ini from <XDG_CONFIG_HOME>/opencode/squeez,
+    next to AGENTS.md, so every racing `squeez init` shares one config. The
+    per-writer configs the test wrote under LOCALAPPDATA were never read, all
+    writers could render the same block, and once the file carried it the
+    guarded build had nothing left to replace.
+    
+    Write a config with a new compact_threshold_tokens before each round. The
+    rendered block then differs from the file every round, so each round
+    replaces it while the other writers contend for the lock. Each writer still
+    gets its own sandboxed LOCALAPPDATA / XDG_DATA_HOME.
+    
+    Signed-off-by: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+
+commit 06b0dce3fa1c23b79376d24e491f2f7f11c933b0
+Author: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+Date:   Thu Oct 15 21:10:45 2026 +0300
+
+    fix(hosts): harden the instruction-file write guard after review
+    
+    Review hardening of hosts::memory_file (WRITE_RACE_REVIEW_V2):
+    
+    - multiple, nested, reversed or unterminated squeez markers are treated
+      as ambiguous ownership and the file is left untouched;
+    - the target is compared with the snapshot again during every Windows
+      rename retry, so a writer that changes it mid-retry is not overwritten;
+    - a read-only target is not replaced, and Unix permissions carry over to
+      the replacement;
+    - a temp-file name collision never deletes a file squeez did not create;
+    - refusal messages and log lines name the file only and never quote the
+      user's text.
+    
+    New tests cover each rule, plus a killed writer (target intact, lock
+    released) and a 10 MB file with BOM, CRLF and non-ASCII text.
+    
+    Ported from the memory_file.rs part of a local review commit; that
+    commit also changed src/commands/benchmark.rs for an unrelated Windows
+    benchmark fix, which is not part of this change.
+    
+    Signed-off-by: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+
+commit 324583213d6f9b8a7708864c6153e408447aa4dd
+Author: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+Date:   Mon Oct 12 00:40:48 2026 +0300
+
+    fix(hosts): guard instruction-file writes against concurrent init (WRITE_RACE_GUARD_V1)
+    
+    Every adapter rewrote its instruction file with
+    read_to_string(..).unwrap_or_default() followed by a truncating fs::write.
+    Two `squeez init` runs in the same moment: one read the file while the
+    other had it truncated, took it for empty and wrote the squeez block
+    alone. The user's own rules were gone — observed on an OpenCode AGENTS.md,
+    16 KB down to the 874-byte block. Interleaved truncating writes also left
+    torn files.
+    
+    hosts::memory_file now does the read-modify-write for all seven adapters
+    (inject_memory and uninstall):
+    
+    - a file that exists but cannot be read is an error, never "empty";
+    - a result that drops text from outside the squeez block is refused;
+    - the write is a temp file in the same directory renamed over the target;
+    - one writer at a time, via an OS lock on a sibling .<name>.squeez-lock,
+      released by the OS when its holder dies;
+    - the file is re-read before the rename and left alone if it changed;
+    - unchanged content is not rewritten.
+    
+    Every refusal leaves the file untouched and is logged to
+    <tmp>/squeez-write-race-guard.log.
+    
+    Tests: unit tests per rule plus an in-process race in
+    hosts::memory_file::tests — the same harness run against the pre-fix
+    read/write must wipe the file, or the test fails — and
+    tests/test_write_race.rs, which races real `squeez init --host=opencode`
+    processes and proves a killed lock holder does not block the next writer.
+    Set SQUEEZ_LEGACY_BIN to a stock binary to watch it lose the rules.
+    
+    Signed-off-by: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+
+commit a9704e9d9620be34c995b291fcf272115c1f1eb8
+Author: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+Date:   Tue Oct 13 15:00:48 2026 +0300
+
+    fix(buddy): ship the buddy in English
+    
+    The buddy's session-start hook injects a Portuguese instruction block into
+    every Claude Code session as additionalContext, and its card, HUD,
+    statusline, stats, CLI messages and the /buddy command are Portuguese too.
+    
+    Translate the 11 buddy scripts and the /buddy command template to English.
+    Identifiers, behaviour and file formats are unchanged. lib/state.js maps the
+    Portuguese archetype and intensity values persisted in existing state files
+    to the English ones on load, so an existing buddy keeps its identity.
+    
+    Tests: the assertions on translated values follow; the v1 -> v2 migration
+    test keeps its Portuguese fixture and now also covers the text migration.
+    
+    Signed-off-by: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+
+commit c9e052224bd080192d12f2abe16e9d4a1d64b277
+Author: Kevin J. Duling <kevin.duling@gmail.com>
+Date:   Tue Oct 13 10:22:10 2026 -0700
+
+    fix(opencode): point the plugin's squeez calls at this host's state directory
+    
+    The OpenCode adapter keeps this host's call log, memory and config under
+    `$XDG_CONFIG_HOME/opencode/squeez` (`src/hosts/opencode.rs` -> `data_dir()`),
+    which is what `squeez init --host=opencode` writes and what the AGENTS.md
+    memory block is rendered from. The plugin's own calls never set
+    `SQUEEZ_DIR`, so `squeez wrap` and `squeez track-result` fell back to
+    `session::state_dir()`'s default, `~/.claude/squeez`: the session log landed
+    in the Claude Code store, under Claude Code's session file name, while the
+    store `init` rolled stayed empty, and `memory/summaries.jsonl` never gained
+    a summary, so `AGENTS.md` kept rendering stale entries.
+    
+    Copilot / Codex / Gemini export `SQUEEZ_DIR` in their hook scripts and
+    `hooks/pi-extension.ts` passes it to every child; the plugin had no
+    equivalent.
+    
+    - `SQUEEZ_DIR` is derived the way the adapter derives it
+      (`$XDG_CONFIG_HOME/opencode/squeez`, else `~/.config/opencode/squeez`),
+      written with forward slashes on every platform like `SQUEEZ_CMD`.
+    - `runSqueez()` and `trackResult()` pass `env: { ...process.env, SQUEEZ_DIR }`.
+    - `wrapCommand()` sets it on the command line: the wrapper is spawned by the
+      host shell, not by the plugin, and the host snapshots its environment
+      before plugins load, so a `process.env` write never reaches that child.
+    
+    Closes #265
+    
+    Signed-off-by: Kevin J. Duling <kevin.duling@gmail.com>
+
+commit b8d46531efa550f41d6f4057af125fcf4c812bbc
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 16:16:27 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.18
+
+commit d7f4d2b91c19f89c2278ba8d5eb8d744452702b2
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 16:11:59 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.18
+
+commit ad7d737688d85de1c12942142af3a0342962a810
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 16:02:41 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.18
+
+commit fa10c0dde7a81bdc5bea41dbaf5fa9c975624872
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 15:59:59 2026 +0000
+
+    chore(release): bump version to 1.48.18 [squeez-release-bot]
+
+commit e625f56ee975f44dd920d126a707ddd3dae6d0c1
+Merge: 2d13cfa 00b19eb
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Oct 8 12:59:42 2026 -0300
+
+    Merge pull request #264 from claudioemmanuel/fix/windows-wrap-261-262
+    
+    fix(wrap): Windows hangs past the ceiling and lossy MSYS argv (#261, #262)
+
+commit 00b19ebfa5c8498ddad023b2d4f835e6ec3ba192
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Oct 8 12:52:17 2026 -0300
+
+    test(wrap): shorten the MSYS sleeper so a regression cannot stall CI for hours
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 841b02b51be58e5d387477fd54d7b2294e520322
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Oct 8 12:24:48 2026 -0300
+
+    fix(wrap): bound the post-exit drain, kill MSYS children and stop leaking std handles on Windows
+    
+    Four ways a wrapped call could outlast every ceiling, plus two argv defects
+    on the native-to-MSYS hop.
+    
+    - Std handles: squeez's own stdin/stdout/stderr were inherited by every
+      wrapped command as extra non-stdio handles, so a daemon started with
+      '> log 2>&1' still held the caller's pipe open. The inherit flag is now
+      cleared on them before anything is spawned.
+    - Post-exit drain: the reader threads were joined with no deadline once the
+      shell exited, so a background process holding the pipes decided when the
+      call returned. The drain is now held to wrap_timeout_secs.
+    - Timeout kill: 'taskkill /T' follows parent links, which an MSYS exec
+      breaks. The command now runs in a job object that is terminated first.
+    - Timeout output: what the command printed before hanging was discarded.
+      It is now returned with exit 124 through the normal pipeline.
+    - Argv: MSYS bash truncates a '-c' argument past 8186 chars and halves
+      backslash pairs. Commands that are too long or contain a backslash reach
+      a Windows POSIX shell as a script file instead.
+    
+    CI gains a Windows job that runs these paths against git-bash.
+    
+    Fixes #261
+    Fixes #262
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 2d13cfa757d542028ff1b14933182bf047fb089d
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 11:43:22 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.17
+
+commit 7921ed9abb5991d17a14404de2e72a48f49e78cc
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 11:39:53 2026 +0000
+
+    chore(release): bump version to 1.48.17 [squeez-release-bot]
+
+commit db50cb40727735db32238de9ddd80fd8963d00f6
+Merge: 7e2feea ee31a90
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Oct 8 08:39:34 2026 -0300
+
+    Merge pull request #260 from claudioemmanuel/fix/opencode-track-payloads-258
+    
+    fix(opencode): send read/grep/glob results to track-result with a payload
+
+commit ee31a9004f7586d02c92a1b323f47f8c7fb43947
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Oct 8 08:36:27 2026 -0300
+
+    fix(opencode): send read/grep/glob results to track-result with a payload
+    
+    The plugin called `squeez track-result <tool>` with empty stdin for read,
+    grep and glob on both hosts, and for bash on 1.x. The observer returns at
+    once on empty stdin, so OpenCode sessions recorded no seen file, no error
+    and no read tokens.
+    
+    The calls now carry the payload the observer reads, in the shape Claude
+    Code's PostToolUse hook sends:
+    
+    - 1.x takes the target from `input.args` (`filePath`, `pattern`, `path`)
+      and the text from `output.output`.
+    - 2.x takes it from `e.input` (`path`, `pattern`) and from
+      `e.result.content`, a string or a list of blocks, or from the error
+      message of a failed call.
+    - bash on 1.x sends its name only. `squeez wrap` has already read that
+      output; the observer counts the call and stamps the activity time, as
+      the 2.x `shell.exited` path does and as Claude Code does for Bash.
+    
+    The text is cut at the 256 KiB the observer keeps.
+    
+    Closes #258
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 7e2feeadf89907dc898283d8eca6604e1c60502f
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 11:27:07 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.16
+
+commit 49582a46e763f88c023bc16487c03e35d57cdc3e
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Oct 8 11:24:21 2026 +0000
+
+    chore(release): bump version to 1.48.16 [squeez-release-bot]
+
+commit 03a9fe699e808338be6d31b00e03e0c39e5a089b
+Merge: 93863a7 fbe16ff
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Oct 8 08:24:00 2026 -0300
+
+    Merge pull request #257 from claudioemmanuel/fix/opencode-v2-tracking-247
+    
+    fix(opencode): track shell completions and run init on OpenCode 2.x
+
+commit fbe16ff08b9702b79921c27a03af8af79b85f289
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Oct 8 08:21:17 2026 -0300
+
+    fix(opencode): track shell completions and run init on OpenCode 2.x
+    
+    OpenCode 2.x loads a plugin through setup(ctx), not server(), so on 2.x
+    none of the plugin's hooks were registered. The plugin now exports both
+    entry points; each host ignores the other's.
+    
+    What setup() registers, read from the 2.0.22 source:
+    
+    - shell create.before rewrites the command through wrapCommand with the
+      shell the event names, so the PowerShell wrapper of #244 applies to 2.x
+      as well.
+    - tool execute.before injects the read/grep budget. The callback is async
+      and awaits budgetPatch; the host awaits it before reading input back.
+    - The event bus reports a finished command as shell.exited, since the
+      shell never reaches the tool hooks on 2.x. Terminal statuses are sent
+      to track-result.
+    - session.execution.started fires once per turn, so init runs the first
+      time each session shows up.
+    
+    trackResult spawned the observer with stdin ignored, and the observer
+    returns at once on empty stdin, so no call ever recorded anything. It now
+    pipes a JSON payload when given one. Only the shell.exited path has a
+    payload so far: the read/grep/glob calls on both hosts still record
+    nothing, which the call sites now say.
+    
+    Based on #253 and #242 by Mohamed R. Khalil, with the await and the shell
+    wrapper added on top. Checked with a stand-in 2.x context in
+    tests/opencode_plugin.test.mjs; not run inside a live 2.x host.
+    
+    Closes #247
+    
+    Co-authored-by: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 93863a7c96d02ed607bb27a0d6aa49492e4b579b
+Merge: 5bb9834 5cb1929
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 7 12:06:33 2026 -0300
+
+    Merge pull request #255 from claudioemmanuel/fix/session-start-resets-counters
+    
+    fix(context): start every session with its own counters and keep the stamp
+
+commit 5cb1929a2f4829bfe7b0a7c61965570dc625abab
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 7 11:50:48 2026 -0300
+
+    docs: list the 18 MCP tools the server exposes
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit fd6b779feedfee50519ab43acb88571a2f2e925f
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Oct 7 11:50:48 2026 -0300
+
+    fix(context): start every session with its own counters and keep the stamp
+    
+    context.json outlives a session, but SessionStart only raised the dedup
+    floor. The running totals kept accumulating and were reported to the model
+    as the session's own: a session that had spawned nothing was told
+    "[agents: 47 calls, 825999K tokens measured]" and advised to /compact at
+    "~534K tokens" while its real context was near 100K.
+    
+    Three causes, all reproduced:
+    
+    - init never reset the per-session totals. SessionContext::begin_session
+      now resets them together with the floor.
+    - init compared session_file, an hourly log name, so a session started in
+      the same hour as another kept the other's floor and totals. Every start
+      now begins a session, told apart by a new session_epoch.
+    - wrap loads the context before running the command and wrote the same
+      copy back when it ended, undoing any session start in between (seen as
+      current.json on hour 14 while context.json still said hour 12). Its
+      final save now goes through save_unless_superseded, which drops a copy
+      from a session that is over. init's own write is taken under the lock.
+    
+    Totals now also reset after /compact and resume, which matches
+    current.json: it was already rebuilt on every SessionStart.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 5bb983418153ac30cdd35b100cd0e52058fb80db
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:32:01 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.15
+
+commit e799f611ea156b445ce9f8a0a06fdaab78dd24d1
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:28:24 2026 +0000
+
+    chore(release): bump version to 1.48.15 [squeez-release-bot]
+
+commit 7dcdb2064e3c5ab0c2f851d6c92f33487c74d850
+Merge: 1df20b1 e283032
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 13:28:02 2026 -0300
+
+    Merge pull request #252 from claudioemmanuel/fix/opencode-powershell-clixml-244
+    
+    fix(opencode): silence the progress stream in the PowerShell wrapper
+
+commit e2830325b1159210c13db67eba28ef5d44dd9256
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 13:23:39 2026 -0300
+
+    fix(opencode): silence the progress stream in the PowerShell wrapper
+    
+    On a Windows runner the PowerShell wrapper from #250 runs the command
+    correctly and keeps its exit code, but every call's output starts with a
+    '#< CLIXML' block of about 400 characters: with its output captured,
+    PowerShell serialises the 'Preparing modules for first use' progress
+    record. Setting $ProgressPreference inside the encoded command removes
+    it (412 characters of output down to 20 for the same command).
+    
+    Closes #244
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 1df20b1cc420fed114c3641d1fe52f078f85c6d0
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:17:18 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.14
+
+commit 1203b782bc2635f50ef49f9eeaf431404ea43bc3
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:14:28 2026 +0000
+
+    chore(release): bump version to 1.48.14 [squeez-release-bot]
+
+commit b2cfb37e2367b144e1d5cbc71fe971936750e724
+Merge: 138064f 91d9c27
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 13:14:04 2026 -0300
+
+    Merge pull request #250 from claudioemmanuel/fix/opencode-wrapper-follows-shell-244
+    
+    fix(opencode): build the wrap command for the shell OpenCode runs
+
+commit 91d9c2763dfd17f1dd05f0577ed77902dd60ee0c
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 13:11:10 2026 -0300
+
+    fix(opencode): build the wrap command for the shell OpenCode runs
+    
+    The plugin always rewrote a shell command to
+    '<squeez> wrap <posix-quoted command>'. On Windows that broke both
+    shells OpenCode can use. With PowerShell the POSIX quoting is not valid
+    syntax, and squeez wrap re-ran the PowerShell command with Git Bash
+    (exit 127). With bash the binary path carried unquoted backslashes.
+    
+    The wrapper now follows the shell, read from OpenCode's config hook and
+    then from $SHELL. On Windows a POSIX shell gets a quoted forward-slash
+    path with the usual single-quoting, and PowerShell gets
+    '& <squeez.exe> wrap <powershell|pwsh> -EncodedCommand <base64>', which
+    no quoting layer can reinterpret. Other platforms keep the existing
+    command byte for byte. The 'shell' tool name is wrapped like 'bash'.
+    
+    tests/opencode_plugin.test.mjs loads the plugin the way OpenCode 1.x
+    does and covers each case with a faked platform; a Rust test runs it
+    when node is available.
+    
+    Closes #244
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 138064f258623ab53d9a63af6b40a86ef0e9c52a
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:05:32 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.13
+
+commit d8293c676b23960bebfe313ac461f9d27dab5be8
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:03:54 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.12
+
+commit 6a02d192a8fab8e7fd49d67aea9a0b3ea9b91619
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:02:28 2026 +0000
+
+    chore(release): bump version to 1.48.13 [squeez-release-bot]
+
+commit af98a00b6d89d0b1da995c32da31bee6aa0eb9a4
+Merge: 89ab881 01372a0
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 13:02:06 2026 -0300
+
+    Merge pull request #249 from claudioemmanuel/fix/copilot-hooks-nested-243
+    
+    fix(copilot): register hooks under the hooks key with quoted paths
+
+commit 89ab881533026c6502af92c8f9f7e9315767194c
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 16:00:01 2026 +0000
+
+    chore(release): bump version to 1.48.12 [squeez-release-bot]
+
+commit 01372a0ba7f6e948fdeb2ec0a63cd7ddbc24edbd
+Merge: 7689e39 a9ba7be
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 12:59:45 2026 -0300
+
+    Merge branch 'main' into fix/copilot-hooks-nested-243
+
+commit a9ba7beb974eba535ede73b87889301cada39486
+Merge: 1fec01f e0dbee7
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 12:59:40 2026 -0300
+
+    Merge pull request #248 from claudioemmanuel/fix/wrap-timeout-returns-239
+    
+    fix(wrap): return at the timeout instead of waiting on orphaned pipes
+
+commit 1fec01f9da41bbd6034e4c6d144deb565e5928b4
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 15:56:07 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.11
+
+commit 7689e398890d8f64bddd275f4a945b1a5478d0d5
+Merge: 5ebecd1 f406cb8
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 12:52:57 2026 -0300
+
+    Merge branch 'main' into fix/copilot-hooks-nested-243
+
+commit e0dbee7d9b3095e8fa96d55014831892334ac4ca
+Merge: 3a7deba f406cb8
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 12:52:52 2026 -0300
+
+    Merge branch 'main' into fix/wrap-timeout-returns-239
+
+commit f406cb8260e7205174b0cecaebe2502f93be3b90
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Mon Oct 5 15:52:46 2026 +0000
+
+    chore(release): bump version to 1.48.11 [squeez-release-bot]
+
+commit 9078e72683457c1d2766fd6683a8586622968b3b
+Merge: 110c4b2 44f728e
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 12:52:25 2026 -0300
+
+    Merge pull request #246 from mradwankhalil/fix/opencode-plugin-no-sync-spawn
+    
+    fix(opencode): start no child process synchronously in the plugin (false ETIMEDOUT dropped the read/grep budget)
+
+commit 5ebecd103c13601cbcce252d0cc8897649c19ef0
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 12:51:36 2026 -0300
+
+    fix(copilot): register hooks under the hooks key with quoted paths
+    
+    squeez wrote its Copilot CLI events as top-level keys of
+    ~/.copilot/settings.json. The Copilot CLI reads hooks only from
+    settings.hooks and logs 'Ignoring unknown top-level key(s)' for the
+    rest, so the three hooks never ran. The commands also carried the script
+    path unquoted, which on Windows loses its backslashes in bash and which
+    squeez doctor itself reports as not executable.
+    
+    Register under hooks (EventRoot::Nested), build the command with
+    settings_json::shell_arg as the other adapters do, and drop the legacy
+    top-level squeez entries on setup and uninstall so an existing install
+    heals on the next squeez setup. Foreign entries and other settings are
+    left alone.
+    
+    Closes #243
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 3a7deba7d97518dec415bc6e19bd074e15f5a1b7
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Mon Oct 5 12:48:06 2026 -0300
+
+    fix(wrap): return at the timeout instead of waiting on orphaned pipes
+    
+    On timeout wrap killed only its direct child (the shell) and then joined
+    the stdout/stderr reader threads. Any descendant that survived kept the
+    pipes open, so the join blocked until that process exited on its own:
+    the timeout notice was printed, but the call never returned. One agent
+    sat on such a call for six hours.
+    
+    Kill the whole tree instead (process group with SIGTERM then SIGKILL on
+    Unix, taskkill /T on Windows) and return 124 without joining the
+    readers, so a descendant the kill cannot reach, such as a process inside
+    a WSL distro, can no longer hold the call open.
+    
+    Closes #239
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 44f728e6ab8b77df0fb251cd22e0f2782b78b207
+Author: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+Date:   Fri Oct 2 22:40:32 2026 +0300
+
+    fix(opencode): start no child process synchronously in the plugin
+    
+    Inside the OpenCode server on Windows the first execSync of a hook
+    invocation fails at once with a false ETIMEDOUT (8-10 ms into a 2000 ms
+    timeout; the same call succeeds when repeated). The plugin made one
+    execSync per read or grep for `squeez budget-params`, caught the error and
+    applied nothing, so the read/grep budget was silently off. The load-time
+    check and `squeez init` used execSync as well; the same failure at load
+    would have dropped every hook.
+    
+    squeezExists() is now a file check (X_OK, plus .exe on Windows).
+    budget-params and init run through async execFile without a shell. The
+    budget lookup retries once and is cached for 60 s per tool.
+    
+    The install test asserts that the plugin contains no execSync(,
+    execFileSync( or spawnSync(.
+    
+    Closes #245
+    
+    Signed-off-by: Mohamed R. Khalil <m.radwan.khalil@gmail.com>
+
+commit 110c4b2dad9e296805388b4fb0a19ab65e9d547f
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Sep 24 17:11:00 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.10
+
+commit 1049d0766356d71e9b9a6bea77b374c488b30727
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Sep 24 17:08:21 2026 +0000
+
+    chore(release): bump version to 1.48.10 [squeez-release-bot]
+
+commit 0be7ef18efca952235e72181192814b240ec061f
+Merge: 4ff3c50 cc94737
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Sep 24 14:07:48 2026 -0300
+
+    Merge pull request #240 from claudioemmanuel/fix/hud-context-window-host-size
+    
+    fix(buddy): size the context meter from the host's context_window_size
+
+commit cc947377eae0df4144aa7ff6017468284168dc89
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Sep 24 13:59:05 2026 -0300
+
+    fix(buddy): size the context meter from the host's context_window_size
+    
+    The status line guessed the window from the model name and only recognised
+    1M when the id or display_name carried a marker. Opus 5.5 with 1M arrives as
+    "claude-opus-5-5" / "Opus 5.5", so the meter read 373k/200k (100%) while the
+    host reported 36% of 1,000,000.
+    
+    Claude Code sends context_window.context_window_size in the status line
+    payload; use it right after the pinned context_window_tokens and before the
+    name sniff, which stays as the fallback for hosts without the field.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 4ff3c5050919c0e28780e62ae1e6be3f77969fbd
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Sep 11 17:18:39 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.9
+
+commit 7fa07b74dbfea619756e5f6eef5d9e95dd2fada0
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Sep 11 17:14:58 2026 +0000
+
+    chore(release): bump version to 1.48.9 [squeez-release-bot]
+
+commit 1ee2d2de1dcc202919d886aec9fc793f2df7a0da
+Merge: e7ef191 2a92dfd
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 14:14:43 2026 -0300
+
+    Merge pull request #238 from claudioemmanuel/fix/update-refresh-hooks-237
+    
+    fix(update): refresh hooks with the binary just installed
+
+commit 2a92dfd1a6469f2907cc1711834a4d99b3fb4e03
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 14:12:14 2026 -0300
+
+    fix(update): cover the cargo, Windows-deferred and non-Claude paths
+    
+    Review follow-ups for the hook refresh:
+    
+    - cargo: resolve the installed path before `cargo install` runs. Once
+      cargo renames the new binary over the running one, Linux reports
+      current_exe as "… (deleted)" and the refresh could not spawn it.
+    - Windows deferred move: the detached cmd.exe now runs the new
+      binary's `setup --host=claude-code` after the move, so no manual step
+      is left. It passes the command through raw_arg: std quotes arguments
+      by the MSVC convention (\"), which cmd.exe does not parse, so the
+      quoted paths in the existing move command were mangled.
+    - Only refresh when Claude Code is installed. A Codex/Gemini-only user
+      has no Claude hooks, and setup would fail with "host not detected",
+      printing a false warning on every update.
+    
+    Refs #237
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 9781bdc183bc24a87dce2b9ff6c45124e45c3c3a
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 14:06:33 2026 -0300
+
+    fix(update): refresh hooks with the binary just installed
+    
+    `squeez update` re-registered hooks in-process via
+    register_claude_settings(), but that process is the outgoing version,
+    so ClaudeCodeAdapter::install wrote the hook scripts embedded in the
+    old binary. Every hook change a release shipped stayed inert until the
+    user ran `squeez setup` by hand, and doctor reported the install as
+    stale (seen updating 1.48.4 -> 1.48.8: session-start.sh without the
+    #225 restore).
+    
+    Both install paths (release download and cargo) now run
+    `<installed binary> setup --host=claude-code` and relay its report.
+    If that fails, nothing is re-registered, since falling back to this
+    process would reinstall the old scripts, and the user is told the one
+    command to finish. The deferred Windows path says the same after its
+    restart note. register_claude_settings() had no other caller and is
+    removed.
+    
+    Fixes #237
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit e7ef191f27619580035bec47b4bc09fe14ece426
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Sep 11 16:52:03 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.8
+
+commit a2206a029b7ad98fb3ce11d8886e985faabd379e
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Sep 11 16:50:06 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.7
+
+commit c5dae235436877abd331d283efb41504dd6c8f98
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Sep 11 16:49:02 2026 +0000
+
+    chore(release): bump version to 1.48.8 [squeez-release-bot]
+
+commit 7b8cb1983702af58e17268dc6faed39d52627a5c
+Merge: 167fcc2 5e73163
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:48:39 2026 -0300
+
+    Merge pull request #233 from claudioemmanuel/fix/postcompact-delivery-225
+    
+    fix(compact): restore session state from SessionStart, not PostCompact
+
+commit 5e73163b03f2630481bc92c4f041d36e42490866
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:09:29 2026 -0300
+
+    fix(compact): restore session state from SessionStart, not PostCompact
+    
+    Claude Code rejects hookSpecificOutput for PostCompact (the event is
+    not in its whitelist) and shows PostCompact stdout only as a UI
+    notice, so post-compaction state restore never reached the model and
+    every /compact printed a red validation block.
+    
+    SessionStart fires with source=compact right after the compaction
+    summary is written, and its stdout is context. session-start.sh now
+    runs `squeez compact-summary --session-start` first: it reads the
+    hook payload from stdin and prints the summary as plain text only
+    when source is "compact" (before init rolls the session over, so the
+    pre-compaction stats are still readable). postcompact.sh keeps the
+    track call and emits nothing.
+    
+    compact-summary itself now prints plain text instead of PostCompact
+    hook JSON, so stale postcompact.sh installs stop tripping validation
+    even before `squeez setup` refreshes the scripts.
+    
+    Fixes #225
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 167fcc24cec266618b188421c072c2b0e245beee
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Sep 11 16:46:41 2026 +0000
+
+    chore(release): bump version to 1.48.7 [squeez-release-bot]
+
+commit ace4d39699939538e53128715c62fe45337910e1
+Merge: 28574df cc2fcf7
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:46:28 2026 -0300
+
+    Merge pull request #232 from claudioemmanuel/fix/json-backslash-growth-229
+    
+    fix(json): decode escapes on read so backslashes stop doubling per save
+
+commit 28574df2409c6c31098092704e2e050150afec1c
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Sep 11 16:44:47 2026 +0000
+
+    chore(release): bump version to 1.48.6 [squeez-release-bot]
+
+commit b8fe8ac836b9c9397a72557d531d5b98d29a3d36
+Merge: 27ff257 306cee6
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:44:41 2026 -0300
+
+    Merge pull request #236 from claudioemmanuel/fix/doctor-all-hosts-230
+    
+    fix(doctor): audit every host's hook registration; don't double a user chain
+
+commit 27ff2571538cbaded23cd07c2b01d2acd0aed2a4
+Merge: 4c7badc aa6d361
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:44:37 2026 -0300
+
+    Merge pull request #235 from claudioemmanuel/fix/windows-no-console-231
+    
+    fix(windows): spawn helper processes without a console window
+
+commit 4c7badc1e87dfff9c99b5f90c0e582faddb039b6
+Merge: d0a6a49 da07af9
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:44:33 2026 -0300
+
+    Merge pull request #234 from claudioemmanuel/fix/sensitive-stash-fail-open-226
+    
+    fix(wrap): fail open when the stash is refused instead of compressing lossily
+
+commit 306cee65cf327f2a8a5fb48b01b358de18cbf439
+Merge: 09e359c d0a6a49
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:38:42 2026 -0300
+
+    Merge branch 'main' into fix/doctor-all-hosts-230
+
+commit aa6d36163c63e56400b6124912a7ff04448e4604
+Merge: 8a34779 d0a6a49
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:38:37 2026 -0300
+
+    Merge branch 'main' into fix/windows-no-console-231
+
+commit da07af91f3f22d33417105be91e3f05e0c9bed0c
+Merge: 97f0251 d0a6a49
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:38:30 2026 -0300
+
+    Merge branch 'main' into fix/sensitive-stash-fail-open-226
+
+commit cc2fcf7d427fbd5f602e74571454399f8d7755c1
+Merge: 2baf6dd d0a6a49
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:38:24 2026 -0300
+
+    Merge branch 'main' into fix/json-backslash-growth-229
+
+commit 09e359c7acf6df99734428b85529bfd1a7e3f0c1
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:36:40 2026 -0300
+
+    fix(doctor): no false FAIL after uninstall; only count hooks that name squeez
+    
+    Review follow-ups for the per-host registration check:
+    
+    - `squeez uninstall --host=codex` keeps ~/.codex/squeez/, so the data
+      dir said nothing about whether the host is set up, and doctor told the
+      user to re-run setup on a host they had just removed. A host with no
+      squeez registration at all now yields no line; only a partial
+      registration FAILs.
+    - is_user_squeez_cmd matched "squeez" anywhere in the command, so an
+      unrelated hook under ~/src/squeez-notes/ blocked squeez's own
+      registration. It now requires an argument whose file name contains
+      squeez (the wrapper script or the binary).
+    
+    Refs #230
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 2baf6ddb7d878cab9d3122c651b273b8109917a7
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:32:58 2026 -0300
+
+    fix(context): self-heal backslash runs already written by the doubling bug
+    
+    Decoding on read stops the growth, but a context.json written before
+    the fix keeps its multi-MB backslash runs until the rolling reset. On
+    load, collapse any raw run of 32+ backslashes (16+ decoded; no real
+    path or command carries that) to a single escaped backslash, keeping
+    the run's parity so an odd run still escapes the next character.
+    
+    Refs #229
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit e80d844dedc947e6fc575507d337a0e7437995e2
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:22:43 2026 -0300
+
+    fix(doctor): audit every host's hook registration; don't double a user chain
+    
+    doctor's registration and runnable checks only read
+    ~/.claude/settings.json, so a missing, broken or duplicated
+    Codex/Gemini/Copilot registration was invisible. With a hand-maintained
+    Codex chain in ~/.codex/user-hooks/, `squeez setup`/`update` appended
+    squeez's own chain next to it and every Codex tool call ran the hook
+    pipeline twice, while doctor stayed green.
+    
+    - HostAdapter::hook_registration() exposes where a hook-file host
+      registers (path, event root, specs). install() and doctor now read
+      the same definition.
+    - doctor prints one registration line per installed host squeez was
+      set up for: FAIL when an event is missing or a managed command cannot
+      execute, WARN when squeez runs more than once per event (listing
+      every command), ok otherwise. Hosts never set up yield no line.
+    - patch_events no longer appends squeez's hook to an event that
+      already runs squeez through a hook the user maintains (a squeez
+      command outside .../squeez/hooks/); setup prints why instead. Our own
+      registration is still upgraded in place.
+    
+    Fixes #230
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 8a3477979b573d2421615d12157125986d28b2c1
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:15:17 2026 -0300
+
+    fix(windows): spawn helper processes without a console window
+    
+    squeez shells out to git (init: git log / git status; compress-md: git
+    ls-files), curl (the daily update check from session-start), and
+    interpreter probes without CREATE_NO_WINDOW. A console-subsystem child
+    whose parent has no console gets one of its own, so these flashed a
+    window per call on Windows — a full Windows Terminal window when that
+    is the default terminal.
+    
+    Route every internal helper through a new spawn::helper(), which sets
+    CREATE_NO_WINDOW on Windows and is a plain Command::new elsewhere.
+    Commands the user asked for (wrap, passthrough, cargo install) keep
+    their console.
+    
+    The OpenCode plugin and the Pi extension had the same bug on the Node
+    side: every execSync/spawn/spawnSync now passes windowsHide: true
+    (detached spawns get their own console on Windows otherwise).
+    
+    Fixes #231
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 97f02513850901789dc0a1d703b2cfcc0524a7cb
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:12:22 2026 -0300
+
+    fix(wrap): fail open when the stash is refused instead of compressing lossily
+    
+    When the sensitive-content guard refused to persist a credential-shaped
+    output, retrieve::store() collapsed the refusal into None, wrap emitted
+    no marker, and still shipped the lossy compressed form. The dropped
+    lines were unrecoverable and nothing said so: a 400-line output went
+    out as 20 lines with no warning.
+    
+    wrap now calls store_guarded(): on any refusal (sensitive class or I/O
+    error) it treats the call as a gated passthrough, ships the verbatim
+    original, and prints one line naming the reason. The guard's own
+    contract is unchanged: nothing credential-shaped reaches disk.
+    
+    Fixes #226
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 24d05f8a4500ff549ddf0a90758740bea7d5d8fa
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Sep 11 13:04:48 2026 -0300
+
+    fix(json): decode escapes on read so backslashes stop doubling per save
+    
+    The flat-JSON extractors (extract_str, extract_str_array, map_str,
+    map_str_array) returned the raw escaped slice, while every writer
+    escapes on save. Each load/save cycle therefore doubled every
+    backslash: a tracked Windows path grew 4x per wrapped command, and
+    context.json reached ~29 MB after eight commands. Memory summaries and
+    stash sidecars went through the same path.
+    
+    Decode in the extractors via a new json_util::unescape_str, and fix
+    extract_str to stop at the first unescaped quote instead of any quote.
+    
+    Also hard-cap compact-summary at 4000 chars (paths at 160) so any
+    future escaping regression costs a few KB after compaction, not
+    millions of tokens.
+    
+    Fixes #229
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit d0a6a49e3f8d39ce7589331847f442ff02744fb0
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Sep 9 15:47:39 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.5
+
+commit 1023dd14377f19930210a7986f28cb600ab153cc
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Wed Sep 9 15:44:25 2026 +0000
+
+    chore(release): bump version to 1.48.5 [squeez-release-bot]
+
+commit 08603bf341e76239dba6348a194e46c9da20ba53
+Merge: 6a7ace5 c8f5de0
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Sep 9 12:44:02 2026 -0300
+
+    Merge pull request #227 from claudioemmanuel/fix/fable-native-1m-window
+    
+    fix(context): treat Fable/Mythos as native 1M window
+
+commit c8f5de0f972fca1a6eb122ebb4e1924a6e8941ec
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Wed Sep 9 12:40:49 2026 -0300
+
+    fix(context): treat Fable/Mythos as native 1M window
+    
+    Fable 5.1 ships a 1M context window without any `[1m]` / `(1M context)`
+    marker in the model id or marketing name (`claude-fable-5-1` / `Fable 5.1`),
+    so both the statusline (`hud.js::contextWindow`) and the Rust budget path
+    (`transcript.rs::window_for_model`) fell back to 200K and reported
+    `175k/200k` on a 1M session.
+    
+    Recognize the Fable/Mythos family as native 1M before the marker sniff, on
+    both sides, with regression tests.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 6a7ace5cb009b6a442dabcf5cb632e024d8d67e1
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Sep 3 17:25:00 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.4
+
+commit 6d7be4e633f04f2276f5384175d435b29141562e
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Sep 3 17:22:04 2026 +0000
+
+    chore(release): bump version to 1.48.4 [squeez-release-bot]
+
+commit 3eab61fb7d38342593ceea85c45071c3d32c3c82
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Sep 3 14:18:15 2026 -0300
+
+    test(agent-guard): stop asserting a guarantee the context lock does not make
+    
+    `concurrent_updates_do_not_lose_every_increment` demanded all 40 increments,
+    but `CtxLock::acquire` deliberately fails open after LOCK_WAIT_MS so a hook
+    can never block a tool call. A loaded machine can therefore drop an increment
+    legitimately — CI hit 39/40 and reddened main on a release commit that
+    touched only Cargo.toml.
+    
+    The assertion now matches the documented contract: a floor that still catches
+    a real serialization failure, plus an upper bound so a double-count cannot
+    hide behind the relaxed floor. The floor is measured, not guessed — running
+    the identical workload with the lock removed lands 5-8 of 40, against 39-40
+    for the locked path, so 32 sits in a wide gap.
+    
+    Adds `sequential_updates_are_counted_exactly` to keep exactness pinned down
+    on the uncontended path, which has no fail-open escape and so can be asserted
+    precisely.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit efbfd7a297b8af66b44cc784a4c2f85237abbcdc
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Sep 3 14:18:08 2026 -0300
+
+    fix(init): report the detected context window in the session banner
+    
+    The banner called `intensity::budget(&config)`, which is defined as
+    `budget_for(cfg, 0)` — it sees a pinned `context_window_tokens` and throws
+    away the window detected from the transcript. Every other consumer (burn
+    rate, adaptive intensity, the pressure warnings) passes `real_ctx_window`.
+    
+    The result was one session contradicting itself: on an unpinned 1M session
+    the banner announced "Context budget: ~200K tokens" while the pressure
+    warning three lines earlier measured "376K tokens (37% of budget)" — 37% of
+    1M. Verified before and after against the same install.
+    
+    Also keys the label to `window_is_assumed()` rather than to the config pin
+    alone, so "Context window" is claimed only when the window is actually
+    established — pinned, or detected above the 200K standard — and an unproven
+    fallback still reads "Context budget".
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 7560c599d770ddb9ad5bd77df96a5c32749904af
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Sep 3 17:02:03 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.3
+
+commit 7d609671f4c2524caa0807cfd982163771d69bb8
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Sep 3 16:58:41 2026 +0000
+
+    chore(release): bump version to 1.48.3 [squeez-release-bot]
+
+commit 80ac64b1fe9d63c47adfb18aa17d57c861bbc56e
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Sep 3 13:39:25 2026 -0300
+
+    fix(init): stop teaching the persona twice per session (#218)
+    
+    On every session the persona text reached the model through two channels at
+    once: the block `inject_memory()` writes into the host's auto-loaded
+    instructions file, and the `squeez init` banner the SessionStart hook emits.
+    About 145 tokens, paid twice, unconditionally, before any real work starts —
+    in the one tool whose whole purpose is not paying them. The focus text was
+    duplicated the same way.
+    
+    `HostAdapter::injects_persona()` now declares which channel owns the text, and
+    the banner leaves it out when the adapter writes a file the host auto-loads.
+    The instructions file is the copy worth keeping: it is language-aware and the
+    host re-loads it after a compaction, while the banner carries the per-session
+    lines (context budget, prior-session counts, pipeline health) that a static
+    file cannot.
+    
+    Hermes overrides the default — it is the one host that skips injection when
+    SOUL.md is absent, so its banner keeps carrying the text.
+    
+    Also fixes a latent bug on the same lines: the banner used `persona::text()`
+    rather than `text_with_lang()`, so a `lang = pt-BR` user got the English
+    persona in that copy while the injected block was translated.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 77927a9d27d843ed5ec70b3c77f8fa30fb82b56f
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Sep 3 13:39:18 2026 -0300
+
+    fix(compress-md): leave squeez's own managed block alone (#218)
+    
+    `auto_compress_md` was rewriting the region between `<!-- squeez:start -->`
+    and `<!-- squeez:end -->` — text squeez itself injects via the host adapters.
+    On a real install it had mangled the punctuation of squeez's own rules,
+    including the one that says inline code must be left unchanged:
+    
+        - Inline `code`: unchanged   ->   - Inline `code`unchanged
+    
+    and dropped a word from the sentence right above it. The markers imply squeez
+    owns that region, so compressing inside them also drifts the injected text
+    away from the shipped text and makes every future setup/update diff noisy.
+    
+    The state machine now passes the block through verbatim and resumes
+    compressing after the closing marker. An unterminated marker leaves the rest
+    of the file uncompressed, which is the safe direction.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit ea86d459b1e320e2e1bde09e53443aaaf8dcb1eb
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Sep 3 13:58:17 2026 -0300
+
+    fix(context): detect the 1M window from the model-identity record (#219) (#220)
+    
+    The per-message `model` field records the bare `claude-sonnet-5` even on a
+    1M session, so `window_for_model()` fell back to the 200K floor and every
+    budget, intensity and compact-nag decision ran against a window 5x too
+    small — until the user pinned `context_window_tokens` by hand.
+    
+    Claude Code also writes a `"type":"attachment"` record carrying
+    `identity.modelId` and `identity.marketingName`, and that record does keep
+    the `[1m]` suffix and spell out `(1M context)`. Verified against real
+    transcripts: every assistant record carries the bare id regardless of tier,
+    while the identity records distinguish `claude-opus-5` from
+    `claude-opus-5[1m]`.
+    
+    - `window_from_identity_in()` scans in reverse so a mid-session model switch
+      wins, and anchors on `"type":"attachment"` so a tool result that merely
+      quotes transcript JSON cannot spoof the tier.
+    - `window_for_model()` also matches `(1m`, the form the marketing name uses.
+    - `detect_window()` reads the tail first, then the head when the transcript
+      has outgrown the 512 KB tail read (the identity record is written once, at
+      the top), then falls back to the old `message.model` scan.
+    
+    A genuine 200K session is unaffected: the fallback path is unchanged.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit bf5b58b62b05d11c33a2e40c7490e3ec7708b899
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Tue Sep 1 15:53:02 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.2
+
+commit 75a7b8487d35992454648cc81464b7a47d75117c
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Tue Sep 1 15:49:38 2026 +0000
+
+    chore(release): bump version to 1.48.2 [squeez-release-bot]
+
+commit d222896c17997d5f8bff209bf4f8e039bb5af064
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Tue Sep 1 12:49:00 2026 -0300
+
+    fix(wrap): recognize WindowsApps bash.exe alias as WSL launcher (#217)
+    
+    is_wsl_launcher() only matched %SystemRoot%\System32\bash.exe and
+    \SysNative\bash.exe. It missed %LOCALAPPDATA%\Microsoft\WindowsApps\bash.exe,
+    the App Execution Alias stub the WSL Windows feature installs, which forwards
+    to the default WSL distro's /bin/bash the same way. On systems where WSL is
+    enabled (e.g. for Docker Desktop) but no general-purpose distro is installed,
+    this stub commonly precedes git-bash on PATH and produces
+    "/bin/bash: --: invalid option" instead of falling through to a real shell.
+    
+    Closes #214
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit d72c899f7d5cfd8f7cf9f88cb468ae680ab3c8ff
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Tue Sep 1 15:42:32 2026 +0000
+
+    chore(release): bump version to 1.48.1 [squeez-release-bot]
+
+commit 6722b24fc5b415d0cd46f207b6c4c72ed9b3315a
+Author: Jhonatan Junio <jhonatanjuniocp@gmail.com>
+Date:   Tue Sep 1 12:42:02 2026 -0300
+
+    fix(hosts): bash-prefix Codex/Gemini hook commands + self-heal registrations (#216)
+    
+    Codex and Gemini adapters registered hook commands as bare Windows paths
+    (no `bash` prefix). Both hosts spawn the command directly instead of
+    handing it to a shell, so on Windows the .sh script has no interpreter
+    to run it and dies immediately with exit code 1 — every squeez hook,
+    starting with SessionStart, fails silently for Windows users of those
+    two hosts.
+    
+    Also extend the #209 self-heal fix (upgrade a matching registration in
+    place instead of a presence-only check that freezes a broken command
+    string forever) from Claude Code to Codex, Gemini, and Copilot, so a
+    rebuilt binary can repair an already-broken install on the next
+    `squeez setup` instead of requiring a manual uninstall/reinstall.
+    
+    Signed-off-by: Jhonatan Junio <jhonatanjuniocp@gmail.com>
+
+commit c0af1da6b9afe6241f1875685f336a0711ac3371
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 19:00:53 2026 +0000
+
+    docs: update changelog and benchmarks for v1.48.0
+
+commit f66fca2915b24d73c121e9b2c97e1060d3f467fe
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:57:38 2026 +0000
+
+    chore(release): bump version to 1.48.0 [squeez-release-bot]
+
+commit b5f9f1ff553c6f887afab116a49be38395bd9593
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Aug 21 15:57:14 2026 -0300
+
+    feat(economy): measure what a sub-agent cost instead of estimating it
+    
+    Dispatch-time cost is necessarily a guess: a PreToolUse hook cannot know how
+    many turns an agent will take. At SubagentStop it no longer has to guess — the
+    turns have already happened and the agent's transcript is on disk.
+    
+    track-agent-cost reads the finished agent's own transcript and sums usage across
+    every request, then records the real number. Sub-agent transcripts live at
+    <session>/subagents/agent-<id>.jsonl; the payload's agent_transcript_path is
+    preferred and that layout is the fallback.
+    
+    Summed, not last-turn, and cache_read is counted. Both matter more than they
+    look. A sub-agent's cost is the entire conversation it held, and that is
+    dominated by re-sending its own growing context every turn. Measured on two real
+    research agents from this repo: 4,076,214 and 5,346,964 billable tokens, of
+    which 3.78M and 5.09M were cache_read against 40K and 44K of output. The
+    dispatch estimate was 350K each and the host-reported subagent_tokens figure was
+    ~100K and ~120K — both wrong by more than an order of magnitude, in the same
+    direction. An accounting that skips cache_read understates a sub-agent ~40x.
+    
+    Measurement also prices what is still running: once one sibling has finished,
+    its real cost predicts the others far better than a compiled-in constant, so
+    effective_agent_tokens uses the observed average for in-flight spawns and falls
+    back to the estimate only while nothing has finished. The [agents: ...] tag now
+    says "measured" and drops the "~" once every spawn has a real number behind it.
+    
+    A missing or unreadable transcript is a silent no-op: it must leave the estimate
+    standing, never overwrite it with zero.
+    
+    Adds tests/test_agent_measurement.rs (8 tests) covering the key-collision
+    between input_tokens and cache_read_input_tokens, the fallback path, and the
+    JSON round-trip that the last_burst_tag bug taught us to check. End-to-end
+    against the two real transcripts: 9,423,178 tokens, exact match.
+    Suite: 1224 passed, 0 failed.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit a21890dac9dccdbddd95c88e7bb079fbbce5624b
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:52:41 2026 +0000
+
+    docs: update changelog and benchmarks for v1.47.1
+
+commit 1196faf77a023ae1992e7df72f3d6ab75e098145
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:49:50 2026 +0000
+
+    chore(release): bump version to 1.47.1 [squeez-release-bot]
+
+commit 7e015502cf2737aadf0053f679b97848f2e29054
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Aug 21 15:49:21 2026 -0300
+
+    fix(config): expose the amplification knobs to `squeez config`
+    
+    The four amplification_* fields were readable from config.ini and had working
+    defaults, but were not registered in config_cmd, so `squeez config list/get/set`
+    could not see them. A setting that can only be changed by hand-editing the ini
+    is not really configurable — and the off switch is the one knob a user reaches
+    for when a new heuristic misbehaves.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit b159d0c65e72bfdef26194682bcd76ab3d4becad
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:49:10 2026 +0000
+
+    docs: update changelog and benchmarks for v1.47.0
+
+commit 628cbfd67836f3d41c601a1170bdf187829b48c2
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:46:00 2026 +0000
+
+    chore(release): bump version to 1.47.0 [squeez-release-bot]
+
+commit e78d201a65c1fd4ec751ce2a10aae6fccd87a2dc
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Aug 21 15:45:27 2026 -0300
+
+    feat(intensity): compress harder when output will be re-read many times
+    
+    A tool result is not paid for once. It sits in the prefix and is re-sent as
+    cache_read on every later request until compaction, so its real cost is
+    size x (1 + future turns). Measured on 2026-08-21: ~1.1M tokens of unique tool
+    output produced 290.1M of cache_read — a 27x re-read multiple. squeez treated
+    call #3 and call #110 identically.
+    
+    Adaptive intensity had exactly one trigger — context nearly full — which is
+    survival, and it fires at the END of a session, when the least future re-reading
+    remains. Amplification is the opposite end: it is highest when there is room
+    left to keep running. Both want aggression, at opposite ends, so the two are now
+    combined with Intensity::strongest rather than one replacing the other.
+    
+    Deliberately NOT keyed on "early calls", which was the obvious framing and is
+    wrong. Earliness correlates with amplification only in hindsight: at call #1 a
+    5-call session and a 500-call session are indistinguishable, and compressing the
+    short one costs fidelity to save nothing. Two observable quantities estimate
+    future turns far better — demonstrated longevity (a session that has run 60
+    calls will likely run more; session lengths are heavy-tailed) and remaining
+    headroom before compaction discards the prefix anyway. Both must hold, plus a
+    materiality gate, so this stays silent on short sessions, on sessions about to
+    compact, and on sessions whose output is too small for 27x of it to matter.
+    
+    Calibration came from replaying the measured sessions, not from taste, and that
+    caught a real error: a headroom floor of 25 excluded the research sub-agents
+    that caused the incident (~22 calls of headroom), i.e. the mechanism would have
+    shipped missing the only case it was built for. The floor is 8. At ~5K/call that
+    is ~55K tokens per agent, across 26 agents.
+    
+    The header names the reason — "[adaptive: Ultra x22 re-reads]" — because an
+    unexplained jump to Ultra reads as a malfunction, and the multiple is the whole
+    argument. Off switch: amplification_aware = false.
+    
+    Adds tests/test_amplification.rs (10 tests, most asserting SILENCE) including
+    one built from the incident's own numbers. Suite: 1216 passed, 0 failed.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 4d2b5a2fc43a7b00bdca487e6c5cb3cb67dfd45d
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:36:50 2026 +0000
+
+    docs: update changelog and benchmarks for v1.46.4
+
+commit 3225d384301e23d107b66dfb282204fa4cc5d33d
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:34:00 2026 +0000
+
+    chore(release): bump version to 1.46.4 [squeez-release-bot]
+
+commit a4bce38630a4c0179ed262a47291ebf7fa8fe757
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Aug 21 15:33:10 2026 -0300
+
+    fix(context): persist last_burst_tag so the burst warning dedups
+    
+    The burst tag was added to the struct, the Default and the reset path, but not
+    to to_json/from_json. Every load silently reverted it to empty, so the warning
+    would have restated itself on every single tool call rather than once — the
+    same alarm fatigue that made the previous advisories easy to ignore.
+    
+    Found by live-testing the installed binary, not by the suite: nothing in the
+    type system objects to a field that round-trips to its default. Adds a
+    round-trip regression test. Older context.json files without the key load
+    clean and simply start with an empty marker.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit e8300cd334df62549d3f2177e256ea26f1c2fca8
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:30:48 2026 +0000
+
+    docs: update changelog and benchmarks for v1.46.3
+
+commit 601c9446085902789778c56fcc1c174be8874e1f
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Fri Aug 21 18:27:37 2026 +0000
+
+    chore(release): bump version to 1.46.3 [squeez-release-bot]
+
+commit 993f493d0d0be06407cf7c808128e1c58267d8ea
+Merge: cc0cc91 6fbe7b4
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Aug 21 15:27:16 2026 -0300
+
+    merge: agent spawn ceiling, metering blind spot, and economy guard fixes
+    
+    Post-mortem of the 2026-08-21 burn: ~302M tokens in 41 minutes across 26
+    sub-agents at depth 4, of which squeez metered 0.37%. Closes the measurement
+    gap, gives the ceiling teeth, and makes the economy counters trustworthy.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 6fbe7b4142e4d2eb0a0223d5a0fd394d8f38dd2e
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Aug 21 15:21:11 2026 -0300
+
+    fix(economy): make the agent guards observable, timely and consistent
+    
+    Follow-up to the spawn ceiling. The ceiling forecloses another 2026-08-21, but
+    the numbers squeez reported during that burn were wrong in four independent
+    ways, and a guard nobody can trust is a guard nobody acts on.
+    
+    Warnings could not be heard. burst_warning() and agent_cost_warning() were
+    called only from wrap.rs, so they could surface only as a header on the next
+    Bash command. The incident ran Agent, WebFetch and WebSearch and never Bash:
+    the burst detector was correct at 16 spawns against a threshold of 5 and
+    emitted exactly zero warnings. Both now ride PostToolUse via compress_output,
+    which fires for every tool — inlined when output is being rewritten anyway,
+    otherwise as additionalContext, one hookSpecificOutput per invocation.
+    
+    Warnings arrived too late. note_agent_spawn ran from PostToolUse, i.e. once an
+    agent RETURNED, so a parallel fan-out read as zero spawns for exactly as long
+    as it was in flight — the only window in which a burst guard could act. Added
+    `squeez track-spawn`, called from PreToolUse at dispatch.
+    
+    Counters were lost. SessionContext is one global context.json with no lock, and
+    26 sub-agent hook processes plus a second concurrent session all did
+    load-modify-save against it; a reproduction showed an emitted "[agents: 2
+    calls]" tag followed by agent_spawns == 0 on disk. Added SessionContext::update,
+    a locked read-modify-write built on create_new (stdlib only, per the
+    zero-dependency rule; flock has no Windows equivalent). It fails open after
+    250ms and breaks locks older than 60s, because a stale counter is a bad number
+    while a wedged hook is a broken session. Also fixes a second race in save():
+    the temp file was a fixed context.json.tmp, so two writers truncated the same
+    file and the later rename published a mix of both. Now per-PID.
+    
+    Estimates disagreed with themselves. agent_spawn_cost was a flat 350K
+    regardless of the work done (~138x low against the real subtrees), and
+    agent_cost_warning hardcoded compact_threshold_tokens * 5/4 while its comment
+    claimed parity with intensity.rs — on a session pinning a 1M window the two
+    disagreed ~9x, so one alarm was stuck on and the other could never fire.
+    spawn_cost() now scales with observed context, correcting upward only, and the
+    warning shares intensity::budget_for.
+    
+    Adds tests/test_agent_guard.rs: 11 regression tests, one per defect, including
+    concurrent writers and an abandoned lock. Suite: 1205 passed, 0 failed.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 25bc186d9b5ad3c1437a5208c00885c4f132e607
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Fri Aug 21 14:59:50 2026 -0300
+
+    fix(hooks): enforce agent spawn ceiling and close the metering blind spot
+    
+    On 2026-08-21 a single unattended prompt fanned out to 26 sub-agents at depth 4,
+    peaked at the platform's 20-agent cap, and burned ~302M tokens in 41 minutes of
+    traffic without producing a deliverable. squeez metered 0.37% of it.
+    
+    Two independent defects made that invisible.
+    
+    The first is measurement. `text_len()` returned 0 for any dict shape it did not
+    recognise, and WebFetch/WebSearch answer with neither `content` nor `text` at
+    the top level, so all 797 web calls in that session were recorded as zero
+    tokens. Every guard built on those counters — adaptive intensity, the budget
+    tag, burn rate — was fed ~0 and stayed quiet. The fallback now measures the
+    payload it cannot name instead of assuming it is empty, which closes the whole
+    class rather than the two known instances. Binary blocks still return 0 on
+    purpose: image dedup runs off `image_fp`, and summing a base64 payload as prose
+    would inflate every screenshot into a fake 100K result.
+    
+    The second is authority. squeez detected the burst correctly (16 spawns inside
+    a 120s window against a threshold of 5) and emitted only advisory prose, which
+    the model was free to ignore — and did. PreToolUse now keeps a ledger of
+    in-flight spawns and returns permissionDecision "deny" on the 6th concurrent
+    Agent/Task call. The ledger is pruned by TTL on every read and released in
+    SubagentStop, so a sub-agent that dies without firing its stop hook cannot wedge
+    the gate shut, and any bookkeeping error fails open. SQUEEZ_MAX_INFLIGHT_AGENTS
+    raises or disables the ceiling deliberately.
+    
+    Also routes WebFetch, WebSearch, ToolSearch and TaskOutput through
+    compress-output, and trims CLAUDE.md, which was costing 2.5K tokens per turn.
+    
+    Verified: spawns 1-5 allowed and 6+ denied; SubagentStop frees a slot; nine
+    stale entries pruned rather than deadlocking; env override disables the gate.
+    Metering checked across five payload shapes including the image case that must
+    stay at zero. Full suite: 1194 passed, 0 failed, 91 suites.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit cc0cc91acdc95100a69745391dd66350a5d6f858
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Aug 20 20:05:26 2026 +0000
+
+    docs: update changelog and benchmarks for v1.46.2
+
+commit f027c5605fc0bc97ce23f415e6a9423feb34a5c4
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Aug 20 20:04:10 2026 +0000
+
+    docs: update changelog and benchmarks for v1.46.1
+
+commit d143c0fa4b998009fdcbeac6bfb5fee049f5825e
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Aug 20 20:01:37 2026 +0000
+
+    chore(release): bump version to 1.46.2 [squeez-release-bot]
+
+commit 9247191a75c22cfd5a87a8af5a915255e7fe313d
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Aug 20 17:01:13 2026 -0300
+
+    fix(wrap,hermes): use bash on Windows and honor HERMES_HOME (#213)
+    
+    * fix(wrap,hermes): use bash on Windows and honor HERMES_HOME
+    
+    Two Windows bugs in the Hermes path, both of which also affect the other hosts.
+    
+    `wrap` re-executed every captured command through `cmd /C` on Windows. But all
+    seven hosts squeez supports run their terminal commands through git-bash there,
+    so a command the agent wrote for bash was re-run under cmd.exe and came out
+    quietly wrong: `python -c 'print(1)'` produced empty output, `$( )` and
+    backticks were not expanded, `$HOME` stayed literal, and `;` was passed to the
+    first program as an argument instead of separating statements. Wrong-but-
+    plausible output is worse than a loud failure, because the agent then reasons on
+    top of it — the reporter had to set `wrap_bash = false` to get a usable session.
+    
+    shell_command now consults shell_choice: `SQUEEZ_SHELL` wins on every platform,
+    Unix keeps `sh -c`, and Windows prefers `bash` (then `sh`) when one is on PATH,
+    falling back to `cmd /C` only when neither is. The PATH scan runs once per
+    process, since wrap is on the hot path for every Bash tool call. An override
+    pointing back at cmd.exe correctly gets `/C` rather than `-c`.
+    
+    hermes_dir() hardcoded ~/.hermes, so a Windows install at %LOCALAPPDATA%\hermes
+    was never detected and `squeez setup --host=hermes` silently skipped it. It now
+    honors HERMES_HOME, which also fixes plugins_dir(), soul_md_path(), data_dir()
+    and is_installed() since they all derive from it.
+    
+    Both decisions are factored into pure functions taking their platform inputs as
+    arguments, so the Windows behaviour is covered by tests that run on the macOS CI
+    runner. Verified end to end on Unix as well: SQUEEZ_SHELL=bash and =zsh each
+    change the interpreting shell while quoting and command substitution keep
+    working.
+    
+    Closes #208
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+    
+    * fix(wrap): resolve the Windows shell to a vetted absolute path
+    
+    Review of the previous commit surfaced three ways the new Windows branch could
+    pick a shell that is worse than the cmd.exe it replaced.
+    
+    `%SystemRoot%\System32\bash.exe` is the WSL launcher, not a POSIX shell for
+    this filesystem — it runs the command inside a Linux distro where the host's
+    drive paths and toolchain do not exist, and errors outright when WSL is enabled
+    with no distro installed. System32 normally precedes Git\bin on PATH, so
+    taking the first bash.exe found would have reintroduced exactly the
+    silently-wrong-output class this change exists to remove. It is now skipped,
+    and CLAUDE_CODE_GIT_BASH_PATH is honored first when the host has already been
+    told where git-bash lives.
+    
+    The probe returned a bool and threw away the directory it matched, leaving
+    Command::new to re-resolve the bare name. It now returns the vetted absolute
+    path, so the shell that gets spawned is the file the probe approved. Relative
+    PATH entries are skipped: split_paths yields an empty PathBuf for the empty
+    segment a trailing `;` leaves behind, and joining onto it produces a RELATIVE
+    path — which would have tested the agent's own repo for a file named bash.exe.
+    Anchoring is judged by a platform-independent rule rather than
+    Path::is_absolute, which answers for the host and so makes the Windows rules
+    untestable from a macOS runner. Only `.exe` is probed, since Command::new
+    appends it to an extensionless program name and an extensionless match would
+    pass the probe then fail to spawn.
+    
+    Preferring a POSIX shell also introduced a failure mode cmd.exe did not have: a
+    shell that resolves but cannot be spawned turned every wrapped tool call into
+    an empty exit-1. Both call sites now walk a candidate list and fall back to
+    `cmd /C` on Windows. A spawn failure means nothing ran, so the retry cannot
+    execute anything twice.
+    
+    HERMES_HOME is expanded when it starts with `~`. The OS does not shell-expand
+    environment variables, so a value set from a config file or a quoted Windows
+    variable arrives as the literal string `~/hermes`; used verbatim it created a
+    directory actually named `~` under the agent's current directory — usually the
+    user's repo, which is the last place session state belongs.
+    
+    Tests now pin the variable NAME the adapter reads, not just the path logic
+    behind it, and CI type-checks the Windows-only code paths: the workflow runs on
+    macOS, so every #[cfg(windows)] block was previously compiled only at release
+    time — which is where both of the bugs this PR series fixes lived.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+    
+    ---------
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 2c2e50afc4906569f0d126a774a3b2b0cf26d850
+Author: github-actions[bot] <github-actions[bot]@users.noreply.github.com>
+Date:   Thu Aug 20 20:01:04 2026 +0000
+
+    chore(release): bump version to 1.46.1 [squeez-release-bot]
+
+commit 54d344968ee4220fea088032e33c42af3d044a7f
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Aug 20 17:00:57 2026 -0300
+
+    fix(hosts): make Windows hook registration actually executable (#212)
+    
+    * fix(hosts): make Windows hook registration actually executable
+    
+    Two independent bugs, either of which left every squeez hook permanently
+    inert on a Windows Claude Code install while `squeez doctor` stayed all-green.
+    
+    1. Hook commands were written as `bash <path>` with the path unquoted and
+       spelled with `\` separators. Every host executes these through git-bash on
+       Windows, where a backslash is an escape character, so
+       `bash C:\Users\J\.claude\squeez\hooks\pretooluse.sh` reached the shell as
+       `C:UsersJ.claudesqueezhookspretooluse.sh` and every hook event failed with
+       `No such file or directory`. settings_json::shell_arg now quotes and
+       normalizes to forward slashes — which also makes paths containing spaces
+       work everywhere, not just on Windows.
+    
+    2. The hook scripts invoked `python3` directly. On Windows that name resolves
+       to the Microsoft Store App Execution Alias: it is on PATH and passes
+       `command -v`, but exits non-zero when run. pretooluse.sh therefore died
+       under `set -euo pipefail` on every tool call, while posttooluse.sh and
+       subagent-stop.sh swallowed it and silently did nothing. Each hook now
+       probes python3 / python / py by EXECUTING each candidate, and no-ops
+       quietly when none works.
+    
+    Three consequences of the same root cause, fixed alongside:
+    
+    * Broken registrations could not heal. ensure_squeez_hook only asks whether a
+      squeez hook is present, so a mangled command string was frozen forever —
+      `squeez update` never corrected it. All six core hooks now go through
+      settings_json::upgrade_squeez_hook, which rewrites the matching script's
+      entry in place instead of appending a second copy.
+    * Buddy shims were re-appended on every setup. The dedup check matched the
+      literal `/buddy/`, which a Windows-written path spells `\buddy\`. Buddy
+      detection is now separator-agnostic, so entries written by older versions
+      are recognised and upgraded rather than duplicated — and buddy's own
+      statusLine is no longer mistaken for a third-party HUD to adopt.
+    * `squeez doctor` was green on a completely dead install, because it only
+      checked that a script NAME appeared in settings.json. Two new checks:
+      `runnable`, which flags a registered command bash cannot execute (an
+      existence check alone is not enough — on Windows the unmangled path does
+      resolve, it is the quoting that is wrong), and `interpreter`, which runs
+      the same probe the hooks use.
+    
+    Verified end to end against a sandboxed HOME: a planted broken registration is
+    rewritten in place, a foreign hook survives untouched, four consecutive setup
+    runs produce no duplicates, and doctor reports the reporter's exact mangled
+    path. Under a simulated Store-alias stub the previous pretooluse.sh exits 49,
+    the new one exits 0 and emits its wrap decision.
+    
+    Codex and Gemini register bare paths rather than `bash <path>` and are left
+    alone; only the adapters that go through a shell are changed.
+    
+    Closes #209
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+    
+    * fix(hosts): heal buddy registrations and stop clobbering foreign hooks
+    
+    Pre-merge review of the previous commit found that it fixed the core hooks and
+    left buddy permanently broken, and that the in-place upgrade could destroy a
+    third-party hook.
+    
+    Buddy never healed. Making buddy detection separator-agnostic is what lets a
+    Windows-written `\buddy\shims\…` command be recognised — and under the
+    presence-only ensure_buddy_hook, being recognised is exactly what froze it:
+    setup saw the shim as already registered and left the unrunnable command in
+    place. Measured on a synthetic Windows settings.json, `squeez doctor` reported
+    `4 of 10 hook commands cannot execute` after setup, and running setup again
+    did not change the number. Compression worked; the duck and the status line
+    stayed dead and doctor FAILed forever with advice that could not help. Buddy's
+    three hooks and its statusLine now upgrade in place like the core hooks, and
+    buddy's PostToolUse matcher is carried through the upgrade rather than dropped.
+    
+    upgrade_squeez_hook rewrote hooks[0] rather than the hook that matched. When
+    another tool has merged its own hook into the same matcher entry — the exact
+    situation hooks/session-start.sh already warns about — that deleted the foreign
+    hook and left squeez registered twice. It now rewrites the element that
+    satisfied the predicate, and only sets the matcher when every hook in the entry
+    is squeez's, since widening a shared entry silently changes what the foreign
+    hook fires on.
+    
+    The script match was an unanchored substring, so the buddy SessionStart shim
+    (also named session-start.sh, also containing "squeez") satisfied the core
+    hook's upgrade and was converted into a second copy of it. Core matching is now
+    anchored on `/hooks/<script>` and excludes buddy commands.
+    
+    doctor tested for a space before testing for a backslash, so
+    `bash C:\Users\First Last\.claude\squeez\hooks\pretooluse.sh` — an ordinary
+    Windows profile — was reported healthy despite being the exact #209 breakage.
+    Order swapped. It also existence-checked any command merely containing the
+    string "squeez": a user's own `bash scripts/squeez-wrapper.sh` resolves against
+    doctor's working directory, so doctor blamed squeez for a third-party hook and
+    prescribed a setup that cannot fix it. Relative paths are no longer judged.
+    
+    buddy_dir_from_statusline now rejects a `bash -c '…'` chain instead of building
+    a garbage directory out of the wrapper text.
+    
+    hooks/codex-session-start.sh used "$SQUEEZ_PY" under `set -euo pipefail`
+    without the no-interpreter guard the other hooks carry, so a machine with no
+    python failed the hook with `command not found` (rc=127) instead of no-opping.
+    
+    The Copilot adapter's quoting change is reverted. Claude Code demonstrably
+    shell-parses its hook command — the chained statusLine form only works that way
+    — but nothing in this repo establishes that Copilot does, and if it execs argv
+    directly the added quotes would become part of the path and break a platform
+    that currently works. Not worth an unverifiable change; its hook scripts still
+    get the interpreter fix, which is independent of quoting.
+    
+    Re-verified end to end on the reviewer's repro: one setup run takes a fully
+    Windows-shaped install from 4-of-10 broken to `[ok] runnable: 10 hook commands
+    resolve`, three consecutive runs produce no duplicates, the foreign hook
+    survives, and its shared PreToolUse matcher stays `Bash` rather than widening.
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+    
+    ---------
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+
+commit 477a4036776db28fd1a9d977e325f9b88db4a5fd
+Author: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>
+Date:   Thu Aug 20 17:00:42 2026 -0300
+
+    fix(json): escape all JSON control characters in escape_str (#211)
+    
+    escape_str handled only backslash, quote and newline, and silently DROPPED
+    carriage returns. Every other C0 control character — most commonly a tab —
+    travelled through unchanged.
+    
+    MCP responses are assembled by hand in mcp_server::text_result_response, so a
+    stashed blob with tab indentation produced a literal tab inside a JSON string
+    and the client rejected the entire JSON-RPC frame with "Invalid control
+    character at:". squeez_retrieve was unusable for any source file indented with
+    tabs, even though the blob itself passed the #200 integrity check.
+    
+    json_util already contained a correct strict escaper for settings round-trips.
+    Collapse the two: escape_str is now the allocating form of escape_strict, so
+    there is one escaping implementation instead of a correct one and a lossy one.
+    \r is now escaped rather than deleted, which also stops CRLF payloads from
+    being silently corrupted in session JSONL.
+    
+    Regression tests cover \t \b \f \r NUL and the U+0001..U+001F range, plus the
+    reporter's end-to-end repro: store a blob containing a tab, call
+    squeez_retrieve through handle_request, and assert the response reparses and
+    round-trips byte-for-byte. All six fail against the previous implementation.
+    
+    Closes #210
+    
+    Signed-off-by: claudioemmanuel <42774167+claudioemmanuel@users.noreply.github.com>

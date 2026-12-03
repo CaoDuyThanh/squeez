@@ -1,0 +1,22 @@
+failed: 5 steps | 700ms
+#0 building with "default" instance using docker driver
+#1 [internal] load build definition from Dockerfile  DONE 0.4s
+  transferring dockerfile: 88B done
+#2 [internal] load metadata for docker.io/library/rust:1-bookworm  DONE 0.0s
+#3 [internal] load .dockerignore  DONE 0.3s
+  transferring context: 2B done
+#4 [1/2] FROM docker.io/library/rust:1-bookworm  CACHED
+#5 [2/2] RUN sh -c "echo broke; false"
+  0.416 broke
+  ERROR: process "/bin/sh -c sh -c \"echo broke; false\"" did not complete successfully: exit code: 1
+------
+ > [2/2] RUN sh -c "echo broke; false":
+0.416 broke
+------
+Dockerfile:2
+--------------------
+   1 |     FROM rust:1-bookworm
+   2 | >>> RUN sh -c "echo broke; false"
+   3 |
+--------------------
+ERROR: failed to solve: process "/bin/sh -c sh -c \"echo broke; false\"" did not complete successfully: exit code: 1

@@ -1,0 +1,9 @@
+NAMESPACE     LAST SEEN   TYPE      REASON            OBJECT                           MESSAGE
+default       5m12s       Normal    Scheduled         pod/api-server-0-0               Successfully assigned default/api-server-0-0 to node-2
+default       4m40s       Normal    Pulled            pod/api-server-0-0               Container image "api:1.4.2" already present on machine
+cert-manager  3m4s        Warning   BackOff           pod/grafana-68ac-f134            Back-off  restarting  failed container grafana in pod grafana-68ac-f134_cert-manager(a1b2c3)
+cert-manager  2m58s       Warning   Unhealthy         pod/grafana-68ac-f134            Readiness probe failed:  HTTP probe failed with statuscode: 503
+kube-system   1h          Normal    SuccessfulCreate  replicaset/coredns-5d78c9869d    Created pod: coredns-5d78c9869d-x7k2p
+kube-system   22m         Warning   FailedScheduling  pod/worker-1a2b-3c4d             0/3 nodes are available:  3 Insufficient memory.
+default       9m          Normal    Started           pod/api-server-0-0               Started container api
+default       2d          Warning   Evicted           pod/batch-job-29xx               The node was low on resource: memory.

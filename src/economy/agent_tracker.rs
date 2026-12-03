@@ -173,9 +173,7 @@ mod tests {
 
     #[test]
     fn format_costs_with_entries() {
-        let mut ctx = SessionContext::default();
-        ctx.agent_spawns = 2;
-        ctx.agent_estimated_tokens = 400_000;
+        let mut ctx = SessionContext { agent_spawns: 2, agent_estimated_tokens: 400_000, ..SessionContext::default() };
         ctx.agent_spawn_log
             .push(crate::context::cache::AgentSpawnEntry {
                 call_n: 5,

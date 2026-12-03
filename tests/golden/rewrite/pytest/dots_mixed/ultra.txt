@@ -1,0 +1,23 @@
+7 failed, 7 passed, 2 skipped, 1 xfailed, 1 xpassed, 1 warning, 1 error in 0.08s
+FAIL tests/test_err.py::test_uses_broken  line 5
+  RuntimeError: fixture failed
+FAIL tests/test_calc.py::test_add_negative  line 8
+  assert -5 == -6
+FAIL tests/test_calc.py::test_parse[[x]-3]  line 12
+  ValueError: invalid literal for int() with base 10: '[x]'
+FAIL tests/test_calc.py::test_mean  line 27
+  assert 2.3333333333333335 == 2
+FAIL tests/test_ut.py::MeanTests::test_mean  line 14
+  AssertionError: 3.0 != 4
+FAIL tests/test_diff.py::test_long_diff  line 2
+  assert [1, 2, 3, 4, 5, 6, ...] == [1, 2, 3, 4, 5, 6, ...]
+  At index 9 diff: 10 != 11
+  Use -v to get more diff
+FAIL tests/test_ids.py::test_it[a b]  line 5
+  AssertionError: assert 'a b' == 'ok'
+  - ok
+  + a b
+FAIL tests/test_ids.py::test_it[x - y]  line 5
+  AssertionError: assert 'x - y' == 'ok'
+  - ok
+  + x - y

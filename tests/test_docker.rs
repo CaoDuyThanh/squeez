@@ -15,8 +15,7 @@ fn docker_logs_keeps_tail() {
 
 #[test]
 fn docker_deduplicates() {
-    let lines: Vec<String> = std::iter::repeat("WARN pool exhausted".to_string())
-        .take(20)
+    let lines: Vec<String> = std::iter::repeat_n("WARN pool exhausted".to_string(), 20)
         .collect();
     let result = DockerHandler.compress("docker logs foo", lines, &Config::default());
     assert_eq!(result.len(), 1);

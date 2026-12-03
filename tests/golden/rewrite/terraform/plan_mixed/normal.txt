@@ -1,0 +1,6 @@
+terraform_data.logs: Refreshing state... [id=230a7856-a13c-45f9-c091-f291741f909f]
+terraform_data.web: Refreshing state... [id=6ae6bd4e-4b18-fbf9-c12b-44827229137a]
+create terraform_data.api: id=(known after apply) input="new" output=(known after apply)
+destroy terraform_data.logs (because terraform_data.logs is not in configuration): id="230a7856-a13c-45f9-c091-f291741f909f" input={env = "dev", tier = "gold"} output={env = "dev", tier = "gold"}
+update terraform_data.web: input: "v1" -> "v2", output: "v1" -> (known after apply)
+Plan: 1 to add, 1 to change, 1 to destroy.

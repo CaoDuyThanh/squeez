@@ -1,0 +1,11 @@
+/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/lint/npmproj/eslintproj/src/a.js
+  3:7 error no-unused-vars 'unused' is assigned a value but never used
+  4:5 error prefer-const 'config' is never reassigned. Use 'const' instead
+  4:44 error semi Missing semicolon
+  5:1 warning no-console Unexpected console statement
+  7:7 error prefer-const 'value' is never reassigned. Use 'const' instead
+  7:16 error semi Missing semicolon
+/tmp/claude-1000/-media-thanh-data-Projects-squeez/28b3b14d-dbdf-40a5-abbb-b74f6afd97f6/scratchpad/lint/npmproj/eslintproj/src/b.js
+  2:3 warning no-console Unexpected console statement
+  3:10 error no-undef 'missingHelper' is not defined
+errors: 6 | warnings: 2 | files: 2 | fixable: 4

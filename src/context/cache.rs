@@ -1,34 +1,17 @@
 use std::path::Path;
 
 use crate::config::Config;
-use crate::context::hash::{fnv1a_64, jaccard, short_hex};
+use crate::context::hash::{fnv1a_64, short_hex};
 use crate::json_util;
 
 // ── Bounds ─────────────────────────────────────────────────────────────────
 
 const MAX_SEEN_FILES: usize = 256;
-/// Bound on the session-long read-dedup store. Same order as `MAX_SEEN_FILES`
-/// — a session that reads more than this many distinct file versions has long
-/// since blown the context window anyway.
-const MAX_READ_DEDUP: usize = 256;
 const MAX_SEEN_ERRORS: usize = 128;
 const MAX_SEEN_GIT_REFS: usize = 64;
 
 /// Default max entries in the rolling call log. Overridable via config.
 pub const DEFAULT_MAX_CALL_LOG: usize = 32;
-/// Default recent-window size for redundancy lookup. Overridable via config.
-pub const DEFAULT_RECENT_WINDOW: usize = 16;
-/// Default minimum Jaccard similarity threshold. Overridable via config.
-pub const DEFAULT_SIMILARITY_THRESHOLD: f32 = 0.85;
-
-// Keep these pub aliases for any code that still imports them by old name.
-#[allow(dead_code)]
-pub const RECENT_WINDOW: u64 = DEFAULT_RECENT_WINDOW as u64;
-#[allow(dead_code)]
-pub const SIMILARITY_THRESHOLD: f32 = DEFAULT_SIMILARITY_THRESHOLD;
-
-/// Allowed length ratio (in either direction) for similarity matching.
-pub const LENGTH_RATIO_GUARD: f32 = 0.80;
 
 // ── FileAccess ──────────────────────────────────────────────────────────────
 
@@ -60,14 +43,6 @@ impl FileAccess {
         }
     }
 
-    pub fn as_label(&self) -> &'static str {
-        match self {
-            FileAccess::Read => "read",
-            FileAccess::Write => "write",
-            FileAccess::Created => "created",
-            FileAccess::Deleted => "deleted",
-        }
-    }
 }
 
 // ── Data structures ────────────────────────────────────────────────────────
@@ -117,15 +92,6 @@ pub struct SessionContext {
     /// two sessions started in the same hour share it; this tells them apart.
     pub session_epoch: u64,
     pub call_counter: u64,
-    /// Dedup floor: no call with `call_n <= dedup_floor_call` may be cited as
-    /// a dedup source, because its output is no longer in the model's context.
-    ///
-    /// `context.json` outlives a single session and survives `/compact`, so
-    /// without this floor squeez can answer "identical to Read #12 — output
-    /// omitted" pointing at content the model never received (previous
-    /// session) or has since lost (compaction). Raised by `init` on a session
-    /// change and by `track PreCompact`.
-    pub dedup_floor_call: u64,
     pub seen_files: Vec<FileFingerprint>,
     pub seen_errors: Vec<u64>, // FNV of normalized error
     /// First-128-char snippets parallel to `seen_errors` (phase 2).
@@ -133,14 +99,6 @@ pub struct SessionContext {
     pub error_snippets: Vec<(u64, String)>,
     pub seen_git_refs: Vec<String>, // 7-char SHAs
     pub call_log: Vec<CallEntry>,
-    /// Bottom-k MinHash sketch parallel to `call_log`. Each entry is the
-    /// sorted-deduplicated trigram-shingle hash set for that call's output.
-    /// Used by `lookup_similar` for fuzzy redundancy matching that survives
-    /// whitespace/timestamp/single-line-edit perturbations.
-    ///
-    /// May be shorter than `call_log` after loading older context.json files
-    /// that pre-date this field; callers must check length parity defensively.
-    pub call_log_shingles: Vec<Vec<u64>>,
     /// Cumulative token counts by tool category (Bash, Read, Grep, Other)
     pub tokens_bash: u64,
     pub tokens_read: u64,
@@ -149,8 +107,6 @@ pub struct SessionContext {
     /// How many times a file was accessed that was already in seen_files (re-read metric).
     pub reread_count: u32,
     // ── Compression statistics (phase 6) ───────────────────────────────
-    pub exact_dedup_hits: u32,
-    pub fuzzy_dedup_hits: u32,
     pub summarize_triggers: u32,
     pub intensity_ultra_calls: u32,
     // ── Token economy (phase 7) ──────────────────────────────────────
@@ -173,32 +129,6 @@ pub struct SessionContext {
     /// Nudge keys already emitted this session — prevents duplicate hints.
     /// Format: `err:<hex>`, `file:<path>`, `cmd:<name>`.
     pub nudged_keys: Vec<String>,
-    // ── Skill-injection dedup (session-long) ───────────────────────────────
-    /// FNV-1a-64 fingerprints of skill bodies injected this session. Unlike
-    /// `call_log` (capped at `max_call_log`, searched within `recent_window`),
-    /// this store is unbounded and never windowed — skill re-injections recur
-    /// at arbitrary distance and must dedup across the whole session.
-    /// Parallel to `skill_inject_call`.
-    pub skill_inject_fp: Vec<u64>,
-    /// `call_n` of the FIRST injection for each fingerprint (parallel to
-    /// `skill_inject_fp`). Referenced in the `identical to Skill #N` note.
-    pub skill_inject_call: Vec<u64>,
-    // ── Read dedup (session-long, path-keyed) ──────────────────────────────
-    /// Paths of files read this session, parallel to `read_dedup_fp` /
-    /// `read_dedup_call`. Re-reads of an unchanged file recur far past
-    /// `recent_window`, so they need a store that spans the session — but
-    /// keyed by path, not just content, so the marker can name the file.
-    /// Invalidated per-path on Write/Create (see `read_dedup_invalidate`).
-    pub read_dedup_path: Vec<String>,
-    /// FNV-1a-64 of the file content at the time it was read.
-    pub read_dedup_fp: Vec<u64>,
-    /// `call_n` of the FIRST read for each (path, fingerprint) pair.
-    pub read_dedup_call: Vec<u64>,
-    /// Latest full read per path (`read_diff`): path, stash id of the content
-    /// the model was shown, and its call number. Parallel, capped.
-    pub read_snap_path: Vec<String>,
-    pub read_snap_blob: Vec<String>,
-    pub read_snap_call: Vec<u64>,
     // ── Real-context tracking (transcript audit CF-1) ──────────────────────
     /// Effective context tokens of the latest API turn, measured from the
     /// host transcript's `message.usage` (input + cache_read + cache_creation).
@@ -230,14 +160,6 @@ pub struct SessionContext {
     /// bracket-free; brackets are added at drain time (the hand-rolled
     /// str_array parser uses `]` as a terminator).
     pub pending_warnings: Vec<String>,
-    // ── Image dedup (transcript audit item 3) ───────────────────────────────
-    /// FNV-1a-64 fingerprints of image payloads (base64 data) seen this
-    /// session. Session-long like the skill store: identical screenshots and
-    /// image re-reads recur at arbitrary distance, and the text-shingle path
-    /// cannot match base64. Parallel to `image_call`.
-    pub image_fp: Vec<u64>,
-    /// `call_n` of the FIRST sighting for each image fingerprint.
-    pub image_call: Vec<u64>,
     // ── Repeated-screenshot advisory (S3.2) ─────────────────────────────────
     /// FNV-1a-64 of the normalized URL (host + path, no query/fragment) for each
     /// browser screenshot/navigate seen this session. Parallel to `shot_url_ts`.
@@ -257,35 +179,14 @@ pub struct SessionContext {
     /// duplicate reads across sibling agents in the same workflow.
     pub subagent_file_map_ids: Vec<String>,
     pub subagent_file_map_paths: Vec<String>, // `;`-joined paths per entry
-    // ── Header tag dedup (E1) ────────────────────────────────────────────────
-    /// Last emitted `[budget: ...]` tag text (empty = none emitted yet).
-    pub last_budget_tag: String,
-    /// `call_n` at which `last_budget_tag` was last actually printed.
-    pub last_budget_tag_call_n: u64,
-    /// Last emitted `[agents: ...]` tag text.
-    pub last_agent_tag: String,
-    /// `call_n` at which `last_agent_tag` was last actually printed.
-    pub last_agent_tag_call_n: u64,
-    /// Last emitted `[squeez: WORKFLOW BURST ...]` text, deduped like the tags
-    /// above so a standing burst is stated once, not on every tool result.
-    pub last_burst_tag: String,
-    pub last_burst_tag_call_n: u64,
     /// Tokens actually consumed by sub-agents that have FINISHED, summed from
     /// their own transcripts. Truth, not estimate — see `note_agent_measured`.
     pub agent_measured_tokens: u64,
     /// How many spawns the above covers, so in-flight ones can be priced from
     /// observed siblings rather than a compiled-in constant.
     pub agent_measured_count: u64,
-    // ── Flag-forcing escape memo (E3) ────────────────────────────────────────
-    /// Base command strings whose arg-tier flag-forced variant failed once
-    /// (e.g. an injected `--json` the tool didn't recognize) -- session-long
-    /// like the skill store, so a repeated call never re-attempts the same
-    /// doomed injection. Bounded at MAX_FLAG_FORCE_FAILED entries.
-    pub flag_force_failed: Vec<String>,
     // ── Tunables (phase 5) — set from Config at session start, not persisted ─
     pub max_call_log: usize,
-    pub recent_window: usize,
-    pub similarity_threshold: f32,
 }
 
 impl Default for SessionContext {
@@ -294,20 +195,16 @@ impl Default for SessionContext {
             session_file: String::new(),
             session_epoch: 0,
             call_counter: 0,
-            dedup_floor_call: 0,
             seen_files: Vec::new(),
             seen_errors: Vec::new(),
             error_snippets: Vec::new(),
             seen_git_refs: Vec::new(),
             call_log: Vec::new(),
-            call_log_shingles: Vec::new(),
             tokens_bash: 0,
             tokens_read: 0,
             tokens_grep: 0,
             tokens_other: 0,
             reread_count: 0,
-            exact_dedup_hits: 0,
-            fuzzy_dedup_hits: 0,
             summarize_triggers: 0,
             intensity_ultra_calls: 0,
             agent_spawns: 0,
@@ -321,14 +218,6 @@ impl Default for SessionContext {
             cmd_repeat_name: Vec::new(),
             cmd_repeat_n: Vec::new(),
             nudged_keys: Vec::new(),
-            skill_inject_fp: Vec::new(),
-            skill_inject_call: Vec::new(),
-            read_dedup_path: Vec::new(),
-            read_dedup_fp: Vec::new(),
-            read_dedup_call: Vec::new(),
-            read_snap_path: Vec::new(),
-            read_snap_blob: Vec::new(),
-            read_snap_call: Vec::new(),
             real_ctx_tokens: 0,
             real_ctx_window: 0,
             last_model: String::new(),
@@ -336,41 +225,16 @@ impl Default for SessionContext {
             calls_this_minute: 0,
             calls_minute_ts: 0,
             pending_warnings: Vec::new(),
-            image_fp: Vec::new(),
             shot_url_fp: Vec::new(),
             shot_url_ts: Vec::new(),
-            image_call: Vec::new(),
             last_activity_ts: 0,
             subagent_file_map_ids: Vec::new(),
             subagent_file_map_paths: Vec::new(),
-            last_budget_tag: String::new(),
-            last_budget_tag_call_n: 0,
-            last_agent_tag: String::new(),
-            last_agent_tag_call_n: 0,
-            last_burst_tag: String::new(),
-            last_burst_tag_call_n: 0,
             agent_measured_tokens: 0,
             agent_measured_count: 0,
-            flag_force_failed: Vec::new(),
             max_call_log: DEFAULT_MAX_CALL_LOG,
-            recent_window: DEFAULT_RECENT_WINDOW,
-            similarity_threshold: DEFAULT_SIMILARITY_THRESHOLD,
         }
     }
-}
-
-/// Result of `SessionContext::lookup_similar` — the matched call entry plus
-/// the Jaccard similarity score (always ≥ `SIMILARITY_THRESHOLD`).
-#[derive(Debug, Clone)]
-pub struct SimilarMatch {
-    pub call_n: u64,
-    pub short_hash: String,
-    pub similarity: f32,
-    /// Label of the call that matched (`CallEntry::cmd_short`). Carried out so
-    /// the replacement marker can name what it collapsed against — two
-    /// different files can hold byte-identical content, and a marker that only
-    /// says "#N" leaves the model unable to tell which one it saw.
-    pub cmd_short: String,
 }
 
 // ── context.json lock ──────────────────────────────────────────────────────
@@ -398,6 +262,11 @@ pub(crate) struct CtxLock {
 
 impl CtxLock {
     pub(crate) fn acquire(sessions_dir: &Path) -> Self {
+        Self::acquire_within(sessions_dir, LOCK_WAIT_MS)
+    }
+
+    /// Like [`CtxLock::acquire`], waiting at most `wait_ms` before failing open.
+    pub(crate) fn acquire_within(sessions_dir: &Path, wait_ms: u64) -> Self {
         let path = match session_key() {
             Some(k) => sessions_dir.join(SESSION_CTX_DIR).join(format!("{k}.lock")),
             None => sessions_dir.join("context.lock"),
@@ -405,7 +274,7 @@ impl CtxLock {
         if let Some(parent) = path.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        let deadline = std::time::Instant::now() + std::time::Duration::from_millis(LOCK_WAIT_MS);
+        let deadline = std::time::Instant::now() + std::time::Duration::from_millis(wait_ms);
         loop {
             match std::fs::OpenOptions::new()
                 .write(true)
@@ -621,8 +490,6 @@ impl SessionContext {
     /// Called in `context::pre_pass` after loading or constructing the context.
     pub fn init_tunables_from_config(&mut self, cfg: &Config) {
         self.max_call_log = cfg.max_call_log.max(1);
-        self.recent_window = cfg.recent_window as usize;
-        self.similarity_threshold = cfg.similarity_threshold.clamp(0.0, 1.0);
     }
 
     /// Read-modify-write `context.json` under an advisory lock.
@@ -640,7 +507,15 @@ impl SessionContext {
     /// update proceeds unlocked. A lost counter is a bad number; a hook that
     /// blocks a tool call is a broken session, and that trade is never worth it.
     pub fn update<F: FnOnce(&mut SessionContext)>(sessions_dir: &Path, f: F) {
-        let _guard = CtxLock::acquire(sessions_dir);
+        Self::update_within(sessions_dir, LOCK_WAIT_MS, f);
+    }
+
+    /// [`SessionContext::update`] with an explicit lock budget. Hooks use
+    /// `update`; a caller that is not on a tool call's critical path (a batch
+    /// job, or a test that issues many concurrent updates on a loaded machine)
+    /// may wait longer, and then the lock's serialization is exact.
+    pub fn update_within<F: FnOnce(&mut SessionContext)>(sessions_dir: &Path, wait_ms: u64, f: F) {
+        let _guard = CtxLock::acquire_within(sessions_dir, wait_ms);
         let mut ctx = SessionContext::load(sessions_dir);
         f(&mut ctx);
         ctx.save(sessions_dir);
@@ -657,7 +532,6 @@ impl SessionContext {
     /// (2026-10-07), and the burn rate measured a lifetime sum against one
     /// window's budget.
     pub fn begin_session(&mut self, session_file: &str) {
-        self.dedup_floor_call = self.call_counter;
         self.session_file = session_file.to_string();
         self.session_epoch = self.session_epoch.saturating_add(1);
         self.tokens_bash = 0;
@@ -665,8 +539,6 @@ impl SessionContext {
         self.tokens_grep = 0;
         self.tokens_other = 0;
         self.reread_count = 0;
-        self.exact_dedup_hits = 0;
-        self.fuzzy_dedup_hits = 0;
         self.summarize_triggers = 0;
         self.intensity_ultra_calls = 0;
         self.agent_spawns = 0;
@@ -675,10 +547,6 @@ impl SessionContext {
         self.agent_measured_count = 0;
         self.agent_spawn_log.clear();
         self.burn_window.clear();
-        self.last_agent_tag.clear();
-        self.last_agent_tag_call_n = 0;
-        self.last_burst_tag.clear();
-        self.last_burst_tag_call_n = 0;
     }
 
     /// Save a copy that was loaded a while ago, unless a session has started
@@ -742,46 +610,6 @@ impl SessionContext {
         self.call_counter
     }
 
-    /// Session-long lookup for a previously-injected skill body, keyed by its
-    /// FNV-1a-64 fingerprint. Returns the `call_n` of the first injection on an
-    /// exact hit. Unlike `lookup_recent`, this scans the entire session (no
-    /// `recent_window` bound) because skill re-injections recur far apart.
-    pub fn skill_dedup_lookup(&self, fp: u64) -> Option<u64> {
-        self.skill_inject_fp
-            .iter()
-            .position(|&f| f == fp)
-            .map(|i| self.skill_inject_call[i])
-            .filter(|&call_n| call_n > self.dedup_floor_call)
-    }
-
-    /// Record a skill body fingerprint as injected this session and return the
-    /// assigned `call_n`. Caller should only invoke after `skill_dedup_lookup`
-    /// returned `None` (first injection).
-    pub fn skill_dedup_record(&mut self, fp: u64) -> u64 {
-        let call_n = self.next_call_n();
-        self.skill_inject_fp.push(fp);
-        self.skill_inject_call.push(call_n);
-        call_n
-    }
-
-    /// Session-long lookup for a previously-seen image payload by fingerprint.
-    /// Returns the `call_n` of the first sighting on an exact hit.
-    pub fn image_dedup_lookup(&self, fp: u64) -> Option<u64> {
-        self.image_fp
-            .iter()
-            .position(|&f| f == fp)
-            .map(|i| self.image_call[i])
-            .filter(|&call_n| call_n > self.dedup_floor_call)
-    }
-
-    /// Record an image payload fingerprint and return the assigned `call_n`.
-    pub fn image_dedup_record(&mut self, fp: u64) -> u64 {
-        let call_n = self.next_call_n();
-        self.image_fp.push(fp);
-        self.image_call.push(call_n);
-        call_n
-    }
-
     /// Record a browser screenshot of `url` at time `now`. Returns
     /// `Some(elapsed_secs)` exactly once per URL per session when the same page
     /// is screenshotted again within `window_secs` of the previous shot — the
@@ -836,193 +664,25 @@ impl SessionContext {
             .collect()
     }
 
+    /// Append one call to the call log (read by `squeez_recent_calls`). The log
+    /// is capped at `max_call_log`; nothing here decides what a later call emits.
     pub fn record_call(&mut self, cmd: &str, output_hash: u64, output_len: usize, call_n: u64) {
-        self.record_call_with_shingles(cmd, output_hash, output_len, call_n, Vec::new());
-    }
-
-    /// Like `record_call`, but additionally stores a MinHash shingle sketch
-    /// of the output so that `lookup_similar` can find near-matches later.
-    pub fn record_call_with_shingles(
-        &mut self,
-        cmd: &str,
-        output_hash: u64,
-        output_len: usize,
-        call_n: u64,
-        shingles: Vec<u64>,
-    ) {
-        let short = short_hex(output_hash);
         let cmd_short: String = cmd.chars().take(40).collect();
         self.call_log.push(CallEntry {
             call_n,
             cmd_short,
             output_hash,
             output_len,
-            short_hash: short,
+            short_hash: short_hex(output_hash),
         });
-        // Keep shingles parallel to call_log (pad with empty if missing).
-        while self.call_log_shingles.len() < self.call_log.len() - 1 {
-            self.call_log_shingles.push(Vec::new());
-        }
-        self.call_log_shingles.push(shingles);
         if self.call_log.len() > self.max_call_log {
             let drop_n = self.call_log.len() - self.max_call_log;
             self.call_log.drain(0..drop_n);
-            // Drop the same prefix from shingles to keep parity.
-            let drop_s = self.call_log_shingles.len().min(drop_n);
-            self.call_log_shingles.drain(0..drop_s);
-        }
-    }
-
-    /// Lookup a recent call with matching hash AND output_len. Only considers
-    /// the last `self.recent_window` entries, and never a call at or below
-    /// `dedup_floor_call` (its output has left the model's context).
-    pub fn lookup_recent(&self, hash: u64, len: usize) -> Option<&CallEntry> {
-        let start = self.call_log.len().saturating_sub(self.recent_window);
-        self.call_log[start..].iter().find(|e| {
-            e.output_hash == hash && e.output_len == len && e.call_n > self.dedup_floor_call
-        })
-    }
-
-    /// Lookup the highest-similarity recent call whose Jaccard distance to
-    /// `query_shingles` is at least `self.similarity_threshold` AND whose length
-    /// ratio with `query_len` is within `LENGTH_RATIO_GUARD`. Considers only
-    /// the last `self.recent_window` entries.
-    ///
-    /// Returns `None` when:
-    /// - the query has no shingles (text too short for trigrams)
-    /// - no candidate clears the threshold
-    /// - shingles have not been recorded yet for the matching call (legacy load)
-    pub fn lookup_similar(&self, query_shingles: &[u64], query_len: usize) -> Option<SimilarMatch> {
-        if query_shingles.is_empty() {
-            return None;
-        }
-        let log_len = self.call_log.len();
-        let start = log_len.saturating_sub(self.recent_window);
-        // Walk only the part of call_log that has parallel shingles.
-        let s_len = self.call_log_shingles.len();
-        // Calls without recorded shingles (older entries) are skipped silently.
-        let mut best: Option<SimilarMatch> = None;
-        for i in start..log_len {
-            if i >= s_len {
-                break;
-            }
-            let candidate_shingles = &self.call_log_shingles[i];
-            if candidate_shingles.is_empty() {
-                continue;
-            }
-            let entry = &self.call_log[i];
-            if entry.call_n <= self.dedup_floor_call {
-                continue;
-            }
-            // Length-ratio guard (symmetric): min/max ≥ LENGTH_RATIO_GUARD.
-            let qlen = query_len.max(1) as f32;
-            let elen = entry.output_len.max(1) as f32;
-            let ratio = qlen.min(elen) / qlen.max(elen);
-            if ratio < LENGTH_RATIO_GUARD {
-                continue;
-            }
-            let sim = jaccard(query_shingles, candidate_shingles);
-            if sim < self.similarity_threshold {
-                continue;
-            }
-            let take = match &best {
-                Some(b) => sim > b.similarity,
-                None => true,
-            };
-            if take {
-                best = Some(SimilarMatch {
-                    call_n: entry.call_n,
-                    short_hash: entry.short_hash.clone(),
-                    similarity: sim,
-                    cmd_short: entry.cmd_short.clone(),
-                });
-            }
-        }
-        best
-    }
-
-    /// Session-long lookup for a previously-read file, keyed by path AND the
-    /// FNV-1a-64 of its content. Both must match: same path with new content
-    /// is a real change, same content at a different path is a different
-    /// answer to a different question. Never cites a call at or below
-    /// `dedup_floor_call`.
-    /// The stash id and call of the latest full read of `path` that is still
-    /// in the model's context (above the dedup floor).
-    pub fn read_snap_lookup(&self, path: &str) -> Option<(String, u64)> {
-        let i = self.read_snap_path.iter().rposition(|p| p == path)?;
-        let call = *self.read_snap_call.get(i)?;
-        (call > self.dedup_floor_call).then(|| (self.read_snap_blob.get(i).cloned().unwrap_or_default(), call))
-    }
-
-    /// Remember the content shown for a full read of `path` (one entry per path).
-    pub fn read_snap_record(&mut self, path: &str, blob: &str, call_n: u64) {
-        let n = self.read_snap_path.len().min(self.read_snap_blob.len()).min(self.read_snap_call.len());
-        self.read_snap_path.truncate(n);
-        self.read_snap_blob.truncate(n);
-        self.read_snap_call.truncate(n);
-        if let Some(i) = self.read_snap_path.iter().position(|p| p == path) {
-            self.read_snap_path.remove(i);
-            self.read_snap_blob.remove(i);
-            self.read_snap_call.remove(i);
-        }
-        self.read_snap_path.push(path.to_string());
-        self.read_snap_blob.push(blob.to_string());
-        self.read_snap_call.push(call_n);
-        if self.read_snap_path.len() > 64 {
-            self.read_snap_path.remove(0);
-            self.read_snap_blob.remove(0);
-            self.read_snap_call.remove(0);
-        }
-    }
-
-    pub fn read_dedup_lookup(&self, path: &str, fp: u64) -> Option<u64> {
-        self.read_dedup_path
-            .iter()
-            .zip(self.read_dedup_fp.iter())
-            .position(|(p, f)| p == path && *f == fp)
-            .map(|i| self.read_dedup_call[i])
-            .filter(|&call_n| call_n > self.dedup_floor_call)
-    }
-
-    /// Record a file read under an already-assigned `call_n`. Caller should
-    /// only invoke after `read_dedup_lookup` returned `None` (first read).
-    ///
-    /// Takes the call number rather than minting one so a single Read consumes
-    /// exactly one `call_n` across both this store and the windowed
-    /// `call_log` — otherwise the `#N` in the two markers drift apart.
-    pub fn read_dedup_record(&mut self, path: &str, fp: u64, call_n: u64) {
-        self.read_dedup_path.push(path.to_string());
-        self.read_dedup_fp.push(fp);
-        self.read_dedup_call.push(call_n);
-        if self.read_dedup_path.len() > MAX_READ_DEDUP {
-            let drop_n = self.read_dedup_path.len() - MAX_READ_DEDUP;
-            self.read_dedup_path.drain(0..drop_n);
-            self.read_dedup_fp.drain(0..drop_n);
-            self.read_dedup_call.drain(0..drop_n);
-        }
-    }
-
-    /// Forget every read recorded for `path`. Called when the file is written
-    /// or created: the model's view of it is stale, so a later read must reach
-    /// it intact even if the content happens to hash back to an earlier value.
-    pub fn read_dedup_invalidate(&mut self, path: &str) {
-        let mut i = 0;
-        while i < self.read_dedup_path.len() {
-            if self.read_dedup_path[i] == path {
-                self.read_dedup_path.remove(i);
-                self.read_dedup_fp.remove(i);
-                self.read_dedup_call.remove(i);
-            } else {
-                i += 1;
-            }
         }
     }
 
     /// Record a file access with an explicit access type (phase 4).
     pub fn note_file(&mut self, path: &str, access: FileAccess) {
-        if matches!(access, FileAccess::Write | FileAccess::Created) {
-            self.read_dedup_invalidate(path);
-        }
         let call_n = self.call_counter;
         if let Some(existing) = self.seen_files.iter_mut().find(|fp| fp.path == path) {
             existing.last_seen_call = call_n;
@@ -1085,16 +745,6 @@ impl SessionContext {
     }
 
     // ── Phase 6 stat helpers ─────────────────────────────────────────────
-
-    /// Record an exact-hash redundancy hit (called from wrap.rs after check()).
-    pub fn note_redundancy_hit_exact(&mut self) {
-        self.exact_dedup_hits = self.exact_dedup_hits.saturating_add(1);
-    }
-
-    /// Record a fuzzy-similarity redundancy hit (called from wrap.rs after check()).
-    pub fn note_redundancy_hit_fuzzy(&mut self) {
-        self.fuzzy_dedup_hits = self.fuzzy_dedup_hits.saturating_add(1);
-    }
 
     /// Record that the summarizer was triggered for this call.
     pub fn note_summarize_trigger(&mut self) {
@@ -1169,7 +819,7 @@ impl SessionContext {
         }
         let avg = self.agent_measured_tokens / self.agent_measured_count.max(1);
         let in_flight =
-            (self.agent_spawns as u64).saturating_sub(self.agent_measured_count) as u64;
+            (self.agent_spawns as u64).saturating_sub(self.agent_measured_count);
         self.agent_measured_tokens
             .saturating_add(in_flight.saturating_mul(avg))
     }
@@ -1261,13 +911,6 @@ impl SessionContext {
         }
     }
 
-    pub fn file_was_seen(&self, path: &str) -> Option<u64> {
-        self.seen_files
-            .iter()
-            .find(|f| f.path == path)
-            .map(|f| f.last_seen_call)
-    }
-
     /// Record files read by `agent_id` and return any paths that were already
     /// seen by a **different** agent in this session (cross-agent dup reads).
     /// The map is bounded at `MAX_AGENT_SPAWN_LOG` entries; the oldest is evicted
@@ -1316,77 +959,6 @@ impl SessionContext {
         }
         dups
     }
-
-    /// Clear the header tag-dedup memo (budget/agent tags). Called after
-    /// `/compact` — the model's context was just rebuilt and no longer holds
-    /// whatever tag value it last saw, so the next header should re-emit
-    /// both tags regardless of whether the value actually changed.
-    pub fn reset_header_tag_memo(&mut self) {
-        self.last_budget_tag.clear();
-        self.last_budget_tag_call_n = 0;
-        self.last_agent_tag.clear();
-        self.last_agent_tag_call_n = 0;
-        self.last_burst_tag.clear();
-        self.last_burst_tag_call_n = 0;
-    }
-}
-
-// ── Header tag dedup (E1) ────────────────────────────────────────────────────
-
-/// Calls between forced refreshes of an unchanged header tag — a repeated
-/// `[budget: ...]`/`[agents: ...]` value is pure overhead once the model has
-/// already seen it, but a periodic refresher keeps it from vanishing forever
-/// if the model's window slides past the original emission.
-const TAG_REFRESH_INTERVAL: u64 = 10;
-
-/// Decide whether a header tag segment should be printed this call, updating
-/// the memo in place. Returns `false` (never emitted) for an empty `value` —
-/// there's nothing to show or memoize. Otherwise returns `true` when `value`
-/// differs from the last emission or `TAG_REFRESH_INTERVAL` calls have
-/// elapsed since the last emission.
-pub fn dedup_header_tag(
-    last_value: &mut String,
-    last_call_n: &mut u64,
-    value: &str,
-    call_n: u64,
-) -> bool {
-    if value.is_empty() {
-        return false;
-    }
-    let changed = value != last_value.as_str();
-    let stale = call_n.saturating_sub(*last_call_n) >= TAG_REFRESH_INTERVAL;
-    if changed || stale {
-        *last_value = value.to_string();
-        *last_call_n = call_n;
-        true
-    } else {
-        false
-    }
-}
-
-// ── Cross-call hint ────────────────────────────────────────────────────────
-
-/// If `cmd` is a raw read of a file already in context, return a hint line.
-/// Recognised: cat, head, tail, less, more, bat.
-pub fn raw_read_hint(ctx: &SessionContext, cmd: &str) -> Option<String> {
-    let mut parts = cmd.trim().split_whitespace();
-    let prog = parts.next()?;
-    let prog = prog.rsplit('/').next().unwrap_or(prog);
-    if !matches!(prog, "cat" | "head" | "tail" | "less" | "more" | "bat") {
-        return None;
-    }
-    for arg in parts {
-        if arg.starts_with('-') {
-            continue;
-        }
-        if let Some(call_n) = ctx.file_was_seen(arg) {
-            return Some(format!(
-                "# squeez hint: {} already in context (Read tool, call #{}) — reuse cached content if possible",
-                arg, call_n
-            ));
-        }
-    }
-    None
 }
 
 // ── Quota / plan-limit error detection ─────────────────────────────────────
@@ -1490,26 +1062,6 @@ impl SessionContext {
         let cl_len: Vec<usize> = self.call_log.iter().map(|c| c.output_len).collect();
         let cl_short: Vec<String> = self.call_log.iter().map(|c| c.short_hash.clone()).collect();
 
-        // Encode each shingle set as a `;`-joined string and wrap in str_array.
-        // We use `;` rather than `,` because json_util::extract_str_array splits
-        // its outer items on `,`, so commas inside string values would break
-        // round-trip. Padding ensures parallelism with call_log even if some
-        // entries pre-date the shingle field.
-        let mut cl_sh_strs: Vec<String> = Vec::with_capacity(self.call_log.len());
-        for i in 0..self.call_log.len() {
-            let s = self
-                .call_log_shingles
-                .get(i)
-                .map(|v| {
-                    v.iter()
-                        .map(|n| n.to_string())
-                        .collect::<Vec<_>>()
-                        .join(";")
-                })
-                .unwrap_or_default();
-            cl_sh_strs.push(s);
-        }
-
         let sf_path: Vec<String> = self.seen_files.iter().map(|f| f.path.clone()).collect();
         let sf_size: Vec<u64> = self
             .seen_files
@@ -1556,12 +1108,12 @@ impl SessionContext {
         format!(
             "{{\"session_file\":\"{}\",\"call_counter\":{},\
 \"call_log_n\":{},\"call_log_cmd\":{},\"call_log_hash\":{},\"call_log_len\":{},\"call_log_short\":{},\
-\"call_log_shingles\":{},\
+\
 \"seen_files_path\":{},\"seen_files_size\":{},\"seen_files_last\":{},\"seen_files_access\":{},\
 \"seen_errors\":{},\"error_snippet_fp\":{},\"error_snippet_text\":{},\
 \"seen_git_refs\":{},\
 \"tokens_bash\":{},\"tokens_read\":{},\"tokens_grep\":{},\"tokens_other\":{},\"reread_count\":{},\
-\"exact_dedup_hits\":{},\"fuzzy_dedup_hits\":{},\"summarize_triggers\":{},\"intensity_ultra_calls\":{},\
+\"summarize_triggers\":{},\"intensity_ultra_calls\":{},\
 \"agent_spawns\":{},\"agent_estimated_tokens\":{},\
 \"agent_spawn_log_call_n\":{},\"agent_spawn_log_tool\":{},\"agent_spawn_log_tokens\":{},\"agent_spawn_log_ts\":{},\
 \"burn_window_call_n\":{},\"burn_window_tokens\":{},\"burn_window_ts\":{},\
@@ -1569,16 +1121,16 @@ impl SessionContext {
 \"file_mod_path\":{},\"file_mod_n\":{},\
 \"cmd_repeat_name\":{},\"cmd_repeat_n\":{},\
 \"nudged_keys\":{},\
-\"skill_inject_fp\":{},\"skill_inject_call\":{},\
-\"dedup_floor_call\":{},\
-\"read_dedup_path\":{},\"read_dedup_fp\":{},\"read_dedup_call\":{},\
-\"read_snap_path\":{},\"read_snap_blob\":{},\"read_snap_call\":{},\
+\
+\
+\
+\
 \"real_ctx_tokens\":{},\"real_ctx_window\":{},\"last_model\":\"{}\",\"real_cache_read_tokens\":{},\"calls_this_minute\":{},\"calls_minute_ts\":{},\"pending_warnings\":{},\
-\"image_fp\":{},\"image_call\":{},\
+\
 \"shot_url_fp\":{},\"shot_url_ts\":{},\
 \"last_activity_ts\":{},\"subagent_file_map_ids\":{},\"subagent_file_map_paths\":{},\
-\"last_budget_tag\":\"{}\",\"last_budget_tag_call_n\":{},\"last_agent_tag\":\"{}\",\"last_agent_tag_call_n\":{},\"last_burst_tag\":\"{}\",\"last_burst_tag_call_n\":{},\"agent_measured_tokens\":{},\"agent_measured_count\":{},\
-\"flag_force_failed\":{},\"session_epoch\":{}}}",
+\"agent_measured_tokens\":{},\"agent_measured_count\":{},\
+\"session_epoch\":{}}}",
             json_util::escape_str(&self.session_file),
             self.call_counter,
             json_util::u64_array(&cl_n),
@@ -1586,7 +1138,6 @@ impl SessionContext {
             json_util::u64_array(&cl_hash),
             json_util::usize_array(&cl_len),
             json_util::str_array(&cl_short),
-            json_util::str_array(&cl_sh_strs),
             json_util::str_array(&sf_path),
             json_util::u64_array(&sf_size),
             json_util::u64_array(&sf_last),
@@ -1600,8 +1151,6 @@ impl SessionContext {
             self.tokens_grep,
             self.tokens_other,
             self.reread_count,
-            self.exact_dedup_hits,
-            self.fuzzy_dedup_hits,
             self.summarize_triggers,
             self.intensity_ultra_calls,
             self.agent_spawns,
@@ -1620,15 +1169,6 @@ impl SessionContext {
             json_util::str_array(&self.cmd_repeat_name),
             json_util::u64_array(&cr_n_u64),
             json_util::str_array(&self.nudged_keys),
-            json_util::u64_array(&self.skill_inject_fp),
-            json_util::u64_array(&self.skill_inject_call),
-            self.dedup_floor_call,
-            json_util::str_array(&self.read_dedup_path),
-            json_util::u64_array(&self.read_dedup_fp),
-            json_util::u64_array(&self.read_dedup_call),
-            json_util::str_array(&self.read_snap_path),
-            json_util::str_array(&self.read_snap_blob),
-            json_util::u64_array(&self.read_snap_call),
             self.real_ctx_tokens,
             self.real_ctx_window,
             json_util::escape_str(&self.last_model),
@@ -1636,32 +1176,20 @@ impl SessionContext {
             self.calls_this_minute,
             self.calls_minute_ts,
             json_util::str_array(&self.pending_warnings),
-            json_util::u64_array(&self.image_fp),
-            json_util::u64_array(&self.image_call),
             json_util::u64_array(&self.shot_url_fp),
             json_util::u64_array(&self.shot_url_ts),
             self.last_activity_ts,
             json_util::str_array(&self.subagent_file_map_ids),
             json_util::str_array(&self.subagent_file_map_paths),
-            json_util::escape_str(&self.last_budget_tag),
-            self.last_budget_tag_call_n,
-            json_util::escape_str(&self.last_agent_tag),
-            self.last_agent_tag_call_n,
-            json_util::escape_str(&self.last_burst_tag),
-            self.last_burst_tag_call_n,
             self.agent_measured_tokens,
             self.agent_measured_count,
-            json_util::str_array(&self.flag_force_failed),
             self.session_epoch,
         )
     }
 
     pub fn from_json(s: &str) -> Self {
         let map = json_util::extract_all(s);
-        let mut c = Self::default();
-        c.session_file = json_util::map_str(&map, "session_file").unwrap_or_default();
-        c.session_epoch = json_util::map_u64(&map, "session_epoch").unwrap_or(0);
-        c.call_counter = json_util::map_u64(&map, "call_counter").unwrap_or(0);
+        let mut c = Self { session_file: json_util::map_str(&map, "session_file").unwrap_or_default(), session_epoch: json_util::map_u64(&map, "session_epoch").unwrap_or(0), call_counter: json_util::map_u64(&map, "call_counter").unwrap_or(0), ..Self::default() };
 
         let cl_n = json_util::map_u64_array(&map, "call_log_n");
         let cl_cmd = json_util::map_str_array(&map, "call_log_cmd");
@@ -1682,23 +1210,6 @@ impl SessionContext {
                 output_len: cl_len[i] as usize,
                 short_hash: cl_short[i].clone(),
             });
-        }
-
-        // Shingles — optional field for backwards compatibility with older
-        // context.json files. Inner separator is `;` (see to_json comment).
-        // If absent or shorter than call_log, missing entries are left as
-        // empty Vec and lookup_similar will skip them.
-        let cl_sh_strs = json_util::map_str_array(&map, "call_log_shingles");
-        for raw in cl_sh_strs.iter().take(n) {
-            if raw.is_empty() {
-                c.call_log_shingles.push(Vec::new());
-            } else {
-                let parsed: Vec<u64> = raw
-                    .split(';')
-                    .filter_map(|t| t.parse::<u64>().ok())
-                    .collect();
-                c.call_log_shingles.push(parsed);
-            }
         }
 
         let sf_path = json_util::map_str_array(&map, "seen_files_path");
@@ -1739,8 +1250,6 @@ impl SessionContext {
         c.reread_count = json_util::map_u64(&map, "reread_count").unwrap_or(0) as u32;
 
         // Phase 6: stat counters — optional for backward compat.
-        c.exact_dedup_hits = json_util::map_u64(&map, "exact_dedup_hits").unwrap_or(0) as u32;
-        c.fuzzy_dedup_hits = json_util::map_u64(&map, "fuzzy_dedup_hits").unwrap_or(0) as u32;
         c.summarize_triggers = json_util::map_u64(&map, "summarize_triggers").unwrap_or(0) as u32;
         c.intensity_ultra_calls =
             json_util::map_u64(&map, "intensity_ultra_calls").unwrap_or(0) as u32;
@@ -1800,29 +1309,7 @@ impl SessionContext {
 
         c.nudged_keys = json_util::map_str_array(&map, "nudged_keys");
 
-        // Skill-injection dedup store — optional for backward compat.
-        let si_fp = json_util::map_u64_array(&map, "skill_inject_fp");
-        let si_call = json_util::map_u64_array(&map, "skill_inject_call");
-        let si_len = si_fp.len().min(si_call.len());
-        c.skill_inject_fp = si_fp.iter().take(si_len).copied().collect();
-        c.skill_inject_call = si_call.iter().take(si_len).copied().collect();
-
-        // Dedup floor + read-dedup store — optional for backward compat. A
-        // legacy file loads with floor 0 (no floor) and an empty store, which
-        // is exactly the pre-change behaviour.
-        c.dedup_floor_call = json_util::map_u64(&map, "dedup_floor_call").unwrap_or(0);
-        let rd_path = json_util::map_str_array(&map, "read_dedup_path");
-        let rd_fp = json_util::map_u64_array(&map, "read_dedup_fp");
-        let rd_call = json_util::map_u64_array(&map, "read_dedup_call");
-        let rd_len = rd_path.len().min(rd_fp.len()).min(rd_call.len());
-        c.read_dedup_path = rd_path.iter().take(rd_len).cloned().collect();
-        c.read_dedup_fp = rd_fp.iter().take(rd_len).copied().collect();
-        c.read_dedup_call = rd_call.iter().take(rd_len).copied().collect();
-        c.read_snap_path = json_util::map_str_array(&map, "read_snap_path");
-        c.read_snap_blob = json_util::map_str_array(&map, "read_snap_blob");
-        c.read_snap_call = json_util::map_u64_array(&map, "read_snap_call");
-
-        // Real-context + pending warnings + image dedup — optional for
+        // Real-context + pending warnings — optional for
         // backward compat with older context.json files.
         c.real_ctx_tokens = json_util::map_u64(&map, "real_ctx_tokens").unwrap_or(0);
         c.real_ctx_window = json_util::map_u64(&map, "real_ctx_window").unwrap_or(0);
@@ -1831,11 +1318,6 @@ impl SessionContext {
         c.calls_this_minute = json_util::map_u64(&map, "calls_this_minute").unwrap_or(0) as u32;
         c.calls_minute_ts = json_util::map_u64(&map, "calls_minute_ts").unwrap_or(0);
         c.pending_warnings = json_util::map_str_array(&map, "pending_warnings");
-        let im_fp = json_util::map_u64_array(&map, "image_fp");
-        let im_call = json_util::map_u64_array(&map, "image_call");
-        let im_len = im_fp.len().min(im_call.len());
-        c.image_fp = im_fp.iter().take(im_len).copied().collect();
-        c.image_call = im_call.iter().take(im_len).copied().collect();
         // Repeated-screenshot advisory (S3.2) — optional for backward compat;
         // absent keys deserialize to empty, so old context.json loads cleanly.
         let su_fp = json_util::map_u64_array(&map, "shot_url_fp");
@@ -1852,20 +1334,10 @@ impl SessionContext {
         c.subagent_file_map_ids = saf_ids.iter().take(saf_len).cloned().collect();
         c.subagent_file_map_paths = saf_paths.iter().take(saf_len).cloned().collect();
 
-        // Header tag dedup memo (E1) — optional for backward compat.
-        c.last_budget_tag = json_util::map_str(&map, "last_budget_tag").unwrap_or_default();
-        c.last_budget_tag_call_n = json_util::map_u64(&map, "last_budget_tag_call_n").unwrap_or(0);
-        c.last_agent_tag = json_util::map_str(&map, "last_agent_tag").unwrap_or_default();
-        c.last_agent_tag_call_n = json_util::map_u64(&map, "last_agent_tag_call_n").unwrap_or(0);
-        // Absent in context.json files written before the burst tag existed —
-        // defaults to empty, which just means the next burst states itself once.
-        c.last_burst_tag = json_util::map_str(&map, "last_burst_tag").unwrap_or_default();
-        c.last_burst_tag_call_n = json_util::map_u64(&map, "last_burst_tag_call_n").unwrap_or(0);
         c.agent_measured_tokens = json_util::map_u64(&map, "agent_measured_tokens").unwrap_or(0);
         c.agent_measured_count = json_util::map_u64(&map, "agent_measured_count").unwrap_or(0);
 
         // Flag-force escape memo (E3) — optional for backward compat.
-        c.flag_force_failed = json_util::map_str_array(&map, "flag_force_failed");
 
         c
     }
@@ -1875,125 +1347,77 @@ impl SessionContext {
 mod tests {
     use super::*;
 
+    // ── Removed header-tag memo fields (T-258) ───────────────────────────────
+
     #[test]
-    fn skill_dedup_lookup_and_record() {
-        let mut c = SessionContext::default();
-        assert_eq!(c.skill_dedup_lookup(0xABCD), None);
-        let call_n = c.skill_dedup_record(0xABCD);
-        assert_eq!(c.skill_dedup_lookup(0xABCD), Some(call_n));
-        // A different fingerprint is independent.
-        assert_eq!(c.skill_dedup_lookup(0x1234), None);
+    fn legacy_header_tag_fields_load_and_are_dropped_on_save() {
+        // A context.json written before the header-tag memo was removed still
+        // carries these keys. They must load without error, and the next save
+        // must not write them back.
+        let c = SessionContext { call_counter: 42, ..SessionContext::default() };
+        let legacy_keys = concat!(
+            "\"last_budget_tag\":\"[budget: ~5 calls left]\",\"last_budget_tag_call_n\":7,",
+            "\"last_agent_tag\":\"[agents: 2 calls]\",\"last_agent_tag_call_n\":7,",
+            "\"last_burst_tag\":\"[squeez: WORKFLOW BURST]\",\"last_burst_tag_call_n\":7,",
+        );
+        let json = c.to_json().replacen(
+            "\"agent_measured_tokens\":",
+            &format!("{legacy_keys}\"agent_measured_tokens\":"),
+            1,
+        );
+        assert!(json.contains("last_burst_tag"), "fixture must carry the legacy keys");
+        let restored = SessionContext::from_json(&json);
+        assert_eq!(restored.call_counter, 42);
+        let saved = restored.to_json();
+        for key in ["last_budget_tag", "last_agent_tag", "last_burst_tag"] {
+            assert!(!saved.contains(key), "{key} must be dropped on save");
+        }
     }
 
     #[test]
-    fn skill_dedup_survives_json_roundtrip() {
-        let mut c = SessionContext::default();
-        let call_n = c.skill_dedup_record(0xDEADBEEF);
-        let restored = SessionContext::from_json(&c.to_json());
-        assert_eq!(restored.skill_dedup_lookup(0xDEADBEEF), Some(call_n));
-    }
-
-    // ── Header tag dedup (E1) ────────────────────────────────────────────────
-
-    #[test]
-    fn dedup_header_tag_suppresses_unchanged_value() {
-        let mut last = String::new();
-        let mut last_n = 0u64;
-        // First emission: empty → value is a change, must show.
-        assert!(dedup_header_tag(
-            &mut last,
-            &mut last_n,
-            "[budget: ~10 calls left]",
-            1
-        ));
-        assert_eq!(last, "[budget: ~10 calls left]");
-        assert_eq!(last_n, 1);
-        // Second call, unchanged value, within the refresh window: suppressed.
-        assert!(!dedup_header_tag(
-            &mut last,
-            &mut last_n,
-            "[budget: ~10 calls left]",
-            2
-        ));
-        assert_eq!(last_n, 1, "memo must not move on a suppressed call");
-        // Value changed: reappears.
-        assert!(dedup_header_tag(
-            &mut last,
-            &mut last_n,
-            "[budget: ~9 calls left]",
-            3
-        ));
-        assert_eq!(last, "[budget: ~9 calls left]");
-        assert_eq!(last_n, 3);
-    }
-
-    #[test]
-    fn dedup_header_tag_refreshes_after_interval() {
-        let mut last = "[budget: ~10 calls left]".to_string();
-        let mut last_n = 1u64;
-        // Same value, but TAG_REFRESH_INTERVAL calls have elapsed — the
-        // periodic refresher forces re-emission even though unchanged.
-        assert!(dedup_header_tag(
-            &mut last,
-            &mut last_n,
-            "[budget: ~10 calls left]",
-            11
-        ));
-        assert_eq!(last_n, 11);
-    }
-
-    #[test]
-    fn dedup_header_tag_empty_value_never_emitted() {
-        let mut last = String::new();
-        let mut last_n = 0u64;
-        assert!(!dedup_header_tag(&mut last, &mut last_n, "", 5));
-        assert_eq!(last_n, 0, "empty value must not be memoized as emitted");
-    }
-
-    #[test]
-    fn reset_header_tag_memo_clears_state() {
-        let mut ctx = SessionContext::default();
-        ctx.last_budget_tag = "[budget: ~5 calls left]".to_string();
-        ctx.last_budget_tag_call_n = 7;
-        ctx.last_agent_tag = "[agents: 2 calls]".to_string();
-        ctx.last_agent_tag_call_n = 7;
-        ctx.reset_header_tag_memo();
-        assert!(ctx.last_budget_tag.is_empty());
-        assert_eq!(ctx.last_budget_tag_call_n, 0);
-        assert!(ctx.last_agent_tag.is_empty());
-        assert_eq!(ctx.last_agent_tag_call_n, 0);
-    }
-
-    #[test]
-    fn header_tag_memo_survives_json_roundtrip() {
-        let mut c = SessionContext::default();
-        c.last_budget_tag = "[budget: ~5 calls left]".to_string();
-        c.last_budget_tag_call_n = 12;
-        c.last_agent_tag = "[agents: 3 calls, ~900K est. tokens]".to_string();
-        c.last_agent_tag_call_n = 12;
-        let restored = SessionContext::from_json(&c.to_json());
-        assert_eq!(restored.last_budget_tag, c.last_budget_tag);
-        assert_eq!(restored.last_budget_tag_call_n, c.last_budget_tag_call_n);
-        assert_eq!(restored.last_agent_tag, c.last_agent_tag);
-        assert_eq!(restored.last_agent_tag_call_n, c.last_agent_tag_call_n);
-    }
-
-    #[test]
-    fn image_dedup_lookup_and_roundtrip() {
-        let mut c = SessionContext::default();
-        assert_eq!(c.image_dedup_lookup(0x1111), None);
-        let call_n = c.image_dedup_record(0x1111);
-        assert_eq!(c.image_dedup_lookup(0x1111), Some(call_n));
-        let restored = SessionContext::from_json(&c.to_json());
-        assert_eq!(restored.image_dedup_lookup(0x1111), Some(call_n));
+    fn legacy_dedup_fields_load_and_are_dropped_on_save() {
+        // A context.json written before the cross-call dedup was removed (T-263)
+        // carries these keys. They must load without error, and the next save
+        // must write none of them back.
+        let c = SessionContext { call_counter: 42, ..SessionContext::default() };
+        let legacy = concat!(
+            "\"dedup_floor_call\":9,",
+            "\"call_log_shingles\":[\"1;2;3\"],",
+            "\"exact_dedup_hits\":3,\"fuzzy_dedup_hits\":1,",
+            "\"skill_inject_fp\":[7],\"skill_inject_call\":[5],",
+            "\"read_dedup_path\":[\"/a.rs\"],\"read_dedup_fp\":[8],\"read_dedup_call\":[6],",
+            "\"read_snap_path\":[\"/a.rs\"],\"read_snap_blob\":[\"blob\"],\"read_snap_call\":[6],",
+            "\"image_fp\":[11],\"image_call\":[4],",
+            "\"recent_window\":16,\"similarity_threshold\":0.85,",
+        );
+        let json = c.to_json().replacen(
+            "\"agent_measured_tokens\":",
+            &format!("{legacy}\"agent_measured_tokens\":"),
+            1,
+        );
+        assert!(json.contains("read_snap_blob"), "fixture must carry the legacy keys");
+        let restored = SessionContext::from_json(&json);
+        assert_eq!(restored.call_counter, 42, "live fields still load");
+        let saved = restored.to_json();
+        for key in [
+            "dedup_floor_call",
+            "call_log_shingles",
+            "exact_dedup_hits",
+            "fuzzy_dedup_hits",
+            "skill_inject_fp",
+            "read_dedup_path",
+            "read_snap_blob",
+            "image_fp",
+            "recent_window",
+            "similarity_threshold",
+        ] {
+            assert!(!saved.contains(key), "{key} must be dropped on save");
+        }
     }
 
     #[test]
     fn real_ctx_tokens_survives_roundtrip() {
-        let mut c = SessionContext::default();
-        c.real_ctx_tokens = 286_129;
-        c.real_ctx_window = 1_000_000;
-        c.last_model = "claude-opus-5-5".to_string();
+        let c = SessionContext { real_ctx_tokens: 286_129, real_ctx_window: 1_000_000, last_model: "claude-opus-5-5".to_string(), ..SessionContext::default() };
         let restored = SessionContext::from_json(&c.to_json());
         assert_eq!(restored.real_ctx_tokens, 286_129);
         assert_eq!(restored.real_ctx_window, 1_000_000);
@@ -2049,20 +1473,6 @@ mod tests {
     }
 
     #[test]
-    fn lookup_recent_only_within_window() {
-        let mut c = SessionContext::default();
-        // Record 25 calls: window=16 covers last 16 (calls 10..=25)
-        for i in 1..=25u64 {
-            c.next_call_n();
-            c.record_call(&format!("c{}", i), i * 10, i as usize, i);
-        }
-        // Last call hash present (call 25, hash=250, len=25)
-        assert!(c.lookup_recent(250, 25).is_some());
-        // Call 9 is outside window (window starts at call 10)
-        assert!(c.lookup_recent(90, 9).is_none());
-    }
-
-    #[test]
     fn note_files_dedup_and_caps() {
         let mut c = SessionContext::default();
         c.next_call_n();
@@ -2073,34 +1483,8 @@ mod tests {
     }
 
     #[test]
-    fn file_was_seen_returns_call_n() {
-        let mut c = SessionContext::default();
-        c.next_call_n();
-        c.note_files(&["/foo.rs".to_string()]);
-        assert_eq!(c.file_was_seen("/foo.rs"), Some(1));
-        assert_eq!(c.file_was_seen("/bar.rs"), None);
-    }
-
-    #[test]
-    fn raw_read_hint_detects_seen_file() {
-        let mut c = SessionContext::default();
-        c.next_call_n();
-        c.note_files(&["/foo.rs".to_string()]);
-        let hint = raw_read_hint(&c, "cat /foo.rs");
-        assert!(hint.is_some());
-        assert!(hint.unwrap().contains("/foo.rs"));
-    }
-
-    #[test]
-    fn raw_read_hint_ignores_unknown_program() {
-        let c = SessionContext::default();
-        assert!(raw_read_hint(&c, "git status").is_none());
-    }
-
-    #[test]
     fn json_round_trip() {
-        let mut c = SessionContext::default();
-        c.session_file = "2026-04-07-10.jsonl".to_string();
+        let mut c = SessionContext { session_file: "2026-04-07-10.jsonl".to_string(), ..SessionContext::default() };
         c.next_call_n();
         c.record_call("git status", 0xdead_beef, 100, 1);
         c.note_files(&["/a.rs".to_string(), "/b.rs".to_string()]);
@@ -2121,20 +1505,7 @@ mod tests {
     fn from_json_roundtrip_extract_all() {
         // Build a context, serialize, deserialize with extract_all-based from_json,
         // and verify all fields round-trip correctly.
-        let mut c = SessionContext::default();
-        c.session_file = "2026-04-19-12.jsonl".to_string();
-        c.call_counter = 7;
-        c.tokens_bash = 500;
-        c.tokens_read = 300;
-        c.tokens_grep = 100;
-        c.tokens_other = 50;
-        c.reread_count = 2;
-        c.exact_dedup_hits = 1;
-        c.fuzzy_dedup_hits = 3;
-        c.summarize_triggers = 2;
-        c.intensity_ultra_calls = 1;
-        c.agent_spawns = 1;
-        c.agent_estimated_tokens = 1000;
+        let mut c = SessionContext { session_file: "2026-04-19-12.jsonl".to_string(), call_counter: 7, tokens_bash: 500, tokens_read: 300, tokens_grep: 100, tokens_other: 50, reread_count: 2, summarize_triggers: 2, intensity_ultra_calls: 1, agent_spawns: 1, agent_estimated_tokens: 1000, ..SessionContext::default() };
         c.note_files(&["/a.rs".to_string(), "/b.rs".to_string()]);
         c.note_errors(&["error: missing field".to_string()]);
         c.note_git(&["abc1234def".to_string()]);
@@ -2151,8 +1522,6 @@ mod tests {
         assert_eq!(r.tokens_grep, c.tokens_grep);
         assert_eq!(r.tokens_other, c.tokens_other);
         assert_eq!(r.reread_count, c.reread_count);
-        assert_eq!(r.exact_dedup_hits, c.exact_dedup_hits);
-        assert_eq!(r.fuzzy_dedup_hits, c.fuzzy_dedup_hits);
         assert_eq!(r.call_log.len(), c.call_log.len());
         assert_eq!(r.seen_files.len(), c.seen_files.len());
         assert_eq!(r.seen_errors.len(), c.seen_errors.len());
@@ -2170,8 +1539,7 @@ mod tests {
         ));
         std::fs::create_dir_all(&dir).unwrap();
 
-        let mut c = SessionContext::default();
-        c.session_file = "test.jsonl".to_string();
+        let mut c = SessionContext { session_file: "test.jsonl".to_string(), ..SessionContext::default() };
         c.next_call_n();
         c.record_call("ls", 42, 10, 1);
         c.save(&dir);
@@ -2189,12 +1557,11 @@ mod tests {
         // Issue #229: each load/save re-escaped every backslash, so a tracked
         // Windows path doubled its backslashes per cycle.
         let path = r"C:\Users\You\test\path.txt";
-        let mut c = SessionContext::default();
-        c.session_file = r"C:\sessions\a.jsonl".to_string();
+        let mut c = SessionContext { session_file: r"C:\sessions\a.jsonl".to_string(), ..SessionContext::default() };
         c.note_file(path, FileAccess::Read);
         c.error_snippets.push((1, r#"error: "C:\x" not found"#.to_string()));
         c.seen_git_refs.push(r"refs\heads\main".to_string());
-        c.last_budget_tag = r"[a\b]".to_string();
+        c.last_model = r"[a\b]".to_string();
 
         let mut json = c.to_json();
         for _ in 0..8 {
@@ -2206,7 +1573,7 @@ mod tests {
         assert_eq!(r.session_file, c.session_file);
         assert_eq!(r.error_snippets[0].1, c.error_snippets[0].1);
         assert_eq!(r.seen_git_refs, c.seen_git_refs);
-        assert_eq!(r.last_budget_tag, c.last_budget_tag);
+        assert_eq!(r.last_model, c.last_model);
     }
 
     #[test]

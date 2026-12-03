@@ -1,0 +1,10 @@
+clang -Wall -Wextra -c foo.c -o foo.o
+foo.c:4:9: warning: unused variable 'total' [-Wunused-variable]
+    4 |     int total = a + b;
+      |         ^~~~~
+foo.c:6:12: error: use of undeclared identifier 'totl'
+    6 |     return totl;
+      |            ^~~~
+      |            total
+1 warning and 1 error generated.
+make: *** [Makefile:3: foo.o] Error 1

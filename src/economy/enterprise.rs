@@ -119,15 +119,6 @@ pub fn estimate_usd(saved_input_tokens: u64, model: PricingModel) -> f64 {
     (saved_input_tokens as f64) * model.input_usd_per_mtok() / 1_000_000.0
 }
 
-/// Render the wrap-header tag for the detected mode, e.g.
-/// `[squeez: enterprise=bedrock]`. Empty string when not in enterprise mode.
-pub fn header_tag(mode: EnterpriseMode) -> String {
-    if !mode.is_enterprise() {
-        return String::new();
-    }
-    format!("[squeez: enterprise={}]", mode.slug())
-}
-
 /// Render a single-line init banner line. Empty when no enterprise signal.
 pub fn init_banner_line(mode: EnterpriseMode, prior_session_saved_usd: f64) -> String {
     if !mode.is_enterprise() {
@@ -219,12 +210,6 @@ mod tests {
         assert!((estimate_usd(1_000_000, PricingModel::Opus47) - 5.0).abs() < 1e-9);
         // 1000 tokens at Sonnet = $0.003
         assert!((estimate_usd(1_000, PricingModel::Sonnet46) - 0.003).abs() < 1e-9);
-    }
-
-    #[test]
-    fn header_tag_empty_when_not_enterprise() {
-        assert!(header_tag(EnterpriseMode::None).is_empty());
-        assert_eq!(header_tag(EnterpriseMode::Bedrock), "[squeez: enterprise=bedrock]");
     }
 
     #[test]

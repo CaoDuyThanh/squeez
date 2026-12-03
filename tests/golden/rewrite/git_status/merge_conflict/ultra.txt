@@ -1,0 +1,2 @@
+main ↑1 | conflicted 1
+UU a.txt

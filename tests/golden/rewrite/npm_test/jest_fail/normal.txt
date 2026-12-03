@@ -1,0 +1,29 @@
+
+> demo@1.0.0 test
+> jest
+
+FAIL __tests__/math.test.js
+  ● add › adds negatives
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: -6
+    Received: -5
+
+      2 | describe('add', () => {
+      3 |   test('adds', () => expect(add(2, 3)).toBe(5));
+    > 4 |   test('adds negatives', () => expect(add(-2, -3)).toBe(-6));
+        |                                                    ^
+      5 |   test.skip('not ready', () => expect(1).toBe(2));
+      6 | });
+      7 | describe('parse', () => {
+
+      at Object.toBe (__tests__/math.test.js:4:52)
+
+PASS __tests__/list.test.js
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 1 skipped, 5 passed, 7 total
+Snapshots:   0 total
+Time:        0.552 s
+Ran all test suites.

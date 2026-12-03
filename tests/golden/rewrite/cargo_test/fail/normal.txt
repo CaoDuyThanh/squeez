@@ -1,0 +1,27 @@
+build: ct v0.1.0 (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/ct) | test [unoptimized + debuginfo] | 0.14s
+suite: unittests src/lib.rs (/tmp/claude-1000/-media-thanh-data-Projects-squeez/76ff2d63-3f62-4a9f-a24a-b7fba58e3c5a/scratchpad/target-ct/debug/deps/ct-2c7fb5b913fd71cd)
+ok: 3
+tests::math
+  adds
+  adds_negative
+tests::text
+  trims
+failed: 2
+tests::math
+  adds_wrong
+tests::text
+  boom
+ignored: 1
+tests::text
+  slow
+---- tests::math::adds_wrong ----
+thread 'tests::math::adds_wrong' (1010309) panicked at src/lib.rs:9:35:
+assertion `left == right` failed: two plus two
+  left: 4
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- tests::text::boom ----
+thread 'tests::text::boom' (1010310) panicked at src/lib.rs:14:64:
+index out of bounds: the len is 0 but the index is 3
+finished 0.00s
+error: test failed, to rerun pass `--lib`

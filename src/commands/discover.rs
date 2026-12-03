@@ -1,5 +1,5 @@
 //! `squeez discover` (E8) — ranks commands whose compression is weak
-//! (dispatch falls through to GenericHandler, or achieves <15% reduction)
+//! (no rewriter or handler matches, or achieves <15% reduction)
 //! by total tokens emitted, so a user can see where a custom filter-DSL
 //! rule (E8's other half) would pay off most.
 //!
@@ -60,7 +60,7 @@ pub fn format_table(candidates: &[Candidate]) -> String {
         return "squeez discover: no filter-DSL candidates found (all handled commands compress well or no data yet).\n".to_string();
     }
     let mut out = String::from(
-        "Top filter-DSL candidates (GenericHandler or <15% reduction), by tokens emitted:\n",
+        "Top filter-DSL candidates (no specific handler, or <15% reduction), by tokens emitted:\n",
     );
     for c in candidates {
         out.push_str(&format!(
@@ -100,7 +100,7 @@ mod tests {
     fn discover_ranks_generic_heavy() {
         let dir = tmp("generic-heavy");
         let mut stats = HandlerStats::default();
-        // "foobar123" has no dispatch entry -> GenericHandler, heavy volume.
+        // "foobar123" has no dispatch entry -> no handler, heavy volume.
         stats.record("foobar123", 5000, 4900);
         stats.record("foobar123", 5000, 4900);
         // "git" is well-dispatched and compresses well -> not a candidate.

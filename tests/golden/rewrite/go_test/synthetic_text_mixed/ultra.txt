@@ -1,0 +1,5 @@
+ok: 1 package | fail: 1 | no test files: 1
+FAIL example.com/m/mathx.TestAdd  add_test.go:12
+  expected 4, got 5
+FAIL example.com/m/mathx.TestTable/case_2  table_test.go:20
+  want 3 got 4

@@ -1,0 +1,3 @@
+ok: 1 package | fail: 0
+ok example.com/m/strx 0.004s
+  TestUpper 0.00s

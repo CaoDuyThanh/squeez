@@ -23,7 +23,7 @@ pub fn group_files_by_dir(lines: Vec<String>, threshold: usize) -> Vec<String> {
         if count >= threshold {
             if emitted.insert(key.clone()) {
                 result.push(format!(
-                    "{}{}/  {} modified  [squeez grouped]",
+                    "{}{}/  {} modified",
                     prefix, dir, count
                 ));
             }

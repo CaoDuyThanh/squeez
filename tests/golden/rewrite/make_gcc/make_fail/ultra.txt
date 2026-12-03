@@ -1,0 +1,4 @@
+error: 1 | warn: 1
+util.c:4:16 'factor' undeclared (first use in this function)
+warn -Wreturn-type x1 (util.c:5:1)
+make: *** [Makefile:13: util.o] Error 1

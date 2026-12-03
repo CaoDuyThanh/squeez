@@ -14,7 +14,7 @@ pub fn estimate_tokens(s: &str) -> usize {
 /// Strip any existing `<!-- squeez:start --> ... <!-- squeez:end -->` block
 /// before measuring — the squeez block's tokens don't count against the
 /// user's budget.
-fn strip_squeez_block(s: &str) -> &str {
+fn strip_leading_block(s: &str) -> &str {
     if !s.contains(SQUEEZ_START) {
         return s;
     }
@@ -51,7 +51,7 @@ pub fn size_warning(
     if limit_tokens == 0 {
         return None;
     }
-    let user_content = strip_squeez_block(existing_content);
+    let user_content = strip_leading_block(existing_content);
     let n = estimate_tokens(user_content);
     if n <= limit_tokens {
         return None;

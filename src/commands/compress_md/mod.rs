@@ -119,48 +119,6 @@ pub fn run(args: &[String]) -> i32 {
     }
 }
 
-/// Quiet bulk-compression entry used by `init` when auto_compress_md=true.
-/// Never errors out the caller; failures are silent.
-pub fn run_all_quietly() -> i32 {
-    let files = all_targets();
-    for f in &files {
-        if !f.exists() {
-            continue;
-        }
-        // Never auto-rewrite a version-controlled file. Project CLAUDE.md /
-        // AGENTS.md are usually git-tracked; silently mutating them at
-        // session-start (and leaving a stray <stem>.original.md untracked)
-        // surprised users across sessions. The explicit `compress-md <file>`
-        // CLI still honors a deliberate request — this guard is auto-path only.
-        if is_git_tracked(f) {
-            continue;
-        }
-        let _ = process_file(f, Mode::Ultra, false, true, None);
-    }
-    0
-}
-
-/// True when `path` is tracked in a git repository. Shells out to git (zero-dep
-/// constraint keeps us from linking a git library); if git is absent or the
-/// path is outside any repo, returns false so the caller proceeds — the guard
-/// only ever *prevents* a write, never forces one.
-fn is_git_tracked(path: &Path) -> bool {
-    let (dir, file) = match (path.parent(), path.file_name()) {
-        (Some(d), Some(f)) if !d.as_os_str().is_empty() => (d, f),
-        _ => return false,
-    };
-    crate::spawn::helper("git")
-        .arg("-C")
-        .arg(dir)
-        .args(["ls-files", "--error-unmatch", "--"])
-        .arg(file)
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
-}
-
 fn print_help() {
     println!("squeez compress-md — pure-Rust markdown prose compressor");
     println!();
@@ -621,8 +579,8 @@ fn compress_prose_span(text: &str, mode: Mode, locale: &Locale) -> String {
     // Drop fillers + hedges + articles as whole words
     let mut tokens: Vec<String> = Vec::new();
     let mut buf = String::new();
-    let mut chars = s.chars().peekable();
-    while let Some(c) = chars.next() {
+    let chars = s.chars().peekable();
+    for c in chars {
         if c.is_whitespace() {
             if !buf.is_empty() {
                 tokens.push(std::mem::take(&mut buf));
@@ -981,25 +939,6 @@ mod tests {
     }
 
     #[test]
-    fn is_git_tracked_true_for_tracked_untracked_and_absent() {
-        // This crate's own Cargo.toml is version-controlled → tracked.
-        let cwd = std::env::current_dir().unwrap();
-        assert!(is_git_tracked(&cwd.join("Cargo.toml")));
-        // A brand-new file in a temp dir (outside any repo path we track) → false,
-        // so the auto-compress guard never blocks a genuinely-untracked file.
-        let tmp = std::env::temp_dir().join(format!(
-            "squeez_untracked_{}.md",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        std::fs::write(&tmp, "hi").unwrap();
-        assert!(!is_git_tracked(&tmp));
-        std::fs::remove_file(&tmp).ok();
-    }
-
-    #[test]
     fn fenced_code_preserved_verbatim() {
         let input = "Some prose with the article.\n```rust\nfn main() { let x = 1; }\n```\nMore prose.\n";
         let r = compress_text(input, Mode::Full);
@@ -1084,9 +1023,7 @@ mod tests {
     #[test]
     fn safe_false_when_url_dropped() {
         // Synthetic: stats compare orig_urls vs new_urls
-        let mut s = Stats::default();
-        s.orig_urls = 3;
-        s.new_urls = 2;
+        let s = Stats { orig_urls: 3, new_urls: 2, ..Stats::default() };
         assert!(s.new_urls < s.orig_urls);
     }
 

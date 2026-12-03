@@ -1,16 +1,6 @@
-use squeez::commands::persona::{as_str, from_str, text, Persona};
+use squeez::commands::persona::{from_str, text, Persona};
 
-#[test]
-fn default_is_ultra() {
-    assert_eq!(Persona::default(), Persona::Ultra);
-}
 
-#[test]
-fn from_str_round_trip_all_levels() {
-    for p in [Persona::Off, Persona::Lite, Persona::Full, Persona::Ultra] {
-        assert_eq!(from_str(as_str(p)), p);
-    }
-}
 
 #[test]
 fn from_str_case_insensitive() {

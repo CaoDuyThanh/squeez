@@ -1,0 +1,6 @@
+ok: 3 | fail: 2 | ignored: 1 | 0.00s
+FAIL tests::math::adds_wrong  src/lib.rs:9:35
+  assertion `left == right` failed: two plus two
+  left: 4 | right: 5
+FAIL tests::text::boom  src/lib.rs:14:64
+  index out of bounds: the len is 0 but the index is 3

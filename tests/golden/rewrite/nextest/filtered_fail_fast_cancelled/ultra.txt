@@ -1,0 +1,4 @@
+ok: 5 | fail: 1 | skipped: 5 | warnings: 1 | 0.005s
+FAIL nt tests::add_0_0_1  src/lib.rs:54:5
+  assertion `left == right` failed
+  left: 0 | right: 1

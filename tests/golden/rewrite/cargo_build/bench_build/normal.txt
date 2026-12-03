@@ -1,0 +1,57 @@
+build: squeez v0.2.1
+   Downloading crates.io index
+deps: 32 compiled | downloaded: 29
+   Compiling squeez v0.2.1 (/Users/dev/squeez)
+src/commands/wrap.rs
+warning: unused variable `result`
+  --> src/commands/wrap.rs:45:9
+   |
+45 |         let result = handler.compress(cmd, lines, config);
+   |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+   |
+   = note: `#[warn(unused_variables)]` on by default
+
+warning: unused variable `result`
+  --> src/commands/wrap.rs:45:9
+   |
+45 |         let result = handler.compress(cmd, lines, config);
+   |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_result`
+
+warning: unused import: `crate::context::cache`
+  --> src/commands/wrap.rs:5:5
+   |
+5  | use crate::context::cache;
+   |     ^^^^^^^^^^^^^^^^^^^^^ help: remove the unused import
+
+src/filter.rs
+warning: unused import: `std::collections::HashMap`
+  --> src/filter.rs:2:5
+   |
+2  | use std::collections::HashMap;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^ help: remove the unused import
+
+error[E0308]: mismatched types
+  --> src/filter.rs:42:10
+   |
+42 |     Ok("hello".to_string())
+   |        ^^^^^^^^^^^^^^^^^^^^ expected `usize`, found `String`
+
+src/commands/generic.rs
+warning: function `format_duration` is never used
+  --> src/commands/generic.rs:88:4
+   |
+88 |     fn format_duration(ms: u64) -> String {
+   |        ^^^^^^^^^^^^^^^
+
+src/main.rs
+error[E0432]: unresolved import `crate::commands::nonexistent`
+  --> src/main.rs:3:5
+   |
+3  | use crate::commands::nonexistent;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `nonexistent` in `commands`
+
+errors: 2 | warnings: 5
+warning: 5 warnings emitted
+error: aborting due to 2 previous errors; 5 warnings emitted
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `squeez` due to 2 previous errors

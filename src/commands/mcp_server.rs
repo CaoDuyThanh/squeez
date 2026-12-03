@@ -56,9 +56,7 @@ pub fn handle_request(line: &str) -> Option<String> {
     let method = extract_method(line);
 
     // Notifications have no `id` — silent.
-    if id.is_none() {
-        return None;
-    }
+    id.as_ref()?;
     let id = id.unwrap();
 
     match method.as_deref() {
@@ -148,7 +146,7 @@ const TOOLS: &[(&str, &str, &str)] = &[
     ),
     (
         "squeez_protocol",
-        "Returns the squeez memory protocol + output marker spec. Read this once per session to understand the headers and `[squeez: ...]` markers in compressed output.",
+        "Returns the squeez memory protocol + output marker spec. Read this once per session to understand the `# squeez` header and the few markers allowed in compressed output.",
         "{\"type\":\"object\",\"properties\":{}}",
     ),
     (
@@ -173,7 +171,7 @@ const TOOLS: &[(&str, &str, &str)] = &[
     ),
     (
         "squeez_session_stats",
-        "Compression statistics for the current session: exact/fuzzy dedup hits, summarize triggers, intensity ultra calls, and token savings by handler category.",
+        "Compression statistics for the current session: summarize triggers, intensity ultra calls, and token savings by handler category.",
         "{\"type\":\"object\",\"properties\":{}}",
     ),
     (
@@ -203,7 +201,7 @@ const TOOLS: &[(&str, &str, &str)] = &[
     ),
     (
         "squeez_retrieve",
-        "Expand a compressed output back to its verbatim original. When squeez compresses a large bash output it prints a marker like `[squeez: full N-line output stored — call squeez_retrieve with key=\\\"<id>\\\" to expand]`. Pass that id as `key` to get the full original text back. Optionally pass `start_line`/`count` to get a slice instead of the whole blob (e.g. to page through a large stashed output). Use only when the compressed view dropped something you actually need.",
+        "Expand a compressed output back to its verbatim original. When squeez compresses a large bash output its `# squeez` header ends with `| squeez_retrieve key=\\\"<id>\\\"`. Pass that id as `key` to get the full original text back. Optionally pass `start_line`/`count` to get a slice instead of the whole blob (e.g. to page through a large stashed output). Use only when the compressed view dropped something you actually need.",
         "{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\",\"description\":\"the 16-hex blob id from a squeez retrieve marker\"},\"start_line\":{\"type\":\"integer\",\"description\":\"1-indexed line to start from (default 1)\"},\"count\":{\"type\":\"integer\",\"description\":\"max lines to return from start_line (default: rest of the blob)\"}},\"required\":[\"key\"]}",
     ),
     (
@@ -592,12 +590,10 @@ fn tool_search_history(query: &str, limit: usize) -> String {
             if results.len() >= limit { continue; }
         }
     }
-    let truncated = scanned >= 200 && results.len() >= limit;
     if results.is_empty() {
         return format!("(no sessions found matching {:?})", query);
     }
     let mut out = format!("search={:?} results={} scanned={}", query, results.len(), scanned);
-    if truncated { out.push_str(" [squeez: search truncated at 200 sessions]"); }
     out.push('\n');
     for r in &results {
         out.push_str(&format!("  {}\n", r));
@@ -725,7 +721,7 @@ fn tool_session_detail(date: &str) -> String {
     if out.len() > 2048 {
         let head: String = out.chars().take(1800).collect();
         let tail_src: String = out.chars().rev().take(200).collect::<String>().chars().rev().collect();
-        format!("{}\n[squeez: truncated]\n{}", head, tail_src)
+        format!("{}\n{}", head, tail_src)
     } else {
         out
     }
@@ -743,8 +739,6 @@ fn tool_session_stats() -> String {
         Ok(s) => s,
         Err(_) => return "(no context.json — session stats unavailable)".to_string(),
     };
-    let exact_dedup_hits    = crate::json_util::extract_u64(&content, "exact_dedup_hits").unwrap_or(0);
-    let fuzzy_dedup_hits    = crate::json_util::extract_u64(&content, "fuzzy_dedup_hits").unwrap_or(0);
     let summarize_triggers  = crate::json_util::extract_u64(&content, "summarize_triggers").unwrap_or(0);
     let intensity_ultra     = crate::json_util::extract_u64(&content, "intensity_ultra_calls").unwrap_or(0);
     let tokens_bash         = crate::json_util::extract_u64(&content, "tokens_bash").unwrap_or(0);
@@ -753,15 +747,13 @@ fn tool_session_stats() -> String {
     let call_counter        = crate::json_util::extract_u64(&content, "call_counter").unwrap_or(0);
     format!(
         "squeez session stats\n\
-exact_dedup_hits:      {}\n\
-fuzzy_dedup_hits:      {}\n\
 summarize_triggers:    {}\n\
 intensity_ultra_calls: {}\n\
 tokens_saved_bash:     {}\n\
 tokens_saved_read:     {}\n\
 tokens_saved_other:    {}\n\
 total_calls:           {}\n",
-        exact_dedup_hits, fuzzy_dedup_hits, summarize_triggers, intensity_ultra,
+        summarize_triggers, intensity_ultra,
         tokens_bash, tokens_read, tokens_other, call_counter,
     )
 }
@@ -776,7 +768,6 @@ fn tool_session_efficiency() -> String {
     let cfg = crate::config::Config::load();
     let budget = cfg.compact_threshold_tokens * 5 / 4;
     let total_in = ctx.tokens_bash + ctx.tokens_read + ctx.tokens_other;
-    let dedup_hits = ctx.exact_dedup_hits + ctx.fuzzy_dedup_hits;
     // Use real tokens_saved/overhead_tokens from CurrentSession for accurate
     // compression ratio and honest net accounting (E1).
     let current = session::CurrentSession::load(&session::sessions_dir());
@@ -790,8 +781,6 @@ fn tool_session_efficiency() -> String {
         total_out,
         ctx.agent_estimated_tokens,
         total_in,
-        dedup_hits,
-        ctx.call_counter,
         budget,
     );
     format!(
@@ -804,8 +793,20 @@ fn tool_session_efficiency() -> String {
 
 /// Item 2: cumulative cross-session per-handler compression table.
 fn tool_handler_stats() -> String {
-    let stats = crate::economy::handler_stats::HandlerStats::load(&session::sessions_dir());
-    crate::economy::handler_stats::format_table(&stats)
+    let dir = session::sessions_dir();
+    let stats = crate::economy::handler_stats::HandlerStats::load(&dir);
+    let mut out = crate::economy::handler_stats::format_table(&stats);
+    // Auto mode (T-245): per-command P(ultra), Ultra calls and retrieves.
+    let auto = crate::economy::auto_mode::summary_lines(&dir);
+    if !auto.is_empty() {
+        out.push_str("\nauto mode (per command):\n");
+        for line in auto {
+            out.push_str("  ");
+            out.push_str(&line);
+            out.push('\n');
+        }
+    }
+    out
 }
 
 /// Enterprise transport detection + USD-saved estimate for the current session.
@@ -839,21 +840,13 @@ fn tool_enterprise_savings() -> String {
 fn tool_retrieve(key: &str, start_line: Option<usize>, count: Option<usize>) -> String {
     use crate::context::retrieve::RetrieveOutcome;
     if key.is_empty() {
-        return "squeez_retrieve: missing 'key' — pass the id from a [squeez: ... key=\"<id>\"] marker.".to_string();
+        return "squeez_retrieve: missing 'key' — pass the id from a `# squeez` header (`| squeez_retrieve key=\"<id>\"`).".to_string();
     }
-    let found = crate::context::retrieve::retrieve_checked(key);
-    if matches!(found, RetrieveOutcome::Found(_)) {
-        // The model needed the original: credit the handler that cut it.
-        if let Some(handler) = crate::context::retrieve::take_first_retrieve(key) {
-            let dir = crate::session::sessions_dir();
-            let mut stats = crate::economy::handler_stats::HandlerStats::load(&dir);
-            stats.record_retrieve(&handler);
-            stats.save(&dir);
-        }
-    }
-    match found {
+    match crate::context::retrieve::fetch_credited(key) {
         RetrieveOutcome::Found(original) if start_line.is_none() && count.is_none() => original,
-        RetrieveOutcome::Found(original) => slice_lines(&original, start_line, count),
+        RetrieveOutcome::Found(original) => {
+            crate::context::retrieve::slice_lines(&original, start_line, count)
+        }
         RetrieveOutcome::NotFound => format!(
             "squeez_retrieve: no stored output for key '{}'. It may be malformed, expired (past retrieve_ttl_days), or never stored.",
             key
@@ -865,19 +858,6 @@ fn tool_retrieve(key: &str, start_line: Option<usize>, count: Option<usize>) -> 
     }
 }
 
-/// 1-indexed line slice of `text`: `start_line` (default 1) through
-/// `start_line + count - 1` (default: rest of the text). Out-of-range
-/// bounds clamp rather than panic.
-fn slice_lines(text: &str, start_line: Option<usize>, count: Option<usize>) -> String {
-    let lines: Vec<&str> = text.lines().collect();
-    let start_idx = start_line.unwrap_or(1).max(1).saturating_sub(1).min(lines.len());
-    let end_idx = match count {
-        Some(c) => start_idx.saturating_add(c).min(lines.len()),
-        None => lines.len(),
-    };
-    lines[start_idx..end_idx].join("\n")
-}
-
 /// Search the retrieve stash for a prior stashed output by meaning (E4).
 fn tool_stash_search(query: &str, n: usize) -> String {
     if query.trim().is_empty() {
@@ -887,11 +867,7 @@ fn tool_stash_search(query: &str, n: usize) -> String {
     if hits.is_empty() {
         return format!("squeez_stash_search: no matches for '{}'.", query);
     }
-    let mut out = String::new();
-    for h in &hits {
-        out.push_str(&format!("{} (score {:.2}): {}\n", h.key, h.score, h.preview));
-    }
-    out
+    crate::context::retrieve::format_hits(&hits)
 }
 
 /// Context pressure advisor: pressure %, calls remaining, tokens_saved, recommendation.
@@ -943,14 +919,13 @@ fn extract_id_raw(json: &str) -> Option<String> {
         return None;
     }
     // String value
-    if s.starts_with('"') {
-        let rest = &s[1..];
+    if let Some(rest) = s.strip_prefix('"') {
         let end = rest.find('"')?;
         return Some(format!("\"{}\"", &rest[..end]));
     }
     // Number or null/true/false — read until comma or closing brace
     let end = s
-        .find(|c: char| c == ',' || c == '}')
+        .find([',', '}'])
         .unwrap_or(s.len());
     let raw = s[..end].trim();
     if raw.is_empty() {
@@ -1037,17 +1012,6 @@ mod tests {
         assert!(tool_retrieve("", None, None).contains("missing 'key'"));
         assert!(tool_retrieve("../etc/passwd", None, None).contains("no stored output"));
         assert!(tool_retrieve("ZZZZ", None, None).contains("no stored output"));
-    }
-
-    #[test]
-    fn slice_lines_handles_start_and_count() {
-        let text = "one\ntwo\nthree\nfour\nfive";
-        assert_eq!(slice_lines(text, None, None), text);
-        assert_eq!(slice_lines(text, Some(2), Some(2)), "two\nthree");
-        assert_eq!(slice_lines(text, Some(4), None), "four\nfive");
-        // Out-of-range start/count clamp instead of panicking.
-        assert_eq!(slice_lines(text, Some(100), Some(5)), "");
-        assert_eq!(slice_lines(text, Some(1), Some(1000)), text);
     }
 
     #[test]

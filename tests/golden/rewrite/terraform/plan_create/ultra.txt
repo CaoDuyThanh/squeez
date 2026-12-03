@@ -1,0 +1,1 @@
+Plan: 2 to add, 0 to change, 0 to destroy | create terraform_data.logs, terraform_data.web

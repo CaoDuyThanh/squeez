@@ -1,0 +1,16 @@
+35 filesystems
+/media/thanh/data 458G 347G 80%
+/ 217G 165G 81%
+/dev 16G 0 0%
+/dev/shm 16G 257M 2%
+/sys/fs/cgroup 16G 0 0%
+/run 3,2G 2,5M 1%
+/run/user/126 3,2G 20K 1%
+/run/user/1000 3,2G 60K 1%
+/boot 1,4G 406M 31%
+/snap/gnome-46-2404/168 616M 616M 100%
+/snap/gnome-46-2404/164 615M 615M 100%
+/snap/gnome-42-2204/263 532M 532M 100%
+/snap/gnome-42-2204/247 532M 532M 100%
+/boot/efi 511M 7,9M 2%
+/snap/mesa-2404/1839 402M 402M 100%

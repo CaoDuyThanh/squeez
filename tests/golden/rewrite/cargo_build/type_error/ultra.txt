@@ -1,0 +1,2 @@
+error: 1 | warn: 0
+E0308 src/main.rs:2:22 mismatched types: expected `u32`, found `&str`

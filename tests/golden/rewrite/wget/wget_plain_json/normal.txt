@@ -1,0 +1,10 @@
+--2026-11-27 17:51:35--  http://127.0.0.1:8765/substitutions_snapshot.json
+Connecting to 127.0.0.1:8765... connected.
+HTTP request sent, awaiting response... 200 OK
+Length: 8506 (8.3K) [application/json]
+Saving to: '/dev/null'
+
+     0K ........                                              100% 65.4M=0s
+
+2026-11-27 17:51:35 (65.4 MB/s) - '/dev/null' saved [8506/8506]
+

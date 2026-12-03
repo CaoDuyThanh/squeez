@@ -55,13 +55,6 @@ pub fn run_with_dir(tool: &str, bytes: &str, sessions_dir: &Path) -> i32 {
 
     // ── Token economy: agent tracking + burn rate ─────────────────────
     SessionContext::update(sessions_dir, |ctx| {
-        // Compaction drops earlier tool output from the model's context, but
-        // context.json survives it. Raise the dedup floor so nothing recorded
-        // before the compaction can be cited as "identical to #N" afterwards.
-        if tool == "PreCompact" {
-            ctx.dedup_floor_call = ctx.call_counter;
-        }
-
         // Sub-agent spawns are NOT counted here. This runs at PostToolUse —
         // after the agent returns — so a parallel fan-out read as zero spawns
         // for exactly as long as it was in flight, which is the only window in
@@ -181,7 +174,7 @@ pub fn run_filter_with(
     let git = crate::commands::wrap::extract_git_events_pub(cmd, raw);
     let test_sum = crate::commands::wrap::extract_test_summary(raw);
 
-    let real_ctx_tokens = if config.context_cache_enabled {
+    let real_ctx_tokens = {
         let mut measured = 0;
         SessionContext::update(sessions_dir, |ctx| {
             ctx.note_tool_tokens("Bash", in_tk as u64);
@@ -189,11 +182,19 @@ pub fn run_filter_with(
             measured = ctx.real_ctx_tokens;
         });
         measured
-    } else {
-        SessionContext::load(sessions_dir).real_ctx_tokens
     };
     let _ = crate::commands::wrap::record_bash_event(
-        sessions_dir, cmd, in_tk, out_tk, &files, &errors, &git, &test_sum, config,
-        real_ctx_tokens, "",
+        sessions_dir,
+        crate::commands::wrap::BashEvent {
+            cmd,
+            in_tk,
+            out_tk,
+            files: &files,
+            errors: &errors,
+            git: &git,
+            test_summary: &test_sum,
+            config,
+            real_ctx_tokens,
+            },
     );
 }

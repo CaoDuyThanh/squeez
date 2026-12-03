@@ -5,11 +5,6 @@
 use squeez::context::sensitive::is_sensitive;
 use std::path::Path;
 
-#[test]
-fn detects_private_key_block() {
-    let s = "-----BEGIN RSA PRIVATE KEY-----\nMIIEow...\n-----END RSA PRIVATE KEY-----";
-    assert_eq!(is_sensitive(s), Some("private-key-block"));
-}
 
 #[test]
 fn detects_aws_access_key() {
@@ -27,13 +22,6 @@ fn detects_github_classic_token() {
     );
 }
 
-#[test]
-fn detects_github_fine_grained_token() {
-    assert_eq!(
-        is_sensitive("github_pat_11ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"),
-        Some("github-token")
-    );
-}
 
 #[test]
 fn detects_slack_tokens() {

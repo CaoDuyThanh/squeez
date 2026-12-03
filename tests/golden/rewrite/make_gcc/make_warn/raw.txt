@@ -1,0 +1,9 @@
+gcc -Wall -Wextra -o warn warn.c
+warn.c: In function 'unused_helper':
+warn.c:3:23: warning: unused parameter 'x' [-Wunused-parameter]
+    3 | int unused_helper(int x) {
+      |                   ~~~~^
+warn.c: In function 'main':
+warn.c:8:9: warning: unused variable 'count' [-Wunused-variable]
+    8 |     int count;
+      |         ^~~~~

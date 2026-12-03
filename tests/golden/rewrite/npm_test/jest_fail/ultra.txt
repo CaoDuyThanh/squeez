@@ -1,0 +1,6 @@
+> demo@1.0.0 test | jest
+ok: 5 | fail: 1 | skipped: 1 | 0.552s
+FAIL __tests__/math.test.js › add › adds negatives  line 4
+  expect(received).toBe(expected) // Object.is equality
+  Expected: -6
+  Received: -5

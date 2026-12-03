@@ -1,3 +1,4 @@
+use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -224,7 +225,7 @@ fn codex_install_heals_prior_bare_path_command() {
 /// Create a fake executable `squeez` under <home>/.claude/squeez/bin so the
 /// hook scripts resolve `$SQUEEZ` to a real path. PreToolUse never executes it
 /// (it only string-builds the rewritten command), so a stub is enough.
-fn fake_squeez(home: &PathBuf) -> PathBuf {
+fn fake_squeez(home: &Path) -> PathBuf {
     let bin = home.join(".claude/squeez/bin");
     std::fs::create_dir_all(&bin).unwrap();
     let p = bin.join("squeez");
