@@ -293,4 +293,4 @@ Zero runtime dependencies is a hard rule. Commits need a DCO sign-off (`git comm
 
 ## License
 
-[Apache License 2.0](LICENSE) — see also [NOTICE](NOTICE). Contributions use a DCO sign-off, not a CLA.
+[Apache License 2.0](LICENSE) — see also [NOTICE](NOTICE). Original work © 2026 Claudio Emmanuel; modifications © 2026 Thanh Cao. Contributions use a DCO sign-off, not a CLA.
