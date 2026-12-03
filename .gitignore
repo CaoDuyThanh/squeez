@@ -2,15 +2,12 @@
 /bin/
 *.DS_Store
 .omc/
-docs/
 .worktrees/
 
 # Bench reports (regenerated on every run)
 bench/report.md
 bench/report_context.md
 
-# Generated docs    
-docs/
 # fablize skill progress files (session-local harness state)
 .fablize/
 
