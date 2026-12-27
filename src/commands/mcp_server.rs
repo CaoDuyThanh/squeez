@@ -78,7 +78,7 @@ pub fn handle_request(line: &str) -> Option<String> {
 /// Render the `initialize` response.
 ///
 /// **Cache stability (P3, issue #7):** sent once per MCP session; only the
-/// `id` may vary. Locked in by `tests/test_cache_stability.rs`.
+/// `id` may vary. Locked in by `tests/it/test_cache_stability.rs`.
 fn initialize_response(id: &str) -> String {
     format!(
         "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\
@@ -171,7 +171,7 @@ const TOOLS: &[(&str, &str, &str)] = &[
     ),
     (
         "squeez_session_stats",
-        "Compression statistics for the current session: summarize triggers, intensity ultra calls, and token savings by handler category.",
+        "Compression statistics for the current session: intensity ultra calls, and token savings by handler category.",
         "{\"type\":\"object\",\"properties\":{}}",
     ),
     (
@@ -216,7 +216,7 @@ const TOOLS: &[(&str, &str, &str)] = &[
 /// **Cache stability (P3, issue #7):** this response is part of the MCP
 /// tools layer that Claude caches. The tools-array section must be
 /// byte-identical across calls — the only allowed per-call variation is the
-/// `id` field. `tests/test_cache_stability.rs` enforces this.
+/// `id` field. `tests/it/test_cache_stability.rs` enforces this.
 fn tools_list_response(id: &str) -> String {
     let mut tools_json = String::from("[");
     for (i, (name, desc, schema)) in TOOLS.iter().enumerate() {
@@ -739,21 +739,19 @@ fn tool_session_stats() -> String {
         Ok(s) => s,
         Err(_) => return "(no context.json — session stats unavailable)".to_string(),
     };
-    let summarize_triggers  = crate::json_util::extract_u64(&content, "summarize_triggers").unwrap_or(0);
-    let intensity_ultra     = crate::json_util::extract_u64(&content, "intensity_ultra_calls").unwrap_or(0);
+    let intensity_ultra    = crate::json_util::extract_u64(&content, "intensity_ultra_calls").unwrap_or(0);
     let tokens_bash         = crate::json_util::extract_u64(&content, "tokens_bash").unwrap_or(0);
     let tokens_read         = crate::json_util::extract_u64(&content, "tokens_read").unwrap_or(0);
     let tokens_other        = crate::json_util::extract_u64(&content, "tokens_other").unwrap_or(0);
     let call_counter        = crate::json_util::extract_u64(&content, "call_counter").unwrap_or(0);
     format!(
         "squeez session stats\n\
-summarize_triggers:    {}\n\
 intensity_ultra_calls: {}\n\
 tokens_saved_bash:     {}\n\
 tokens_saved_read:     {}\n\
 tokens_saved_other:    {}\n\
 total_calls:           {}\n",
-        summarize_triggers, intensity_ultra,
+        intensity_ultra,
         tokens_bash, tokens_read, tokens_other, call_counter,
     )
 }
@@ -796,7 +794,7 @@ fn tool_handler_stats() -> String {
     let dir = session::sessions_dir();
     let stats = crate::economy::handler_stats::HandlerStats::load(&dir);
     let mut out = crate::economy::handler_stats::format_table(&stats);
-    // Auto mode (T-245): per-command P(ultra), Ultra calls and retrieves.
+    // Auto mode (T-245, T-427): per-command P(ultra) and retrieves, and the "other" shrink target.
     let auto = crate::economy::auto_mode::summary_lines(&dir);
     if !auto.is_empty() {
         out.push_str("\nauto mode (per command):\n");

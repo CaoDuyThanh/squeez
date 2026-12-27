@@ -170,15 +170,8 @@ fn mentions_squeez(cmd: Option<&JsonValue>) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
-
-    fn tmp(name: &str) -> PathBuf {
-        let d =
-            std::env::temp_dir().join(format!("squeez-lifecycle-{}-{name}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        d
-    }
 
     fn check(body: &str) -> bool {
         let d = tmp(&format!(

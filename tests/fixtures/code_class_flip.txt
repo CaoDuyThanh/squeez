@@ -1,0 +1,154 @@
+use crate::config::Config;
+use crate::context;
+use crate::filter;
+use crate::{json_util, session};
+use std::path::Path;
+#[cfg(unix)]
+use std::sync::atomic::Ordering;
+
+mod extract;
+mod shell;
+mod spawn;
+
+pub(crate) use shell::*;
+pub(crate) use spawn::*;
+pub use extract::*;
+
+
+
+pub fn run(cmd_str: &str) -> i32 {
+    #[cfg(unix)]
+    setup_signals();
+    #[cfg(windows)]
+    super::wrap_win32::stop_std_handle_inheritance();
+    let config = Config::load();
+
+    if !config.enabled || config.is_bypassed(cmd_str) || is_streaming(cmd_str) {
+        return passthrough(cmd_str);
+    }
+
+    if config.plan_mode_passthrough
+        && std::env::var("SQUEEZ_PLAN_MODE").as_deref() == Ok("1")
+    {
+        return passthrough(cmd_str);
+    }
+
+    // ── Context engine pre-pass ────────────────────────────────────────
+    let sessions_dir_pp = session::sessions_dir();
+    let used_tokens = session::CurrentSession::load(&sessions_dir_pp)
+        .map(|c| c.total_tokens)
+        .unwrap_or(0);
+    let (mut ctx, intensity, eff_cfg) =
+        context::pre_pass(&config, &sessions_dir_pp, used_tokens);
+    // The program whose output this is, as handler stats key it (#285).
+    let handler_name = {
+        let n = crate::filter::dispatch_name(cmd_str);
+        if n.is_empty() { cmd_str.split_whitespace().next().unwrap_or("cmd").to_string() } else { n }
+    };
+    // Auto mode (T-245): this command's key draws its level from a learned
+    // P(ultra). Any other mode is fixed by config, and context usage never
+    // enters the choice. A command with no layout family is the "other" category
+    // (T-427): no draw, Normal, cut to its learned shrink share (`shrink`).
+    let (intensity, eff_cfg, auto_key, shrink) = if config.mode == crate::config::Mode::Auto {
+        let chosen = crate::economy::auto_mode::begin_call(
+            &sessions_dir_pp,
+            cmd_str,
+            &config,
+            crate::economy::auto_mode::next_rand(),
+        );
+        let level = match chosen.mode {
+            crate::config::Mode::Ultra => context::intensity::Intensity::Ultra,
+            _ => context::intensity::Intensity::Normal,
+        };
+        let mut c = context::intensity::scale(&config, level);
+        c.mode = chosen.mode;
+        let shrink = chosen.other.then_some(chosen.p_ultra);
+        (level, c, Some(chosen.key), shrink)
+    } else {
+        (intensity, eff_cfg, None, None)
+    };
+    let ultra = intensity == context::intensity::Intensity::Ultra;
+    if ultra {
+        ctx.note_intensity_ultra();
+    }
+
+
+
+    // ── Formatting environment (E3) ──────────────────────────────────────
+    // Env vars only (LC_ALL, GIT_PAGER, NO_COLOR, FORCE_COLOR), applied through
+    // Command::env(). The command string is never changed, in either mode: an
+    // appended flag changes what the tool prints, so squeez wrap runs exactly
+    // the command the agent asked for.
+    let flag_force_tier = config.flag_force.as_str();
+    let env_vars: &[(&str, &str)] = if flag_force_tier == "off" {
+        &[]
+    } else {
+        crate::commands::flag_force::ENV_VARS
+    };
+    // Tell the command it is running for an agent (AI_AGENT convention),
+    // unless something already did. Inherited by the child process.
+    if flag_force_tier != "off" {
+        if let Some(v) = crate::commands::flag_force::agent_signal(|k| std::env::var(k).ok()) {
+            std::env::set_var("AI_AGENT", v);
+        }
+    }
+
+    let timeout_secs = crate::config::resolve_wrap_timeout_secs(
+        config.wrap_timeout_secs,
+        std::env::var("SQUEEZ_WRAP_TIMEOUT_SECS").ok().as_deref(),
+    );
+
+    let (exit_code, combined) = match spawn_and_capture(cmd_str, env_vars, timeout_secs) {
+        SpawnOutcome::Fatal(code) => return code,
+        SpawnOutcome::Ok { exit_code, combined } => (exit_code, combined),
+    };
+
+    // Content-class calibrated estimate (R2); flat path via class_density=false.
+    let input_tokens = if config.class_density {
+        crate::tokens::estimate_classed(&combined, config.tokenizer_scale)
+    } else {
+        crate::tokens::estimate_scaled(&combined, config.tokenizer_scale)
+    };
+    let lines: Vec<String> = combined.lines().map(String::from).collect();
+    let orig_line_count = lines.len();
+    // A rewriter renders the command when one matches (docs/command-formats.md).
+    // The rest goes through `filter::compress`: the generic lossless pass in
+    // Normal, and in Ultra the remaining handler or the generic renderer. The
+    // reporters, the summary envelope, the single-file view and the success
+    // collapse are gone (T-271).
+    // An "other" call starts from its Normal output, chain sections included (`filter::compress`
+    // in Normal mode), and is cut to its share of the raw bytes (T-427).
+    // `other_cut`: the shrink dropped something from the Normal output (a cut that changes nothing
+    // is no loss, so it is not stashed).
+    let mut other_cut = false;
+    let compressed = match shrink {
+        Some(share) => {
+            let input = crate::strategies::normal::bytes(&lines);
+            let base = filter::compress(cmd_str, lines.clone(), &eff_cfg);
+            let shrunk = crate::rewrite::generic::shrink_lines(base.clone(), input, share);
+            other_cut = shrunk != base;
+            filter::guard(shrunk, &lines)
+        }
+        None => filter::compress(cmd_str, lines, &eff_cfg),
+    };
+
+    let output_str = compressed.join("\n");
+    let output_tokens = if config.class_density {
+        crate::tokens::estimate_classed(&output_str, config.tokenizer_scale)
+    } else {
+        crate::tokens::estimate_scaled(&output_str, config.tokenizer_scale)
+    };
+
+    // ── Net-win gate (R4) ──────────────────────────────────────────────
+    // The `# squeez` header itself costs ~15-25 tokens. When the call saved
+    // less than `net_win_min_tokens` — whether compression ran and barely
+    // helped, or didn't apply at all (a -0% no-op is a save of zero by
+    // definition) — the call is a net loss: emit the original output and
+    // suppress the header line instead. Advisories (compact, burst, cache-idle,
+    // cache-ratio) are recorded, never printed, so they do not change this call.
+    // Degenerate compression: a handler/filter stripped the output to nothing
+    // (e.g. output that was entirely progress/spinner/timestamp lines) while the
+    // command DID produce content. Emitting the empty result would drop that
+    // content outright and the header would claim a false -100%. Treat it as a
+    // non-win passthrough so the verbatim original is emitted and the misleading
+    // header is suppressed. Redundancy/success-collapse always leave a non-empty

@@ -1,6 +1,7 @@
 //! A Bash call from a Claude Code session is wrapped with that session's id,
 //! so the `wrap` process writes the same per-session context file as the
-//! hooks. One test per file: the session key is process-global.
+//! hooks. A program of its own, outside `tests/it/`, with one test: the session
+//! key is process-global and can be set only once.
 use squeez::commands::hook::{pre_tool_use, HookEnv};
 use squeez::config::Config;
 

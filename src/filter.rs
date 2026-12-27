@@ -49,9 +49,11 @@ pub fn compress_whole_command(cmd: &str, lines: Vec<String>, config: &Config) ->
 fn render(cmd: &str, lines: &[String], config: &Config, level: crate::rewrite::Level) -> Vec<String> {
     // The family is named by the program that produced the output, as `dispatch_name`
     // names it: `cd pkg && ps aux` is a `ps` listing. A compound has no family (T-336).
-    if let Target::Segment(segment) = target(cmd) {
-        if let Some(out) = crate::rewrite::render_command(skip_state_prefix(segment), lines, level) {
-            return out;
+    if has_family(cmd) {
+        if let Target::Segment(segment) = target(cmd) {
+            if let Some(out) = crate::rewrite::render_command(skip_state_prefix(segment), lines, level) {
+                return out;
+            }
         }
     }
     if level == crate::rewrite::Level::Normal {
@@ -74,7 +76,7 @@ fn render(cmd: &str, lines: &[String], config: &Config, level: crate::rewrite::L
 
 /// The guard every result passes: a non-blank input never gives a blank output,
 /// and no output is larger than its input. The input is shipped when either fails.
-fn guard(out: Vec<String>, raw: &[String]) -> Vec<String> {
+pub(crate) fn guard(out: Vec<String>, raw: &[String]) -> Vec<String> {
     let has_text = raw.iter().any(|l| !l.trim().is_empty());
     let blank = out.iter().all(|l| l.trim().is_empty());
     if (has_text && blank) || bytes(&out) > bytes(raw) {
@@ -90,6 +92,23 @@ fn guard(out: Vec<String>, raw: &[String]) -> Vec<String> {
 /// the trait object `detect` otherwise returns.
 pub fn handler_name(cmd: &str) -> &'static str {
     detect(cmd).1
+}
+
+/// Whether `cmd`'s output has a layout family: its target segment (the program that produced it)
+/// has one in the rewrite registry. A compound has none, and so does a segment with no family. Auto
+/// mode's "other" category is the commands without one (T-427).
+pub fn has_family(cmd: &str) -> bool {
+    match target(cmd) {
+        Target::Segment(segment) => crate::rewrite::for_command(skip_state_prefix(segment)).is_some(),
+        Target::Compound => false,
+    }
+}
+
+/// Whether `cmd` is in auto mode's "other" category (T-427): it has no layout family, and no
+/// filter-DSL rule either. A command that a rule names is a supported command: its rule runs in
+/// Ultra, so it keeps its own key and its coin flip.
+pub fn is_other(cmd: &str, builtin_filters: bool) -> bool {
+    !has_family(cmd) && crate::filter_dsl::find_for_command(cmd, builtin_filters).is_none()
 }
 
 /// Tools whose output entirely replaces that of everything upstream of them
@@ -324,7 +343,32 @@ fn is_assignment(word: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{extract_name, handler_name, target, Target};
+    use super::{extract_name, handler_name, has_family, is_other, target, Target};
+
+    #[test]
+    fn a_command_with_a_filter_rule_is_not_other() {
+        for cmd in ["rsync -a a b", "mypy src", "ping -c 3 x", "prettier --check ."] {
+            assert!(!is_other(cmd, true), "{cmd} has a filter-DSL rule");
+        }
+        for cmd in ["sed -n 1,5p f", "ls | head -30", "python3 x.py", "a && b"] {
+            assert!(is_other(cmd, true), "{cmd} is other");
+        }
+        assert!(!is_other("ls -la d", true), "a family command is not other");
+    }
+
+    #[test]
+    fn commands_with_a_layout_family_are_not_other() {
+        for cmd in ["ls -la d", "cat f", "head -5 f", "cd d && ls -la", "git status"] {
+            assert!(has_family(cmd), "{cmd} has a family");
+        }
+    }
+
+    #[test]
+    fn commands_without_a_family_are_other() {
+        for cmd in ["sed -n 1,5p f", "ls | head -30", "a && b", "python3 x.py", "unknown-tool --flag"] {
+            assert!(!has_family(cmd), "{cmd} has no family");
+        }
+    }
 
     #[test]
     fn wrappers_peel_until_stable() {

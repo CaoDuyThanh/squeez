@@ -55,6 +55,11 @@ pub struct Config {
     pub auto_step_up: f64,
     pub auto_decay: f64,
     pub auto_p_max: f64,
+    /// `mode = auto`, the "other" category (commands with no layout family): the shrink target
+    /// starts at `shrink_start` and is learned within `[shrink_min, shrink_max]` (T-427).
+    pub shrink_start: f64,
+    pub shrink_min: f64,
+    pub shrink_max: f64,
     /// Deprecated: no effect on compression level since `mode` took over.
     /// Still parsed so existing configs load.
     pub adaptive_intensity: bool,
@@ -274,6 +279,9 @@ impl Default for Config {
             auto_step_up: 0.1,
             auto_decay: 0.5,
             auto_p_max: 0.95,
+            shrink_start: 0.20,
+            shrink_min: 0.05,
+            shrink_max: 0.50,
             adaptive_intensity: true,
             persona: Persona::Ultra,
             focus: Focus::Off,
@@ -400,6 +408,9 @@ impl Config {
                     "auto_step_up" => c.auto_step_up = v.parse().unwrap_or(c.auto_step_up),
                     "auto_decay" => c.auto_decay = v.parse().unwrap_or(c.auto_decay),
                     "auto_p_max" => c.auto_p_max = v.parse().unwrap_or(c.auto_p_max),
+                    "shrink_start" => c.shrink_start = share(v, c.shrink_start),
+                    "shrink_min" => c.shrink_min = share(v, c.shrink_min),
+                    "shrink_max" => c.shrink_max = share(v, c.shrink_max),
                     "adaptive_intensity" => c.adaptive_intensity = v == "true",
                     "persona" => c.persona = crate::commands::persona::from_str(v),
                     "focus" => c.focus = crate::commands::focus::from_str(v),
@@ -607,6 +618,15 @@ impl Config {
     }
 }
 
+/// A shrink share from config (T-427): a number in `[0, MAX_SHRINK]`. Anything else (out of range,
+/// not a number) keeps `default`.
+fn share(v: &str, default: f64) -> f64 {
+    match v.parse::<f64>() {
+        Ok(x) if (0.0..=crate::rewrite::generic::MAX_SHRINK).contains(&x) => x,
+        _ => default,
+    }
+}
+
 #[cfg(test)]
 mod wrap_safety_tests {
     use super::*;
@@ -709,6 +729,30 @@ mod wrap_safety_tests {
     #[test]
     fn auto_step_up_defaults_to_a_tenth() {
         assert!((Config::default().auto_step_up - 0.1).abs() < 1e-12);
+    }
+
+    #[test]
+    fn shrink_keys_default_to_020_005_050() {
+        let c = Config::default();
+        assert!((c.shrink_start - 0.20).abs() < 1e-12);
+        assert!((c.shrink_min - 0.05).abs() < 1e-12);
+        assert!((c.shrink_max - 0.50).abs() < 1e-12);
+    }
+
+    #[test]
+    fn shrink_keys_are_read_from_ini() {
+        let c = Config::from_ini("shrink_start = 0.3\nshrink_min = 0.1\nshrink_max = 0.6\n");
+        assert!((c.shrink_start - 0.3).abs() < 1e-12);
+        assert!((c.shrink_min - 0.1).abs() < 1e-12);
+        assert!((c.shrink_max - 0.6).abs() < 1e-12);
+    }
+
+    #[test]
+    fn an_out_of_range_or_unparsable_shrink_key_falls_back_to_its_default() {
+        let c = Config::from_ini("shrink_start = 0.99\nshrink_min = -0.1\nshrink_max = lots\n");
+        assert!((c.shrink_start - 0.20).abs() < 1e-12, "above MAX_SHRINK");
+        assert!((c.shrink_min - 0.05).abs() < 1e-12, "negative");
+        assert!((c.shrink_max - 0.50).abs() < 1e-12, "not a number");
     }
 
     #[test]

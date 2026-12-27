@@ -107,7 +107,6 @@ pub struct SessionContext {
     /// How many times a file was accessed that was already in seen_files (re-read metric).
     pub reread_count: u32,
     // ── Compression statistics (phase 6) ───────────────────────────────
-    pub summarize_triggers: u32,
     pub intensity_ultra_calls: u32,
     // ── Token economy (phase 7) ──────────────────────────────────────
     pub agent_spawns: u32,
@@ -205,7 +204,6 @@ impl Default for SessionContext {
             tokens_grep: 0,
             tokens_other: 0,
             reread_count: 0,
-            summarize_triggers: 0,
             intensity_ultra_calls: 0,
             agent_spawns: 0,
             agent_estimated_tokens: 0,
@@ -539,7 +537,6 @@ impl SessionContext {
         self.tokens_grep = 0;
         self.tokens_other = 0;
         self.reread_count = 0;
-        self.summarize_triggers = 0;
         self.intensity_ultra_calls = 0;
         self.agent_spawns = 0;
         self.agent_estimated_tokens = 0;
@@ -745,11 +742,6 @@ impl SessionContext {
     }
 
     // ── Phase 6 stat helpers ─────────────────────────────────────────────
-
-    /// Record that the summarizer was triggered for this call.
-    pub fn note_summarize_trigger(&mut self) {
-        self.summarize_triggers = self.summarize_triggers.saturating_add(1);
-    }
 
     /// Record that Ultra intensity was active for this call.
     pub fn note_intensity_ultra(&mut self) {
@@ -1113,7 +1105,7 @@ impl SessionContext {
 \"seen_errors\":{},\"error_snippet_fp\":{},\"error_snippet_text\":{},\
 \"seen_git_refs\":{},\
 \"tokens_bash\":{},\"tokens_read\":{},\"tokens_grep\":{},\"tokens_other\":{},\"reread_count\":{},\
-\"summarize_triggers\":{},\"intensity_ultra_calls\":{},\
+\"intensity_ultra_calls\":{},\
 \"agent_spawns\":{},\"agent_estimated_tokens\":{},\
 \"agent_spawn_log_call_n\":{},\"agent_spawn_log_tool\":{},\"agent_spawn_log_tokens\":{},\"agent_spawn_log_ts\":{},\
 \"burn_window_call_n\":{},\"burn_window_tokens\":{},\"burn_window_ts\":{},\
@@ -1151,7 +1143,6 @@ impl SessionContext {
             self.tokens_grep,
             self.tokens_other,
             self.reread_count,
-            self.summarize_triggers,
             self.intensity_ultra_calls,
             self.agent_spawns,
             self.agent_estimated_tokens,
@@ -1249,8 +1240,8 @@ impl SessionContext {
         c.tokens_other = json_util::map_u64(&map, "tokens_other").unwrap_or(0);
         c.reread_count = json_util::map_u64(&map, "reread_count").unwrap_or(0) as u32;
 
-        // Phase 6: stat counters — optional for backward compat.
-        c.summarize_triggers = json_util::map_u64(&map, "summarize_triggers").unwrap_or(0) as u32;
+        // Phase 6: stat counters — optional for backward compat. An old state file's
+        // `summarize_triggers` key is not read (nothing raises it any more).
         c.intensity_ultra_calls =
             json_util::map_u64(&map, "intensity_ultra_calls").unwrap_or(0) as u32;
 
@@ -1505,7 +1496,7 @@ mod tests {
     fn from_json_roundtrip_extract_all() {
         // Build a context, serialize, deserialize with extract_all-based from_json,
         // and verify all fields round-trip correctly.
-        let mut c = SessionContext { session_file: "2026-04-19-12.jsonl".to_string(), call_counter: 7, tokens_bash: 500, tokens_read: 300, tokens_grep: 100, tokens_other: 50, reread_count: 2, summarize_triggers: 2, intensity_ultra_calls: 1, agent_spawns: 1, agent_estimated_tokens: 1000, ..SessionContext::default() };
+        let mut c = SessionContext { session_file: "2026-04-19-12.jsonl".to_string(), call_counter: 7, tokens_bash: 500, tokens_read: 300, tokens_grep: 100, tokens_other: 50, reread_count: 2, intensity_ultra_calls: 1, agent_spawns: 1, agent_estimated_tokens: 1000, ..SessionContext::default() };
         c.note_files(&["/a.rs".to_string(), "/b.rs".to_string()]);
         c.note_errors(&["error: missing field".to_string()]);
         c.note_git(&["abc1234def".to_string()]);

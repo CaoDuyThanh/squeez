@@ -588,6 +588,7 @@ pub fn prune_old(memory_dir: &Path, retention_days: u32) {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
 
     fn s(ts: u64, valid_to: u64) -> Summary {
@@ -648,20 +649,9 @@ mod tests {
         assert_eq!(effective_ts(&invalidated_line), 5000);
     }
 
-    fn tmp_dir(name: &str) -> std::path::PathBuf {
-        std::env::temp_dir().join(format!(
-            "squeez_mem_{}_{}",
-            name,
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .subsec_nanos()
-        ))
-    }
-
     #[test]
     fn test_read_last_n_tail_only() {
-        let dir = tmp_dir("tail");
+        let dir = tmp("tail");
         std::fs::create_dir_all(&dir).unwrap();
         // Write 100 entries with distinct timestamps
         for i in 1..=100u64 {
@@ -680,7 +670,7 @@ mod tests {
 
     #[test]
     fn test_read_last_n_empty_file() {
-        let dir = tmp_dir("empty");
+        let dir = tmp("empty");
         std::fs::create_dir_all(&dir).unwrap();
         // Create an empty file
         std::fs::write(dir.join("summaries.jsonl"), "").unwrap();
@@ -691,7 +681,7 @@ mod tests {
 
     #[test]
     fn test_read_last_n_fewer_than_n() {
-        let dir = tmp_dir("fewer");
+        let dir = tmp("fewer");
         std::fs::create_dir_all(&dir).unwrap();
         write_summary(&dir, &s(100, 0));
         write_summary(&dir, &s(200, 0));
@@ -704,7 +694,7 @@ mod tests {
 
     #[test]
     fn test_index_maintained_on_write() {
-        let dir = tmp_dir("idx_write");
+        let dir = tmp("idx_write");
         std::fs::create_dir_all(&dir).unwrap();
         write_summary(&dir, &s(1000, 0));
         write_summary(&dir, &s(2000, 0));
@@ -722,7 +712,7 @@ mod tests {
 
     #[test]
     fn test_rebuild_index() {
-        let dir = tmp_dir("rebuild");
+        let dir = tmp("rebuild");
         std::fs::create_dir_all(&dir).unwrap();
         // Write summaries directly without index
         let path = dir.join("summaries.jsonl");
@@ -747,7 +737,7 @@ mod tests {
 
     #[test]
     fn test_prune_uses_binary_search() {
-        let dir = tmp_dir("prune_bs");
+        let dir = tmp("prune_bs");
         std::fs::create_dir_all(&dir).unwrap();
         let now = crate::session::unix_now();
         // Write entries: 2 old (2 days ago), 2 recent (now)

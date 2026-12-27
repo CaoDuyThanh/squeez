@@ -258,9 +258,9 @@ fn find_unescaped_quote(s: &str) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
     use crate::config::Config;
-    use std::sync::atomic::{AtomicU64, Ordering};
 
     #[test]
     fn read_rewrite_is_object_shaped() {
@@ -280,24 +280,9 @@ mod tests {
         assert!(out.contains(r#""updatedToolOutput":"note""#));
     }
 
-    fn tmp() -> std::path::PathBuf {
-        static CTR: AtomicU64 = AtomicU64::new(0);
-        let n = CTR.fetch_add(1, Ordering::Relaxed);
-        let d = std::env::temp_dir().join(format!(
-            "squeez_compress_output_{}_{}",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos(),
-            n
-        ));
-        std::fs::create_dir_all(&d).unwrap();
-        d
-    }
-
     #[test]
     fn empty_input_exits_cleanly() {
-        let dir = tmp();
+        let dir = tmp("compress-output");
         let cfg = Config::default();
         assert_eq!(run_with("", "Read", &dir, &cfg), 0);
         assert_eq!(run_with("  ", "Read", &dir, &cfg), 0);
@@ -306,7 +291,7 @@ mod tests {
 
     #[test]
     fn no_content_field_exits_cleanly() {
-        let dir = tmp();
+        let dir = tmp("compress-output");
         let cfg = Config::default();
         let json = r#"{"tool_name":"Read","tool_result":{}}"#;
         assert_eq!(run_with(json, "Read", &dir, &cfg), 0);
@@ -322,7 +307,7 @@ mod tests {
 
     #[test]
     fn small_content_not_compressed() {
-        let dir = tmp();
+        let dir = tmp("compress-output");
         let cfg = Config::default();
         let json = r#"{"tool_name":"Read","tool_result":{"content":"hello world"}}"#;
         // Small content: no summarize → exit 0, no stdout
@@ -332,7 +317,7 @@ mod tests {
 
     #[test]
     fn edit_preamble_is_stripped() {
-        let dir = tmp();
+        let dir = tmp("compress-output");
         let cfg = Config { mode: crate::config::Mode::Ultra, ..Config::default() };
         let content = "The file /a/b.rs has been updated successfully. Here's the result of running `cat -n` on a snippet of the edited file:\n     1\thello\n     2\tworld";
         let json = format!(
@@ -356,7 +341,7 @@ mod tests {
 
     #[test]
     fn edit_without_preamble_passes_through() {
-        let dir = tmp();
+        let dir = tmp("compress-output");
         let cfg = Config::default();
         let json = r#"{"tool_name":"Edit","tool_result":{"content":"File written."}}"#;
         // No verbose preamble → no rewrite emitted.
@@ -366,7 +351,7 @@ mod tests {
 
     #[test]
     fn edit_strip_disabled_by_config() {
-        let dir = tmp();
+        let dir = tmp("compress-output");
         let cfg = Config { strip_edit_preamble: false, ..Config::default() };
         let content = "The file /a.rs has been updated successfully. Here's the result of running `cat -n` on a snippet of the edited file:\n     1\thi";
         let json = format!(
@@ -387,7 +372,7 @@ mod tests {
         // see the is_structured_payload comment above. A stray "error:" line
         // (e.g. a comment, a string literal) must not trigger the dense
         // log summarizer regardless of line count or threshold.
-        let dir = tmp();
+        let dir = tmp("compress-output");
         let cfg = Config::default();
         let mut lines = Vec::with_capacity(200);
         lines.push("error: synthetic".to_string());

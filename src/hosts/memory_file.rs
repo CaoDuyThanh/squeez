@@ -361,23 +361,12 @@ fn refuse(path: &Path, kind: io::ErrorKind, why: &str) -> io::Error {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
     use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
     use std::sync::Arc;
 
     const RULES: &str = "# Owner rules\n\n## Shell policy\nuse bash\n\n## MCP servers\nuse them\n";
-
-    fn tmp_dir(tag: &str) -> PathBuf {
-        static N: AtomicU64 = AtomicU64::new(0);
-        let dir = std::env::temp_dir().join(format!(
-            "squeez-memfile-{tag}-{}-{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
 
     fn block(body: &str) -> String {
         format!("{BLOCK_START}\n## squeez — session context\n{body}\n{BLOCK_END}\n")
@@ -415,7 +404,7 @@ mod tests {
 
     #[test]
     fn absent_file_reads_as_empty_and_is_created() {
-        let dir = tmp_dir("absent");
+        let dir = tmp("absent");
         let path = dir.join("AGENTS.md");
         let file = open(&path).unwrap();
         assert_eq!(file.existing(), "");
@@ -425,7 +414,7 @@ mod tests {
 
     #[test]
     fn non_utf8_file_is_an_error_and_stays_byte_identical() {
-        let dir = tmp_dir("nonutf8");
+        let dir = tmp("nonutf8");
         let path = dir.join("AGENTS.md");
         let bytes = b"# rules\n\xff\xfe not utf-8\n".to_vec();
         std::fs::write(&path, &bytes).unwrap();
@@ -440,7 +429,7 @@ mod tests {
     #[test]
     fn unreadable_path_is_an_error_and_nothing_is_written() {
         // A directory where the file should be: it exists, and reading it fails.
-        let dir = tmp_dir("isdir");
+        let dir = tmp("isdir");
         let path = dir.join("AGENTS.md");
         std::fs::create_dir_all(path.join("keep")).unwrap();
         assert!(inject(&path, "a").is_err());
@@ -452,7 +441,7 @@ mod tests {
     #[test]
     fn file_held_exclusively_is_an_error_and_keeps_its_content() {
         use std::os::windows::fs::OpenOptionsExt;
-        let dir = tmp_dir("sharing");
+        let dir = tmp("sharing");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         let held = OpenOptions::new().read(true).share_mode(0).open(&path).unwrap();
@@ -468,7 +457,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn dangling_symlink_is_an_error_and_is_not_replaced() {
-        let dir = tmp_dir("dangling");
+        let dir = tmp("dangling");
         let path = dir.join("AGENTS.md");
         std::os::unix::fs::symlink(dir.join("gone.md"), &path).unwrap();
         assert!(inject(&path, "a").is_err());
@@ -478,7 +467,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn symlink_is_written_through_not_replaced() {
-        let dir = tmp_dir("symlink");
+        let dir = tmp("symlink");
         let real = dir.join("real.md");
         let path = dir.join("AGENTS.md");
         std::fs::write(&real, RULES).unwrap();
@@ -531,7 +520,7 @@ mod tests {
 
     #[test]
     fn commit_refuses_a_block_only_result_and_keeps_the_file() {
-        let dir = tmp_dir("refuse");
+        let dir = tmp("refuse");
         let path = dir.join("AGENTS.md");
         let before = format!("{}\n{RULES}", block("old"));
         std::fs::write(&path, &before).unwrap();
@@ -546,7 +535,7 @@ mod tests {
 
     #[test]
     fn refusal_is_logged() {
-        let dir = tmp_dir("logged");
+        let dir = tmp("logged");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         assert!(open(&path).unwrap().commit(&block("new")).is_err());
@@ -560,7 +549,7 @@ mod tests {
 
     #[test]
     fn commit_refuses_when_the_file_changed_since_open() {
-        let dir = tmp_dir("cas");
+        let dir = tmp("cas");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         let file = open(&path).unwrap();
@@ -575,7 +564,7 @@ mod tests {
 
     #[test]
     fn commit_refuses_when_the_file_appeared_since_open() {
-        let dir = tmp_dir("appeared");
+        let dir = tmp("appeared");
         let path = dir.join("AGENTS.md");
         let file = open(&path).unwrap();
         std::fs::write(&path, RULES).unwrap();
@@ -587,7 +576,7 @@ mod tests {
 
     #[test]
     fn commit_replaces_content_and_leaves_no_temp_file() {
-        let dir = tmp_dir("atomic");
+        let dir = tmp("atomic");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         inject(&path, "a").unwrap();
@@ -600,7 +589,7 @@ mod tests {
 
     #[test]
     fn unchanged_content_is_not_rewritten() {
-        let dir = tmp_dir("unchanged");
+        let dir = tmp("unchanged");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         inject(&path, "a").unwrap();
@@ -620,7 +609,7 @@ mod tests {
     #[test]
     fn failed_rename_keeps_the_original_and_removes_the_temp_file() {
         use std::os::windows::fs::OpenOptionsExt;
-        let dir = tmp_dir("renamefail");
+        let dir = tmp("renamefail");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         // Shared for reading only: the guard can read it, nothing can replace it.
@@ -634,7 +623,7 @@ mod tests {
 
     #[test]
     fn readers_never_see_a_truncated_file() {
-        let dir = tmp_dir("readers");
+        let dir = tmp("readers");
         let path = dir.join("AGENTS.md");
         let rules = format!("{RULES}{}\n## END SENTINEL\n", "filler line of owner rules\n".repeat(4000));
         std::fs::write(&path, &rules).unwrap();
@@ -664,7 +653,7 @@ mod tests {
 
     #[test]
     fn stale_temp_files_are_swept_and_fresh_ones_are_left() {
-        let dir = tmp_dir("sweep");
+        let dir = tmp("sweep");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         let stale = dir.join(".AGENTS.md.squeez-tmp-1-0");
@@ -687,7 +676,7 @@ mod tests {
 
     #[test]
     fn second_writer_waits_then_times_out_and_gets_in_after_release() {
-        let dir = tmp_dir("lock");
+        let dir = tmp("lock");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         let first = open(&path).unwrap();
@@ -702,7 +691,7 @@ mod tests {
 
     #[test]
     fn waiting_writer_sees_the_first_writers_result() {
-        let dir = tmp_dir("handoff");
+        let dir = tmp("handoff");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         let first = open(&path).unwrap();
@@ -718,7 +707,7 @@ mod tests {
 
     #[test]
     fn lock_file_sits_beside_the_target_and_stays_empty() {
-        let dir = tmp_dir("lockfile");
+        let dir = tmp("lockfile");
         let path = dir.join("AGENTS.md");
         inject(&path, "a").unwrap();
         let lock = dir.join(".AGENTS.md.squeez-lock");
@@ -798,7 +787,7 @@ mod tests {
 
     #[test]
     fn concurrent_injects_never_lose_content_outside_the_block() {
-        let dir = tmp_dir("race-fixed");
+        let dir = tmp("race-fixed");
         let path = dir.join("AGENTS.md");
         let rules = big_rules();
         std::fs::write(&path, format!("{}\n{rules}", block("seed"))).unwrap();
@@ -826,7 +815,7 @@ mod tests {
         let (mut wiped, mut torn, mut intact) = (0, 0, 0);
         // The race is probabilistic; give it several files' worth of chances.
         for _ in 0..60 {
-            let dir = tmp_dir("race-legacy");
+            let dir = tmp("race-legacy");
             let path = dir.join("AGENTS.md");
             std::fs::write(&path, format!("{}\n{rules}", block("seed"))).unwrap();
             if !hammer(&path, &rules, 250, legacy_inject).lost {
@@ -858,7 +847,7 @@ mod tests {
 
     #[test]
     fn review_refusal_never_discloses_owner_text() {
-        let dir = tmp_dir("review-secret");
+        let dir = tmp("review-secret");
         let path = dir.join("AGENTS.md");
         let secret = "PRIVATE_TOKEN_REVIEW_9fa187";
         std::fs::write(&path, secret).unwrap();
@@ -872,7 +861,7 @@ mod tests {
 
     #[test]
     fn review_temp_collision_never_deletes_an_unowned_file() {
-        let dir = tmp_dir("review-collision");
+        let dir = tmp("review-collision");
         let path = dir.join("AGENTS.md");
         let tmp = dir.join(".AGENTS.md.squeez-tmp-collision");
         std::fs::write(&path, RULES).unwrap();
@@ -888,7 +877,7 @@ mod tests {
     #[test]
     fn review_unix_permissions_are_preserved() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = tmp_dir("review-mode");
+        let dir = tmp("review-mode");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640)).unwrap();
@@ -898,7 +887,7 @@ mod tests {
 
     #[test]
     fn review_ambiguous_markers_are_refused_without_modification() {
-        let dir = tmp_dir("review-markers");
+        let dir = tmp("review-markers");
         let path = dir.join("AGENTS.md");
         for before in [
             format!("{BLOCK_START}\nowner\n{BLOCK_START}\ninner\n{BLOCK_END}\n"),
@@ -914,7 +903,7 @@ mod tests {
 
     #[test]
     fn review_readonly_file_is_not_replaced() {
-        let dir = tmp_dir("review-readonly");
+        let dir = tmp("review-readonly");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         let mut perms = std::fs::metadata(&path).unwrap().permissions();
@@ -932,7 +921,7 @@ mod tests {
 
     #[test]
     fn review_ten_megabytes_crlf_unicode_and_bom_survive() {
-        let dir = tmp_dir("review-large");
+        let dir = tmp("review-large");
         let path = dir.join("AGENTS.md");
         let rules = format!("\u{feff}# 私有 правила 🦀\r\n{}END\r\n",
             "owner content 0123456789\r\n".repeat(440_000));
@@ -950,7 +939,7 @@ mod tests {
     #[test]
     fn review_external_writer_during_rename_retry_is_not_overwritten() {
         use std::os::windows::fs::OpenOptionsExt;
-        let dir = tmp_dir("review-retry-race");
+        let dir = tmp("review-retry-race");
         let path = dir.join("AGENTS.md");
         std::fs::write(&path, RULES).unwrap();
         // Allow external writes and reads, but block replacement until released.
@@ -987,7 +976,7 @@ mod tests {
     #[test]
     fn review_killed_writer_keeps_target_and_releases_lock() {
         use std::os::windows::fs::OpenOptionsExt;
-        let dir = tmp_dir("review-kill");
+        let dir = tmp("review-kill");
         let path = dir.join("AGENTS.md");
         let rules = format!("{RULES}{}", "owner line\n".repeat(1_000_000));
         std::fs::write(&path, &rules).unwrap();

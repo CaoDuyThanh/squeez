@@ -4,6 +4,176 @@ Normal is lossless: every fact stays (only alignment padding and fixed template 
 
 ---
 
+## 34. Pipes that only pick lines use the left command's layout — REJECTED
+
+Rejected by the user (2026-12-09): about 55,000 tokens over the whole recorded history (0.15% of tool output) does not pay for a change to command dispatch. Kept for its measurements.
+
+**Rule.** When the last pipe stages only pick or reorder lines (`head`, `tail`, `grep` without `-o`/`-c`, `sort`, `uniq` without `-c`), squeez walks left past them and uses that command's layout. The command itself runs unchanged.
+
+- Turned on only for `grep`, `find` and `ls`. Every other command behaves as today.
+- A line the layout does not understand means the whole output is handled as today.
+- No total is printed that was counted from the picked lines (Ultra `grep` loses its `N matches in M files` line). `+N` markers stay: they say what squeez cut.
+- A stage that changes lines (`awk`, `cut`, `sed`, `wc`, `jq`, ...) stops the walk.
+
+**Measured** on your recorded commands (all projects, Normal, outputs replayed through the installed squeez): `grep` 2133 calls, 309 shorter, 153 KB saved; `find` 87 calls, 49 shorter, 61 KB; `ls` 84 calls, 53 shorter, 8 KB. All other left-hand commands together: 50 KB.
+
+### `grep -rn 'fn matches' src/rewrite | head -12`
+
+ORIGINAL (893 bytes; today both modes print exactly this):
+
+```
+src/rewrite/pip_list.rs:56:    fn matches(&self, cmd: &str) -> bool {
+src/rewrite/npm_install.rs:88:    fn matches(&self, cmd: &str) -> bool {
+src/rewrite/npm_install.rs:783:    fn matches_install_commands_of_the_four_tools() {
+src/rewrite/gradle_mvn.rs:53:    fn matches(&self, cmd: &str) -> bool {
+src/rewrite/gradle_mvn.rs:269:    fn matches_gradle_and_maven_only() {
+src/rewrite/golangci_lint.rs:22:    fn matches(&self, cmd: &str) -> bool {
+src/rewrite/golangci_lint.rs:111:    fn matches_golangci_run_only() {
+src/rewrite/cargo_test.rs:132:    fn matches(&self, cmd: &str) -> bool {
+src/rewrite/cargo_test.rs:1213:    fn matches_cargo_test_with_a_toolchain_or_flags() {
+src/rewrite/generic.rs:116:    fn matches_are_capped_and_the_rest_is_counted() {
+src/rewrite/git_blame.rs:62:    fn matches(&self, cmd: &str) -> bool {
+src/rewrite/tsc.rs:34:    fn matches(&self, cmd: &str) -> bool {
+```
+
+PROPOSED Normal (729 bytes):
+
+```
+in src/rewrite/
+pip_list.rs
+  56:    fn matches(&self, cmd: &str) -> bool {
+npm_install.rs
+  88:    fn matches(&self, cmd: &str) -> bool {
+  783:    fn matches_install_commands_of_the_four_tools() {
+gradle_mvn.rs
+  53:    fn matches(&self, cmd: &str) -> bool {
+  269:    fn matches_gradle_and_maven_only() {
+golangci_lint.rs
+  22:    fn matches(&self, cmd: &str) -> bool {
+  111:    fn matches_golangci_run_only() {
+cargo_test.rs
+  132:    fn matches(&self, cmd: &str) -> bool {
+  1213:    fn matches_cargo_test_with_a_toolchain_or_flags() {
+generic.rs
+  116:    fn matches_are_capped_and_the_rest_is_counted() {
+git_blame.rs
+  62:    fn matches(&self, cmd: &str) -> bool {
+tsc.rs
+  34:    fn matches(&self, cmd: &str) -> bool {
+```
+
+PROPOSED Ultra (593 bytes, no match-count line):
+
+```
+src/rewrite/pip_list.rs: 56 | fn matches(&self, cmd: &str) -> bool {
+src/rewrite/npm_install.rs: 88, 783 | fn matches(&self, cmd: &str) -> bool {
+src/rewrite/gradle_mvn.rs: 53, 269 | fn matches(&self, cmd: &str) -> bool {
+src/rewrite/golangci_lint.rs: 22, 111 | fn matches(&self, cmd: &str) -> bool {
+src/rewrite/cargo_test.rs: 132, 1213 | fn matches(&self, cmd: &str) -> bool {
+src/rewrite/generic.rs: 116 | fn matches_are_capped_and_the_rest_is_counted() {
+src/rewrite/git_blame.rs: 62 | fn matches(&self, cmd: &str) -> bool {
+src/rewrite/tsc.rs: 34 | fn matches(&self, cmd: &str) -> bool {
+```
+
+### `find src/rewrite -name '*.rs' | sort | head -12`
+
+ORIGINAL (301 bytes; today both modes print exactly this):
+
+```
+src/rewrite/apt_list.rs
+src/rewrite/biome.rs
+src/rewrite/bundle_install.rs
+src/rewrite/cargo_build.rs
+src/rewrite/cargo_test.rs
+src/rewrite/cat_view.rs
+src/rewrite/columns.rs
+src/rewrite/curl.rs
+src/rewrite/docker_build.rs
+src/rewrite/docker_inspect.rs
+src/rewrite/docker_table.rs
+src/rewrite/dpkg.rs
+```
+
+PROPOSED Normal (194 bytes):
+
+```
+src/rewrite/
+  apt_list.rs
+  biome.rs
+  bundle_install.rs
+  cargo_build.rs
+  cargo_test.rs
+  cat_view.rs
+  columns.rs
+  curl.rs
+  docker_build.rs
+  docker_inspect.rs
+  docker_table.rs
+  dpkg.rs
+```
+
+PROPOSED Ultra (194 bytes):
+
+```
+src/rewrite/
+  apt_list.rs
+  biome.rs
+  bundle_install.rs
+  cargo_build.rs
+  cargo_test.rs
+  cat_view.rs
+  columns.rs
+  curl.rs
+  docker_build.rs
+  docker_inspect.rs
+  docker_table.rs
+  dpkg.rs
+```
+
+### `ls -la src/rewrite | head -12`
+
+ORIGINAL (615 bytes; today both modes print exactly this):
+
+```
+total 1052
+drwxrwxr-x 2 thanh thanh  4096 Dec  2 16:47 .
+drwxrwxr-x 8 thanh thanh  4096 Dec  2 18:51 ..
+-rw-rw-r-- 1 thanh thanh 12375 Dec  2 16:50 apt_list.rs
+-rw-rw-r-- 1 thanh thanh  7144 Dec  2 11:36 biome.rs
+-rw-rw-r-- 1 thanh thanh 14293 Dec  2 12:29 bundle_install.rs
+-rw-rw-r-- 1 thanh thanh 33473 Dec  2 13:15 cargo_build.rs
+-rw-rw-r-- 1 thanh thanh 46119 Dec  2 15:58 cargo_test.rs
+-rw-rw-r-- 1 thanh thanh  3736 Nov 27 17:40 cat_view.rs
+-rw-rw-r-- 1 thanh thanh 25690 Dec  2 16:29 columns.rs
+-rw-rw-r-- 1 thanh thanh 11534 Dec  2 12:28 curl.rs
+-rw-rw-r-- 1 thanh thanh 16132 Dec  2 12:29 docker_build.rs
+```
+
+PROPOSED Normal (423 bytes):
+
+```
+total 1052 | owner thanh:thanh
+d775 2 4096 Dec 2 16:47 .
+d775 8 4096 Dec 2 18:51 ..
+-664 1 12375 Dec 2 16:50 apt_list.rs
+-664 1 7144 Dec 2 11:36 biome.rs
+-664 1 14293 Dec 2 12:29 bundle_install.rs
+-664 1 33473 Dec 2 13:15 cargo_build.rs
+-664 1 46119 Dec 2 15:58 cargo_test.rs
+-664 1 3736 Nov 27 17:40 cat_view.rs
+-664 1 25690 Dec 2 16:29 columns.rs
+-664 1 11534 Dec 2 12:28 curl.rs
+-664 1 16132 Dec 2 12:29 docker_build.rs
+```
+
+PROPOSED Ultra (161 bytes):
+
+```
+apt_list.rs 12K  biome.rs 7.0K  bundle_install.rs 14K  cargo_build.rs 33K  cargo_test.rs 45K  cat_view.rs 3.6K  columns.rs 25K  curl.rs 11K  docker_build.rs 16K
+```
+
+---
+
 ## Considered and not proposed
 
 - `cat /proc/cpuinfo`, `apt-cache policy`: rare for an agent; today's Ultra already cuts them to 2903 / 1078 bytes.

@@ -174,17 +174,8 @@ impl HostAdapter for OpenCodeAdapter {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
-
-    fn tmp(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!(
-            "squeez-oc-migrate-{tag}-{}-{:?}",
-            std::process::id(),
-            std::time::SystemTime::now()
-        ));
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
 
     #[test]
     fn migrate_moves_the_whole_legacy_store() {

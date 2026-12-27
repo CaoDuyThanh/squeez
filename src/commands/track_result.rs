@@ -322,27 +322,12 @@ fn extract_content(raw: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
-
-    fn tmp() -> std::path::PathBuf {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static CTR: AtomicU64 = AtomicU64::new(0);
-        let n = CTR.fetch_add(1, Ordering::Relaxed);
-        let d = std::env::temp_dir().join(format!(
-            "squeez_track_result_{}_{}",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos(),
-            n
-        ));
-        std::fs::create_dir_all(&d).unwrap();
-        d
-    }
 
     #[test]
     fn read_input_records_file_path() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         let json = r#"{"tool_name":"Read","tool_input":{"file_path":"/tmp/foo.rs"},"tool_result":{"content":"some content"}}"#;
         let rc = run_with_dir("Read", json, &dir);
         assert_eq!(rc, 0);
@@ -353,7 +338,7 @@ mod tests {
 
     #[test]
     fn grep_input_no_panic_on_pattern() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         let json = r#"{"tool_name":"Grep","tool_input":{"pattern":"fn main","glob":"*.rs"}}"#;
         assert_eq!(run_with_dir("Grep", json, &dir), 0);
         let _ = std::fs::remove_dir_all(&dir);
@@ -361,7 +346,7 @@ mod tests {
 
     #[test]
     fn malformed_json_exits_zero() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         assert_eq!(run_with_dir("Read", "not json at all", &dir), 0);
         assert_eq!(run_with_dir("Read", "", &dir), 0);
         let _ = std::fs::remove_dir_all(&dir);
@@ -369,7 +354,7 @@ mod tests {
 
     #[test]
     fn extracts_errors_from_content() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         let json = r#"{"tool_name":"Read","tool_input":{"file_path":"/tmp/x.log"},"tool_result":{"content":"error: cannot find symbol\nok line"}}"#;
         run_with_dir("Read", json, &dir);
         let ctx = SessionContext::load(&dir);
@@ -379,7 +364,7 @@ mod tests {
 
     #[test]
     fn extracts_paths_from_content_body() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         let json = r#"{"tool_name":"Bash","tool_result":{"content":"modified: src/main.rs\nmodified: src/lib.rs"}}"#;
         run_with_dir("Bash", json, &dir);
         let ctx = SessionContext::load(&dir);
@@ -389,7 +374,7 @@ mod tests {
 
     #[test]
     fn transcript_path_syncs_real_context() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         // Write a fake transcript whose last assistant turn shows 184_620 ctx.
         let transcript = dir.join("session.jsonl");
         std::fs::write(
@@ -409,7 +394,7 @@ mod tests {
 
     #[test]
     fn repeated_navigate_queues_screenshot_advisory() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         let cfg = Config::default(); // screenshot_repeat_window_secs = 300
         let json = r#"{"tool_name":"mcp__claude-in-chrome__navigate","tool_input":{"url":"https://app.co/dash"}}"#;
         // First navigate: records, no warning.
@@ -432,7 +417,7 @@ mod tests {
         // so track-result must NOT also queue a bash warning for it — that would
         // double-deliver the same nudge. A plain oversized return with no
         // agent_id/files leaves pending_warnings empty here.
-        let dir = tmp();
+        let dir = tmp("track-result");
         let cfg = Config::default(); // subagent_result_warn_tokens = 3000
         let big = "word ".repeat(3_300); // ~16K chars ≈ 4K tokens > 3K
         let json = format!(
@@ -451,7 +436,7 @@ mod tests {
 
     #[test]
     fn subagent_small_result_no_warning() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         let cfg = Config::default();
         let json = r#"{"tool_name":"SubagentStop","tool_result":{"content":"done: 3 files reviewed, no issues"}}"#;
         run_with_dir_cfg("SubagentStop", json, &dir, &cfg);
@@ -462,7 +447,7 @@ mod tests {
 
     #[test]
     fn mcp_quota_error_queues_warning_on_second_hit() {
-        let dir = tmp();
+        let dir = tmp("track-result");
         let cfg = Config::default(); // quota_error_threshold = 2
         let json = r#"{"tool_name":"mcp__plugin_figma_figma__get_screenshot","tool_result":{"content":"You've reached the Figma MCP tool call limit on the Starter plan."}}"#;
         run_with_dir_cfg("mcp__plugin_figma_figma__get_screenshot", json, &dir, &cfg);

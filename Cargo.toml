@@ -28,6 +28,11 @@ path = "src/lib.rs"
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+# Every file in tests/ links its own copy of the debug info. Line tables keep
+# file:line in panics and backtraces at a fraction of the size.
+[profile.dev]
+debug = "line-tables-only"
+
 [profile.release]
 opt-level = 3
 strip = true

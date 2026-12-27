@@ -140,7 +140,14 @@ pub fn classify(s: &str) -> ContentClass {
 /// Dense → chars/2.0, Prose → chars/3.7, Mixed → the char-class `estimate`.
 /// `scale` applies like `estimate_scaled`; the non-empty floor of 1 holds.
 pub fn estimate_classed(s: &str, scale: f32) -> usize {
-    let base = match classify(s) {
+    estimate_with_class(classify(s), s, scale)
+}
+
+/// `estimate_classed` with the class given, so two texts can be estimated with the same
+/// divisor (T-429: a shrunk text classified on its own can flip from Mixed to Dense and
+/// look bigger than its input).
+pub fn estimate_with_class(class: ContentClass, s: &str, scale: f32) -> usize {
+    let base = match class {
         ContentClass::Dense => (s.chars().count() as f64 / DENSE_CHARS_PER_TOKEN).ceil() as usize,
         ContentClass::Prose => (s.chars().count() as f64 / PROSE_CHARS_PER_TOKEN).ceil() as usize,
         ContentClass::Mixed => estimate(s),
@@ -275,5 +282,50 @@ mod tests {
     fn classed_empty_is_zero() {
         assert_eq!(estimate_classed("", 1.0), 0);
         assert_eq!(estimate_classed("", 1.3), 0);
+    }
+
+    #[test]
+    fn estimate_classed_is_estimate_with_its_own_class() {
+        let code = "fn main() { let x = a.b.c(d); }";
+        assert_eq!(
+            estimate_classed(code, 1.0),
+            estimate_with_class(classify(code), code, 1.0)
+        );
+    }
+
+    #[test]
+    fn the_same_text_is_larger_as_dense_than_as_mixed() {
+        // ASCII: Dense is chars/2, Mixed counts alphanumerics at 3.8 per token, so Dense
+        // never comes out smaller for the same text.
+        let code = "fn main() { let x = a.b.c(d); }";
+        assert!(
+            estimate_with_class(ContentClass::Dense, code, 1.0)
+                > estimate_with_class(ContentClass::Mixed, code, 1.0)
+        );
+    }
+
+    /// T-429: `sed -n '1,154p' src/commands/wrap/mod.rs`, saved as it was then. Shrunk at 0.20
+    /// like an "other" call, its Normal output is classed on its own and flips from Mixed to
+    /// Dense, so the estimate of the smaller text doubled. Estimating both with the input's class
+    /// keeps the smaller text smaller.
+    #[test]
+    fn a_shrunk_code_window_is_smaller_than_its_input_in_tokens() {
+        let text = include_str!("../tests/fixtures/code_class_flip.txt");
+        let lines: Vec<String> = text.lines().map(String::from).collect();
+        let input = crate::strategies::normal::bytes(&lines);
+        let shrunk = crate::rewrite::generic::shrink_lines(lines.clone(), input, 0.20);
+        assert!(shrunk.len() < lines.len(), "the shrink must cut the fixture");
+
+        let original = lines.join("\n");
+        let out = shrunk.join("\n");
+        assert!(
+            estimate_classed(&out, 1.0) > estimate_classed(&original, 1.0),
+            "the old way (each text classed on its own) must show the flip"
+        );
+        let class = classify(&original);
+        assert!(
+            estimate_with_class(class, &out, 1.0) < estimate_with_class(class, &original, 1.0),
+            "the same class for both texts: the smaller text counts fewer tokens"
+        );
     }
 }

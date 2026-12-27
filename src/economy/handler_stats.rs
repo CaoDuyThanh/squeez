@@ -234,17 +234,8 @@ fn truncate(s: &str, max: usize) -> String {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
-
-    fn tmp() -> std::path::PathBuf {
-        std::env::temp_dir().join(format!(
-            "squeez_hs_{}",
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .subsec_nanos()
-        ))
-    }
 
     #[test]
     fn record_inserts_new_handler() {
@@ -296,7 +287,7 @@ mod tests {
 
     #[test]
     fn round_trip_persistence() {
-        let dir = tmp();
+        let dir = tmp("handler-stats");
         std::fs::create_dir_all(&dir).unwrap();
         let mut s = HandlerStats::default();
         s.record("git", 1000, 200);
@@ -314,7 +305,7 @@ mod tests {
 
     #[test]
     fn load_missing_file_is_empty() {
-        let dir = tmp();
+        let dir = tmp("handler-stats");
         std::fs::create_dir_all(&dir).unwrap();
         let loaded = HandlerStats::load(&dir);
         assert!(loaded.names.is_empty());
@@ -376,7 +367,7 @@ mod tests {
 
     #[test]
     fn retrieves_persist_pad_and_rate() {
-        let d = tmp();
+        let d = tmp("handler-stats");
         let mut s = HandlerStats::default();
         for _ in 0..4 {
             s.record("pytest", 100, 10);
