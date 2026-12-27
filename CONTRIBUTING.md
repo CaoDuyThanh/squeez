@@ -77,7 +77,7 @@ By default tags are unsigned. To enable signed tags:
 ## Adding a new command handler
 
 1. Create `src/commands/newcmd.rs` implementing `Handler` trait
-2. Write tests in `tests/test_newcmd.rs`
+2. Write tests in `tests/it/test_newcmd.rs` and add `mod test_newcmd;` to `tests/it/main.rs`
 3. Add a real fixture: `bash bench/capture.sh "newcmd args" > bench/fixtures/newcmd.txt`
 4. Register in `src/commands/mod.rs` and `src/filter.rs`
 5. Run: `cargo test && bash bench/run.sh`
@@ -91,7 +91,7 @@ bash bench/capture.sh "your command" > bench/fixtures/your_command.txt
 
 ## Testing the MCP server
 
-The MCP server (`squeez mcp`) is tested via `tests/test_mcp_server.rs` — these tests call `handle_request()` directly without a running process. To exercise the wire protocol end-to-end:
+The MCP server (`squeez mcp`) is tested via `tests/env/test_mcp_server.rs` — these tests call `handle_request()` directly without a running process. To exercise the wire protocol end-to-end:
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"initialize"}' | ./target/release/squeez mcp
@@ -100,7 +100,7 @@ echo '{"jsonrpc":"2.0","id":1,"method":"initialize"}' | ./target/release/squeez 
 When adding new MCP tools, add them to:
 - `src/commands/mcp_server.rs` — `handle_tools_list()` and `handle_tools_call()`
 - `src/commands/protocol.rs` — mention in `SQUEEZ_PROTOCOL` (the auto-teach payload)
-- `tests/test_mcp_server.rs` — at minimum a `tools/list` check
+- `tests/env/test_mcp_server.rs` — at minimum a `tools/list` check
 
 ## Context engine changes
 

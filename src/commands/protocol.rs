@@ -55,7 +55,7 @@ markers:
 /// across calls — its output lives in tool-result text that is cached by
 /// Claude. Any drift would push us off the cache. The two consts above are
 /// `&'static str`, and the formatting is purely concatenative; tests in
-/// `tests/test_cache_stability.rs` lock the invariant in.
+/// `tests/it/test_cache_stability.rs` lock the invariant in.
 pub fn full_payload() -> String {
     let mut s = String::with_capacity(SQUEEZ_PROTOCOL.len() + SQUEEZ_MARKERS_SPEC.len() + 2);
     s.push_str(SQUEEZ_PROTOCOL);

@@ -1,10 +1,40 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
-adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+All notable changes to this project will be documented in this file.
+
+- **Added** - for new features.
+- **Changed** - for changes in existing functionality.
+- **Fixed** - for bug fixes.
+
+This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [2.1.0]
+
+### Added
+- Auto mode "other" category: commands with no layout family share one key and are never Ultra
+- "Other" calls run Normal, then are cut to a learned share of the raw bytes
+- The share learns like Ultra: kept stash raises it, a retrieve decays it
+- Config keys `shrink_start`, `shrink_min`, `shrink_max` (0.20 / 0.05 / 0.50)
+- `generic::shrink_to_target`: drops lowest-relevance lines, keeps edges and failures, `... +N lines` markers
+- `filter::has_family` and `filter::is_other`; a command with a filter-DSL rule is not "other"
+- `squeez doctor` and the stats tool show the "other" shrink target
+- Shared test helpers `tests/common/{tmp,spawn}.rs`
+
+### Changed
+- A cut "other" call is stashed, so `squeez_retrieve` returns the original
+- `auto_mode.tsv` gains a family column; old files load, old family-less keys are hidden
+- Integration tests merged into `tests/it/` and `tests/env/`
+- Dev builds use `debug = "line-tables-only"`
+- CI runs `cargo test --test it test_wrap_process::`
+- CI and PR template no longer run `bench/run_context.sh`
+- CLAUDE.md, CONTRIBUTING.md and rewrite.md describe the new test layout
+
+### Fixed
+- A shrunk code output counted as more tokens than its input; both now use the input's content class
+- Dead `summarize_triggers` counter removed from session state, stats and MCP tool text
+- Stray `tests/golden/rewrite/cargo_test/{fail,ok,…}` directory removed
 
 ## [2.0.0]
 

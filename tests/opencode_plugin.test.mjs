@@ -1,5 +1,5 @@
 // Behavioural tests for opencode-plugin/squeez.js, run by `node --test`
-// (driven from tests/test_hosts_opencode.rs). The plugin is loaded the way
+// (driven from tests/env/test_hosts_opencode.rs). The plugin is loaded the way
 // OpenCode loads it: default export, then `server()` and its hooks (1.x) or
 // `setup(ctx)` (2.x).
 

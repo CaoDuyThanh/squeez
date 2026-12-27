@@ -68,7 +68,7 @@ pub fn apply_relevant(lines: Vec<String>, limit: usize, cmd: &str) -> Vec<String
 }
 
 /// Score a single line: higher = more worth keeping.
-fn score(line: &str, terms: &[String], idx: usize, total: usize) -> i32 {
+pub(crate) fn score(line: &str, terms: &[String], idx: usize, total: usize) -> i32 {
     let lower = line.to_lowercase();
     let mut s = 0;
     for w in SIGNAL_WORDS {

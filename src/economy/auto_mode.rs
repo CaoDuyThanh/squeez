@@ -14,6 +14,13 @@
 //! Context-window usage is never an input: a choice depends only on the stored
 //! state and one random draw.
 //!
+//! The "other" category (T-427) is the commands with no layout family
+//! (`filter::has_family` is false). They share ONE key, `OTHER_KEY`, whose
+//! number is not a chance but the shrink target: no draw, never Ultra, the call
+//! runs Normal and is cut by `generic::shrink_to_target` to that share. The
+//! same learning rules apply to it, within `[shrink_min, shrink_max]`, starting
+//! at `shrink_start`.
+//!
 //! State lives in `auto_mode.tsv` in the sessions dir. Writes are atomic and
 //! fail-open: an unreadable file starts fresh, and a failed write loses one
 //! update, never a command.
@@ -29,6 +36,8 @@ pub const P_START: f64 = 0.01;
 pub const P_MIN: f64 = 0.01;
 /// An Ultra outcome resolves after this many later commands.
 pub const WINDOW_CALLS: u64 = 3;
+/// The one key of the "other" category: commands with no layout family (T-427).
+pub const OTHER_KEY: &str = "other";
 
 const FILE: &str = "auto_mode.tsv";
 const MAX_KEYS: usize = 512;
@@ -40,6 +49,9 @@ pub struct KeyState {
     pub p_ultra: f64,
     pub ultra_calls: u64,
     pub retrieves: u64,
+    /// Written by calls of a command with a layout family (T-427). A key without it is
+    /// state from before the "other" category: it is kept but not shown.
+    pub family: bool,
 }
 
 /// An Ultra call whose stash key has not been retrieved yet.
@@ -58,12 +70,15 @@ pub struct AutoState {
     pub pending: Vec<Pending>,
 }
 
-/// The learning rates, read from config.
+/// The learning rates, read from config. `p_max` bounds the command keys, and
+/// `shrink_min`/`shrink_max` the "other" key (T-427).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Learning {
     pub step_up: f64,
     pub decay: f64,
     pub p_max: f64,
+    pub shrink_min: f64,
+    pub shrink_max: f64,
 }
 
 impl Learning {
@@ -72,16 +87,30 @@ impl Learning {
             step_up: cfg.auto_step_up,
             decay: cfg.auto_decay,
             p_max: cfg.auto_p_max.clamp(P_MIN, 1.0),
+            shrink_min: cfg.shrink_min,
+            shrink_max: cfg.shrink_max,
+        }
+    }
+
+    /// The `[min, max]` band a key's number stays in: the command keys in
+    /// `[P_MIN, p_max]`, the "other" key in `[shrink_min, shrink_max]`.
+    fn band(&self, key: &str) -> (f64, f64) {
+        if key == OTHER_KEY {
+            (self.shrink_min, self.shrink_max)
+        } else {
+            (P_MIN, self.p_max)
         }
     }
 }
 
-/// What the selector chose for one command.
+/// What the selector chose for one command. `other` marks the "other" category:
+/// `p_ultra` is then its shrink target, and `mode` is always Normal (T-427).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Chosen {
     pub key: String,
     pub mode: Mode,
     pub p_ultra: f64,
+    pub other: bool,
 }
 
 impl AutoState {
@@ -96,14 +125,22 @@ impl AutoState {
     /// The entry for `key`, created at `P_START` on first sight. When the table
     /// is full the new key is refused and the state is left alone.
     fn entry(&mut self, key: &str) -> Option<&mut KeyState> {
+        self.entry_at(key, P_START)
+    }
+
+    /// As `entry`, a new key starting at `start` (the "other" key starts at its shrink share). The
+    /// "other" key is always admitted, even when the table is full (T-427): its shrink would
+    /// otherwise stop learning.
+    fn entry_at(&mut self, key: &str, start: f64) -> Option<&mut KeyState> {
         let idx = match self.keys.iter().position(|k| k.key == key) {
             Some(i) => i,
-            None if self.keys.len() < MAX_KEYS => {
+            None if self.keys.len() < MAX_KEYS || key == OTHER_KEY => {
                 self.keys.push(KeyState {
                     key: key.to_string(),
-                    p_ultra: P_START,
+                    p_ultra: start,
                     ultra_calls: 0,
                     retrieves: 0,
+                    family: false,
                 });
                 self.keys.len() - 1
             }
@@ -123,11 +160,23 @@ pub fn choose(p_ultra: f64, rand01: f64) -> Mode {
     }
 }
 
-/// One learning step: a useful Ultra call raises P(ultra) additively, a harmful
-/// one decays it multiplicatively, and the result stays in `[P_MIN, p_max]`.
-pub fn learn(p: f64, useful: bool, l: Learning) -> f64 {
+/// One learning step: a useful outcome raises `p` additively (`step_up`), a
+/// harmful one decays it multiplicatively (`decay`), and the result stays in
+/// `[min, max]`. The one rule for every key; only the band differs.
+fn step(p: f64, useful: bool, l: Learning, (min, max): (f64, f64)) -> f64 {
     let next = if useful { p + l.step_up } else { p * l.decay };
-    next.clamp(P_MIN, l.p_max)
+    next.max(min).min(max)
+}
+
+/// One learning step for a command family key: P(ultra) in `[P_MIN, p_max]`.
+pub fn learn(p: f64, useful: bool, l: Learning) -> f64 {
+    step(p, useful, l, (P_MIN, l.p_max))
+}
+
+/// One learning step for `key`, in its own band (the "other" key's shrink target
+/// in `[shrink_min, shrink_max]`, a command key's P(ultra) in `[P_MIN, p_max]`).
+fn learn_key(key: &str, p: f64, useful: bool, l: Learning) -> f64 {
+    step(p, useful, l, l.band(key))
 }
 
 /// Command key: the program, plus its first argument when that argument picks
@@ -175,7 +224,7 @@ pub fn tick(st: &mut AutoState, l: Learning) {
     st.pending = live;
     for p in expired {
         if let Some(e) = st.entry(&p.key) {
-            e.p_ultra = learn(e.p_ultra, true, l);
+            e.p_ultra = learn_key(&p.key, e.p_ultra, true, l);
         }
     }
 }
@@ -202,7 +251,7 @@ pub fn mark_retrieved(st: &mut AutoState, id: &str, l: Learning) -> Option<Strin
     let p = st.pending.remove(i);
     let e = st.entry(&p.key)?;
     e.retrieves += 1;
-    e.p_ultra = learn(e.p_ultra, false, l);
+    e.p_ultra = learn_key(&p.key, e.p_ultra, false, l);
     Some(p.key)
 }
 
@@ -236,14 +285,16 @@ fn load(dir: &Path) -> AutoState {
         let f: Vec<&str> = line.split('\t').collect();
         match f.as_slice() {
             ["S", seq] => st.seq = seq.parse().unwrap_or(0),
-            ["K", key, p, calls, rets] => {
+            // The family flag is the sixth column (T-427); a line without it is state from before.
+            ["K", key, p, calls, rets, rest @ ..] if rest.len() <= 1 => {
                 if let (Ok(p), Ok(calls), Ok(rets)) = (p.parse(), calls.parse(), rets.parse()) {
-                    if st.keys.len() < MAX_KEYS {
+                    if st.keys.len() < MAX_KEYS || *key == OTHER_KEY {
                         st.keys.push(KeyState {
                             key: key.to_string(),
                             p_ultra: p,
                             ultra_calls: calls,
                             retrieves: rets,
+                            family: rest.first() == Some(&"1"),
                         });
                     }
                 }
@@ -269,8 +320,12 @@ fn save(dir: &Path, st: &AutoState) {
     let mut out = format!("S\t{}\n", st.seq);
     for k in &st.keys {
         out.push_str(&format!(
-            "K\t{}\t{}\t{}\t{}\n",
-            k.key, k.p_ultra, k.ultra_calls, k.retrieves
+            "K\t{}\t{}\t{}\t{}\t{}\n",
+            k.key,
+            k.p_ultra,
+            k.ultra_calls,
+            k.retrieves,
+            u8::from(k.family)
         ));
     }
     for p in &st.pending {
@@ -289,12 +344,34 @@ fn save(dir: &Path, st: &AutoState) {
 /// the choice is reproducible.
 pub fn begin_call(dir: &Path, cmd: &str, cfg: &Config, rand01: f64) -> Chosen {
     let mut st = load(dir);
-    tick(&mut st, Learning::from_config(cfg));
+    let l = Learning::from_config(cfg);
+    tick(&mut st, l);
+    if crate::filter::is_other(cmd, cfg.builtin_filters) {
+        // The "other" category (T-427): no draw and never Ultra. Its number is the shrink
+        // target, kept in its band (a config change can move the band under a stored value).
+        // `ultra_calls` counts the calls it cut.
+        let p_ultra = match st.entry_at(OTHER_KEY, cfg.shrink_start) {
+            Some(e) => {
+                e.p_ultra = e.p_ultra.max(l.shrink_min).min(l.shrink_max);
+                e.ultra_calls += 1;
+                e.p_ultra
+            }
+            None => cfg.shrink_start,
+        };
+        save(dir, &st);
+        return Chosen {
+            key: OTHER_KEY.to_string(),
+            mode: Mode::Normal,
+            p_ultra,
+            other: true,
+        };
+    }
     let key = key_for(cmd);
     let p_ultra = st.p_ultra(&key);
     let mode = choose(p_ultra, rand01);
-    if mode == Mode::Ultra {
-        if let Some(e) = st.entry(&key) {
+    if let Some(e) = st.entry(&key) {
+        e.family = true;
+        if mode == Mode::Ultra {
             e.ultra_calls += 1;
         }
     }
@@ -303,6 +380,7 @@ pub fn begin_call(dir: &Path, cmd: &str, cfg: &Config, rand01: f64) -> Chosen {
         key,
         mode,
         p_ultra,
+        other: false,
     }
 }
 
@@ -324,23 +402,37 @@ pub fn mark_retrieved_in(dir: &Path, id: &str) -> Option<String> {
     Some(key)
 }
 
-/// One line per key for `squeez doctor` and the stats tool, busiest first.
+/// One line per key for `squeez doctor` and the stats tool, busiest first. The
+/// "other" key shows its shrink target, not a chance. A command key with no layout
+/// family (state kept from before T-427) is left out: it has no chance any more.
 pub fn summary_lines(dir: &Path) -> Vec<String> {
     let st = load(dir);
-    let mut keys = st.keys.clone();
+    let mut keys: Vec<&KeyState> = st
+        .keys
+        .iter()
+        .filter(|k| k.key == OTHER_KEY || k.family)
+        .collect();
     keys.sort_by(|a, b| b.ultra_calls.cmp(&a.ultra_calls).then(a.key.cmp(&b.key)));
     keys.iter()
         .map(|k| {
-            format!(
-                "{:<24} P(ultra) {:.3}  ultra calls {}  retrieves {}",
-                k.key, k.p_ultra, k.ultra_calls, k.retrieves
-            )
+            if k.key == OTHER_KEY {
+                format!(
+                    "{:<24} shrink target {:.3}  shrunk calls {}  retrieves {}",
+                    k.key, k.p_ultra, k.ultra_calls, k.retrieves
+                )
+            } else {
+                format!(
+                    "{:<24} P(ultra) {:.3}  ultra calls {}  retrieves {}",
+                    k.key, k.p_ultra, k.ultra_calls, k.retrieves
+                )
+            }
         })
         .collect()
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
 
     fn l() -> Learning {
@@ -348,17 +440,9 @@ mod tests {
             step_up: 0.1,
             decay: 0.5,
             p_max: 0.95,
+            shrink_min: 0.05,
+            shrink_max: 0.5,
         }
-    }
-
-    fn tmp(tag: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!(
-            "squeez-auto-{tag}-{}-{}",
-            std::process::id(),
-            next_rand().to_bits()
-        ));
-        std::fs::create_dir_all(&d).unwrap();
-        d
     }
 
     #[test]
@@ -511,6 +595,7 @@ mod tests {
                 p_ultra: 0.1234,
                 ultra_calls: 3,
                 retrieves: 1,
+                family: true,
             }],
             pending: vec![Pending {
                 id: "0123456789abcdef".into(),
@@ -537,13 +622,121 @@ mod tests {
     }
 
     #[test]
+    fn other_starts_at_shrink_start_and_draws_nothing() {
+        let dir = tmp("other-start");
+        let cfg = Config::default();
+        // A draw of 0.0 would be Ultra for any key with a chance; "other" never draws.
+        let c = begin_call(&dir, "sed -n 1,5p f", &cfg, 0.0);
+        assert!(c.other);
+        assert_eq!(c.key, OTHER_KEY);
+        assert_eq!(c.mode, Mode::Normal);
+        assert!((c.p_ultra - cfg.shrink_start).abs() < 1e-12, "{c:?}");
+        let st = load(&dir);
+        assert!(st.keys.iter().any(|k| k.key == OTHER_KEY && k.ultra_calls == 1));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn one_useful_outcome_raises_other_by_one_step() {
+        let mut st = AutoState::default();
+        tick(&mut st, l());
+        st.entry_at(OTHER_KEY, 0.2).unwrap();
+        record_stash(&mut st, OTHER_KEY, "0123456789abcdef");
+        for _ in 0..WINDOW_CALLS {
+            tick(&mut st, l());
+        }
+        assert!(st.pending.is_empty());
+        assert!((st.p_ultra(OTHER_KEY) - 0.3).abs() < 1e-12, "0.2 + step_up 0.1");
+    }
+
+    #[test]
+    fn a_retrieve_multiplies_other_by_decay() {
+        let mut st = AutoState::default();
+        tick(&mut st, l());
+        st.entry_at(OTHER_KEY, 0.2).unwrap();
+        record_stash(&mut st, OTHER_KEY, "0123456789abcdef");
+        tick(&mut st, l());
+        assert_eq!(mark_retrieved(&mut st, "0123456789abcdef", l()).as_deref(), Some(OTHER_KEY));
+        assert!((st.p_ultra(OTHER_KEY) - 0.1).abs() < 1e-12, "0.2 x decay 0.5");
+    }
+
+    #[test]
+    fn other_never_leaves_its_shrink_band() {
+        let l = l();
+        let mut p = 0.2;
+        for _ in 0..1000 {
+            p = learn_key(OTHER_KEY, p, true, l);
+        }
+        assert!((p - l.shrink_max).abs() < 1e-12, "capped at shrink_max, got {p}");
+        for _ in 0..1000 {
+            p = learn_key(OTHER_KEY, p, false, l);
+        }
+        assert!((p - l.shrink_min).abs() < 1e-12, "floored at shrink_min, got {p}");
+    }
+
+    #[test]
+    fn a_command_with_a_family_keeps_its_own_key_and_coin_flip() {
+        let dir = tmp("family-flip");
+        let cfg = Config::default();
+        let c = begin_call(&dir, "ls -la src", &cfg, 0.0);
+        assert!(!c.other);
+        assert_eq!(c.key, "ls");
+        assert_eq!(c.mode, Mode::Ultra, "a draw below P_START is Ultra");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn summary_shows_other_as_a_shrink_target_and_hides_family_less_keys() {
+        let dir = tmp("summary-other");
+        let st = AutoState {
+            seq: 1,
+            keys: vec![
+                KeyState { key: OTHER_KEY.into(), p_ultra: 0.2, ultra_calls: 4, retrieves: 0, family: true },
+                KeyState { key: "sed".into(), p_ultra: 0.5, ultra_calls: 9, retrieves: 0, family: false },
+                KeyState { key: "ls".into(), p_ultra: 0.01, ultra_calls: 1, retrieves: 0, family: true },
+            ],
+            pending: vec![],
+        };
+        save(&dir, &st);
+        let lines = summary_lines(&dir);
+        assert_eq!(lines.len(), 2, "sed has no family, its old chance is not shown: {lines:?}");
+        assert!(lines.iter().any(|l| l.starts_with(OTHER_KEY) && l.contains("shrink target 0.200")), "{lines:?}");
+        assert!(lines.iter().any(|l| l.starts_with("ls") && l.contains("P(ultra) 0.010")), "{lines:?}");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_command_with_a_filter_rule_keeps_its_key_and_its_coin_flip() {
+        let dir = tmp("rule-key");
+        let c = begin_call(&dir, "mypy src", &Config::default(), 0.0);
+        assert!(!c.other);
+        assert_eq!(c.key, "mypy");
+        assert_eq!(c.mode, Mode::Ultra, "a draw below P_START is Ultra");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_other_key_is_admitted_when_the_key_table_is_full() {
+        let mut st = AutoState {
+            keys: (0..MAX_KEYS)
+                .map(|i| KeyState { key: format!("k{i}"), p_ultra: P_START, ultra_calls: 0, retrieves: 0, family: true })
+                .collect(),
+            ..AutoState::default()
+        };
+        assert!(st.entry("a-new-family-key").is_none(), "a family key is still refused");
+        assert!(st.entry_at(OTHER_KEY, 0.2).is_some(), "other always fits");
+        assert_eq!(st.keys.len(), MAX_KEYS + 1);
+        assert!((st.p_ultra(OTHER_KEY) - 0.2).abs() < 1e-12);
+    }
+
+    #[test]
     fn summary_lists_busiest_keys_first() {
         let dir = tmp("summary");
         let st = AutoState {
             seq: 1,
             keys: vec![
-                KeyState { key: "ls".into(), p_ultra: 0.01, ultra_calls: 1, retrieves: 0 },
-                KeyState { key: "git log".into(), p_ultra: 0.2, ultra_calls: 9, retrieves: 2 },
+                KeyState { key: "ls".into(), p_ultra: 0.01, ultra_calls: 1, retrieves: 0, family: true },
+                KeyState { key: "git log".into(), p_ultra: 0.2, ultra_calls: 9, retrieves: 2, family: true },
             ],
             pending: vec![],
         };

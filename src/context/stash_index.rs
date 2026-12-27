@@ -166,18 +166,8 @@ pub fn search_in(dir: &Path, query: &str, n: usize) -> Vec<SearchHit> {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
-
-    fn tmp(tag: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!(
-            "sqidx-{tag}-{}-{}",
-            std::process::id(),
-            tag.len()
-        ));
-        let _ = std::fs::remove_dir_all(&p);
-        let _ = std::fs::create_dir_all(&p);
-        p
-    }
 
     #[test]
     fn stopwords_and_noise_excluded() {

@@ -6,7 +6,7 @@
 //! are the renderings. Regenerate the renderings with
 //!
 //! ```text
-//! SQUEEZ_UPDATE_GOLDEN=1 cargo test --test test_rewrite_cargo_test
+//! SQUEEZ_UPDATE_GOLDEN=1 cargo test --test it test_rewrite_cargo_test::
 //! ```
 //!
 //! only when a rendering change is intended. The raw captures are never

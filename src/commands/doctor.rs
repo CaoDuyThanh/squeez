@@ -496,8 +496,9 @@ fn check_advisories(squeez_dir: &Path) -> CheckLine {
     ))
 }
 
-/// Auto mode (T-245): how many commands have learned state, and the busiest
-/// one's P(ultra). Always `ok`: the learned choice is a setting, not a fault.
+/// Auto mode (T-245, T-427): how many keys have learned state, and the busiest one's
+/// number: a command's P(ultra), or the "other" category's shrink target. Always `ok`:
+/// the learned choice is a setting, not a fault.
 fn check_auto_mode(squeez_dir: &Path) -> CheckLine {
     let lines = crate::economy::auto_mode::summary_lines(&squeez_dir.join("sessions"));
     match lines.first() {

@@ -47,8 +47,9 @@ pub fn run(cmd_str: &str) -> i32 {
     };
     // Auto mode (T-245): this command's key draws its level from a learned
     // P(ultra). Any other mode is fixed by config, and context usage never
-    // enters the choice.
-    let (intensity, eff_cfg, auto_key) = if config.mode == crate::config::Mode::Auto {
+    // enters the choice. A command with no layout family is the "other" category
+    // (T-427): no draw, Normal, cut to its learned shrink share (`shrink`).
+    let (intensity, eff_cfg, auto_key, shrink) = if config.mode == crate::config::Mode::Auto {
         let chosen = crate::economy::auto_mode::begin_call(
             &sessions_dir_pp,
             cmd_str,
@@ -61,9 +62,10 @@ pub fn run(cmd_str: &str) -> i32 {
         };
         let mut c = context::intensity::scale(&config, level);
         c.mode = chosen.mode;
-        (level, c, Some(chosen.key))
+        let shrink = chosen.other.then_some(chosen.p_ultra);
+        (level, c, Some(chosen.key), shrink)
     } else {
-        (intensity, eff_cfg, None)
+        (intensity, eff_cfg, None, None)
     };
     let ultra = intensity == context::intensity::Intensity::Ultra;
     if ultra {
@@ -101,9 +103,12 @@ pub fn run(cmd_str: &str) -> i32 {
         SpawnOutcome::Ok { exit_code, combined } => (exit_code, combined),
     };
 
-    // Content-class calibrated estimate (R2); flat path via class_density=false.
-    let input_tokens = if config.class_density {
-        crate::tokens::estimate_classed(&combined, config.tokenizer_scale)
+    // Content-class calibrated estimate (R2); flat path via class_density=false. The output is
+    // estimated with the input's class (T-429): a cut that drops prose comments can flip its own
+    // class to Dense and count more tokens than the input it came from.
+    let input_class = config.class_density.then(|| crate::tokens::classify(&combined));
+    let input_tokens = if let Some(class) = input_class {
+        crate::tokens::estimate_with_class(class, &combined, config.tokenizer_scale)
     } else {
         crate::tokens::estimate_scaled(&combined, config.tokenizer_scale)
     };
@@ -114,11 +119,25 @@ pub fn run(cmd_str: &str) -> i32 {
     // Normal, and in Ultra the remaining handler or the generic renderer. The
     // reporters, the summary envelope, the single-file view and the success
     // collapse are gone (T-271).
-    let compressed = filter::compress(cmd_str, lines, &eff_cfg);
+    // An "other" call starts from its Normal output, chain sections included (`filter::compress`
+    // in Normal mode), and is cut to its share of the raw bytes (T-427).
+    // `other_cut`: the shrink dropped something from the Normal output (a cut that changes nothing
+    // is no loss, so it is not stashed).
+    let mut other_cut = false;
+    let compressed = match shrink {
+        Some(share) => {
+            let input = crate::strategies::normal::bytes(&lines);
+            let base = filter::compress(cmd_str, lines.clone(), &eff_cfg);
+            let shrunk = crate::rewrite::generic::shrink_lines(base.clone(), input, share);
+            other_cut = shrunk != base;
+            filter::guard(shrunk, &lines)
+        }
+        None => filter::compress(cmd_str, lines, &eff_cfg),
+    };
 
     let output_str = compressed.join("\n");
-    let output_tokens = if config.class_density {
-        crate::tokens::estimate_classed(&output_str, config.tokenizer_scale)
+    let output_tokens = if let Some(class) = input_class {
+        crate::tokens::estimate_with_class(class, &output_str, config.tokenizer_scale)
     } else {
         crate::tokens::estimate_scaled(&output_str, config.tokenizer_scale)
     };
@@ -152,7 +171,12 @@ pub fn run(cmd_str: &str) -> i32 {
     // Lossy = the compressed output dropped or rewrote content beyond the
     // lossless steps. Only lossy output is stashed (see `should_stash`).
     // Normal output is lossless by construction, so it is never stashed.
-    let lossy = ultra && is_lossy_output(&combined, &output_str, eff_cfg.dedup_min);
+    // A shrunk "other" output is lossy too: its dropped runs are one marker away (T-427).
+    let lossy = if shrink.is_some() {
+        other_cut
+    } else {
+        ultra && is_lossy_output(&combined, &output_str, eff_cfg.dedup_min)
+    };
     let stash_eligible = should_stash(
         lossy,
         config.retrieve_enabled,
@@ -195,7 +219,7 @@ pub fn run(cmd_str: &str) -> i32 {
             Ok(id) => {
                 context::retrieve::record_origin(&id, &handler_name);
                 // Auto mode: an Ultra stash opens a pending outcome for its key.
-                if let (Some(key), true) = (&auto_key, ultra) {
+                if let (Some(key), true) = (&auto_key, ultra || other_cut) {
                     crate::economy::auto_mode::record_stash_in(&sessions_dir_pp, key, &id);
                 }
                 (Some(id), None)

@@ -199,17 +199,11 @@ pub fn run(args: &[String]) -> i32 {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
 
     const GOOD: &str = "[filter \"mix compile\"]\nstrip_lines_containing = \"Compiling \"\n\
                         test_input = \"Compiling 3 files\\nerror: boom\"\ntest_expect = \"error: boom\"\n";
-
-    fn tmp(tag: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("squeez-packs-{tag}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&d);
-        std::fs::create_dir_all(&d).unwrap();
-        d
-    }
 
     #[test]
     fn local_pack_installs_lists_layers_and_removes() {

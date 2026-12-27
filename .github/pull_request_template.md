@@ -30,7 +30,6 @@ Closes #<!-- REQUIRED: issue number. PRs without a linked issue are auto-rejecte
 
 - [ ] `cargo test` passes
 - [ ] `bash bench/run.sh` — all fixtures ≥30% reduction, ≤100ms latency
-- [ ] `bash bench/run_context.sh` — all context scenarios pass (if touching context engine)
 
 ## Checklist
 

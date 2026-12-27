@@ -1,0 +1,141 @@
+use crate::commands::Handler;
+use crate::commands::{
+    build::BuildHandler, cloud::CloudHandler, data_tool::DataToolHandler,
+    database::DatabaseHandler, docker::DockerHandler, fs::FsHandler, git::GitHandler, network::NetworkHandler, next_build::NextBuildHandler,
+    package_mgr::PackageMgrHandler, playwright::PlaywrightHandler, runtime::RuntimeHandler,
+    text_proc::TextProcHandler, wrangler::WranglerHandler,
+};
+use crate::config::Config;
+use crate::strategies::normal::bytes;
+
+pub fn compress(cmd: &str, lines: Vec<String>, config: &Config) -> Vec<String> {
+    // A chain of echo markers is cut at its markers and each section is rendered for its own
+    // command (T-316, `crate::chain`). The sections are kept only when they are no larger than the
+    // whole output rendered as one command, in this mode: a per-section Ultra cut can be larger
+    // than one cut of the whole (measured on the local transcripts), and when in doubt the output
+    // stays as it was. Any other command, or output that does not split, is as before.
+    let Some(chained) = crate::chain::compress_chain(cmd, &lines, config) else {
+        return compress_whole_command(cmd, lines, config);
+    };
+    let whole = compress_whole_command(cmd, lines, config);
+    if bytes(&chained) <= bytes(&whole) {
+        chained
+    } else {
+        whole
+    }
+}
+
+/// `cmd`'s output rendered as one command, as before chains were split (T-316): the whole output
+/// under the command's own family, handler or generic renderer.
+pub fn compress_whole_command(cmd: &str, lines: Vec<String>, config: &Config) -> Vec<String> {
+    // Every result passes one guard (docs/command-formats.md section 1): never
+    // empty for a non-blank input, never larger than the input. Ultra is kept
+    // only when it is no larger than the Normal rendering of the same command.
+    let normal = guard(render(cmd, &lines, config, crate::rewrite::Level::Normal), &lines);
+    if config.mode != crate::config::Mode::Ultra {
+        return normal;
+    }
+    let ultra = guard(render(cmd, &lines, config, crate::rewrite::Level::Ultra), &lines);
+    if bytes(&ultra) <= bytes(&normal) {
+        ultra
+    } else {
+        normal
+    }
+}
+
+/// One rendering at `level`. A family renders when one matches. Otherwise Normal
+/// is the lossless pass, and Ultra is the DSL pack, the legacy handler, or the
+/// generic renderer (docs/command-formats.md section 4).
+fn render(cmd: &str, lines: &[String], config: &Config, level: crate::rewrite::Level) -> Vec<String> {
+    // The family is named by the program that produced the output, as `dispatch_name`
+    // names it: `cd pkg && ps aux` is a `ps` listing. A compound has no family (T-336).
+    if let Target::Segment(segment) = target(cmd) {
+        if let Some(out) = crate::rewrite::render_command(skip_state_prefix(segment), lines, level) {
+            return out;
+        }
+    }
+    if level == crate::rewrite::Level::Normal {
+        // Normal mode is lossless: no handler, reporter or filter rule runs.
+        return crate::strategies::normal::apply(lines.to_vec());
+    }
+    // E8: a user-declared filter-DSL rule (.squeez/filters.ini or
+    // ~/.claude/squeez/filters.ini) for this exact command takes priority
+    // over the built-in dispatch table -- that's the whole point of
+    // letting a user hand-tune the long tail `discover` surfaces.
+    if let Some(def) = crate::filter_dsl::find_for_command(cmd, config.builtin_filters) {
+        return crate::filter_dsl::apply(&def, lines.to_vec());
+    }
+    match detect(cmd) {
+        (Some(handler), _) => handler.compress(cmd, lines.to_vec(), config),
+        // No handler: the generic renderer of docs/command-formats.md section 4.
+        (None, _) => crate::rewrite::generic::render(lines, crate::rewrite::Level::Ultra),
+    }
+}
+
+/// The guard every result passes: a non-blank input never gives a blank output,
+/// and no output is larger than its input. The input is shipped when either fails.
+fn guard(out: Vec<String>, raw: &[String]) -> Vec<String> {
+    let has_text = raw.iter().any(|l| !l.trim().is_empty());
+    let blank = out.iter().all(|l| l.trim().is_empty());
+    if (has_text && blank) || bytes(&out) > bytes(raw) {
+        return raw.to_vec();
+    }
+    out
+}
+
+
+/// The dispatch-table handler name for `cmd` (e.g. "git", "generic").
+/// Exposed for `discover` (E8) to flag commands routed to the generic renderer as
+/// candidates for a custom filter-DSL rule, without needing a downcast on
+/// the trait object `detect` otherwise returns.
+pub fn handler_name(cmd: &str) -> &'static str {
+    detect(cmd).1
+}
+
+/// Tools whose output entirely replaces that of everything upstream of them
+/// in a pipeline, so they — not the first token — decide the handler.
+/// Deliberately a closed set: `cargo build | tee log` still belongs to the
+/// build handler, and only a tool that *transforms* the stream qualifies.
+const PIPELINE_FINAL_SAFE: &[&str] = &[
+    "grep", "rg", "awk", "sed", "jq", "yq", "sort", "uniq", "head", "tail", "wc", "cut",
+];
+
+/// What the output of a command is named for (T-336).
+#[derive(Debug, PartialEq, Eq)]
+enum Target<'a> {
+    /// One statement produced the output. It is named by its last pipeline stage when that stage is in
+    /// `PIPELINE_FINAL_SAFE` (`cargo build 2>&1 | grep error` emits grep matches, not a cargo build
+    /// log), otherwise by the statement itself.
+    Segment(&'a str),
+    /// Two or more statements print, or the splitter does not handle the command (`||`, `&`, a
+    /// subshell, a heredoc, a loop). Neither statement's family or handler may cut or parse the whole
+    /// output: a line-dropping rule for one of them drops the other one's lines.
+    Compound,
+}
+
+/// The target of `cmd`, from the statements of the shared splitter (`crate::chain::dispatch_statements`).
+/// State statements (`cd`, `export`, `NAME=value`) print nothing, and the non-producers (`echo`,
+/// `printf`, `true`, `:`, `exit`) print no program's output: none of them decides the program of the output.
+fn target(cmd: &str) -> Target<'_> {
+    let Some(statements) = crate::chain::dispatch_statements(cmd) else {
+        return Target::Compound;
+    };
+    let live: Vec<&str> = statements
+        .iter()
+        .map(|(s, _)| s.trim())
+        .filter(|s| !s.is_empty() && !is_state_statement(s))
+        .collect();
+    let producers: Vec<&str> = live
+        .iter()
+        .copied()
+... +11 lines
+}
+
+... +5 lines
+    }
+}
+
+... +46 lines
+        "psql" | "prisma" | "mysql" | "drizzle-kit" => (Some(Box::new(DatabaseHandler)), "database"),
+        "curl" | "wget" | "http" => (Some(Box::new(NetworkHandler)), "network"),
+        "node" | "python" | "python3" | "ruby" => (Some(Box::new(RuntimeHandler)), "runtime"),

@@ -1,0 +1,347 @@
+use std::process::Command;
+use crate::common::tmp::squeez_dir;
+
+fn bin() -> String {
+    env!("CARGO_BIN_EXE_squeez").to_string()
+}
+
+/// Unique, isolated SQUEEZ_DIR for a subprocess `wrap` test (sessions +
+/// memory dirs pre-created so wrap never falls back to the real ~/.claude
+/// state).
+#[test]
+fn wrap_runs_and_shows_header() {
+    // Net-win gate (R4/E1) suppresses the header on a no-op compression by
+    // default; this smoke test only checks the header pipeline runs at all,
+    // so disable the gate rather than couple it to gate behavior (see the
+    // net-win tests below for that).
+    let dir = squeez_dir("smoke");
+    std::fs::write(dir.join("config.ini"), "mode = ultra\nnet_win_min_tokens = 0\n").unwrap();
+
+    let out = Command::new(bin())
+        .args(["wrap", "echo hello"])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello"));
+    // Nothing was compressed, so the output is the raw command output.
+    assert!(!stdout.contains("# squeez"), "uncompressed output must carry no header: {stdout}");
+    assert_eq!(out.status.code(), Some(0));
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+// ── Net-win gate: the header ships exactly when compressed output does ─────
+
+#[test]
+fn net_win_gate_suppresses_header_on_noop_call() {
+    // Default config: net_win_min_tokens=24. A trivial, uncompressible command
+    // saves 0 tokens — the gate must suppress the header (raw output still
+    // passes through unchanged).
+    let dir = squeez_dir("noop_default");
+
+    let out = Command::new(bin())
+        .args(["wrap", "echo hello"])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("hello"));
+    assert!(
+        !stdout.contains("# squeez"),
+        "expected no header on a no-win call, got: {stdout}"
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn degenerate_empty_compression_emits_original_not_nothing() {
+    // Regression: when a handler/filter strips the output to nothing (here an
+    // all-`hint:` payload smart_filter drops entirely) but the command DID
+    // produce content, wrap must emit the verbatim original — never a lone
+    // header claiming -100% with no output.
+    let dir = squeez_dir("degenerate");
+
+    let payload = "hint: first suggestion line here now\\n\
+                   hint: second suggestion line here too\\n\
+                   hint: third suggestion also present here\\n";
+    let out = Command::new(bin())
+        .args(["wrap", &format!("printf '{}'", payload)])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    // Content preserved verbatim.
+    assert!(
+        stdout.contains("hint: first suggestion line here now"),
+        "expected original content, got: {stdout}"
+    );
+    assert!(stdout.contains("hint: third suggestion also present here"));
+    // The verbatim original was emitted, so no header claims anything about it.
+    assert!(
+        !stdout.contains("# squeez"),
+        "a passthrough must carry no header, got: {stdout}"
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+
+#[test]
+fn retired_show_header_key_is_ignored_and_the_header_follows_compression() {
+    // A config.ini written before show_header was retired still loads, and the
+    // key changes nothing: a compressed call prints the header, an uncompressed
+    // one does not.
+    let dir = squeez_dir("retired_show_header");
+    std::fs::write(dir.join("config.ini"), "mode = ultra\nshow_header = off\nnet_win_min_tokens = 0\n").unwrap();
+
+    let compressed = Command::new(bin())
+        .args(["wrap", "for i in $(seq 1 400); do echo 'identical repeated progress line'; done"])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&compressed.stdout);
+    assert!(stdout.contains("# squeez ["), "a compressed call must print the header: {stdout}");
+
+    let raw = Command::new(bin())
+        .args(["wrap", "echo hello"])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&raw.stdout);
+    assert!(stdout.contains("hello"));
+    assert!(!stdout.contains("# squeez"), "an uncompressed call must print no header: {stdout}");
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+#[test]
+fn wrap_forwards_exit_code() {
+    let out = Command::new(bin())
+        .args(["wrap", "exit 42"])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(42));
+}
+
+#[test]
+fn no_squeez_bypasses_compression() {
+    let out = Command::new(bin())
+        .args(["wrap", "--no-squeez echo raw"])
+        .output()
+        .unwrap();
+    // --no-squeez is handled by pretooluse.sh hook, not wrap directly
+    // wrap will treat this as "sh -c '--no-squeez echo raw'" which fails
+    // This test verifies the exit code is non-zero (command not found)
+    assert_ne!(out.status.code(), None);
+}
+
+#[cfg(not(windows))]
+#[test]
+fn wrap_handles_pipes_via_sh() {
+    let out = Command::new(bin())
+        .args(["wrap", "echo hello | tr a-z A-Z"])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("HELLO"));
+}
+
+#[cfg(windows)]
+#[test]
+fn wrap_handles_pipes_via_cmd() {
+    let out = Command::new(bin())
+        .args(["wrap", "echo hello | findstr hello"])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.to_lowercase().contains("hello"));
+}
+
+#[test]
+fn wrap_bypassed_command_runs_and_exits_zero() {
+    let out = Command::new(bin())
+        .args(["wrap", "exit 0"])
+        .output()
+        .unwrap();
+    // sh -c "exit 0" should exit 0 (compression or not)
+    assert_eq!(out.status.code(), Some(0));
+}
+
+// --- Artifact extraction unit tests ---
+
+#[test]
+fn test_extract_file_paths_from_output() {
+    let text = "error in src/auth.ts:42\nFix src/components/Foo.tsx line 10\n";
+    let files = squeez::commands::wrap::extract_file_paths(text);
+    assert!(files.iter().any(|f| f.contains("src/auth.ts")), "got: {:?}", files);
+}
+
+#[test]
+fn test_extract_file_paths_http_urls_filtered() {
+    // URLs starting with http must not be included
+    let text = "see https://docs.rs/squeez/latest for details\n";
+    let files = squeez::commands::wrap::extract_file_paths(text);
+    assert!(files.is_empty(), "HTTP URL should be filtered, got: {:?}", files);
+}
+
+#[test]
+fn test_extract_file_paths_no_extension_filtered() {
+    // Paths without a dot (no extension) must not be included
+    let text = "binary at /usr/bin/rustc and /usr/local/bin/cargo\n";
+    let files = squeez::commands::wrap::extract_file_paths(text);
+    assert!(files.is_empty(), "extensionless paths should be filtered, got: {:?}", files);
+}
+
+#[test]
+fn test_extract_file_paths_deduplicates() {
+    // Same token must appear only once — use exact repeated word, no colon suffix
+    let text = "Fix src/main.rs\nAlso see src/main.rs for context\n";
+    let files = squeez::commands::wrap::extract_file_paths(text);
+    let count = files.iter().filter(|f| *f == "src/main.rs").count();
+    assert_eq!(count, 1, "duplicate path should appear once, got: {:?}", files);
+}
+
+#[test]
+fn test_extract_errors_capped_at_three() {
+    // Four error lines — only first three should be captured
+    let text = "error: first\nerror: second\nerror: third\nerror: fourth\n";
+    let errors = squeez::commands::wrap::extract_errors(text);
+    assert_eq!(errors.len(), 3, "should cap at 3, got: {:?}", errors);
+    assert!(!errors.iter().any(|e| e.contains("fourth")), "fourth should be dropped, got: {:?}", errors);
+}
+
+#[test]
+fn test_extract_errors_multiple_prefixes() {
+    let text = "fatal: not a git repo\npanic: index out of bounds\nFAILED: build step\n";
+    let errors = squeez::commands::wrap::extract_errors(text);
+    assert_eq!(errors.len(), 3, "got: {:?}", errors);
+    assert!(errors.iter().any(|e| e.contains("fatal")));
+    assert!(errors.iter().any(|e| e.contains("panic")));
+    assert!(errors.iter().any(|e| e.contains("FAILED")));
+}
+
+#[test]
+fn test_extract_errors_no_match_returns_empty() {
+    let text = "info: all good\nwarning: minor thing\n";
+    let errors = squeez::commands::wrap::extract_errors(text);
+    assert!(errors.is_empty(), "got: {:?}", errors);
+}
+
+#[test]
+fn test_extract_test_summary_cargo() {
+    let text = "test foo ... ok\ntest result: ok. 5 passed; 1 failed; 0 ignored\n";
+    let summary = squeez::commands::wrap::extract_test_summary(text);
+    assert!(summary.contains("5"), "got: {:?}", summary);
+}
+
+#[test]
+fn test_extract_test_summary_pytest_format() {
+    // pytest "X passed, Y failed" hits the contains(" passed") && contains(" failed") branch
+    // Put it first so it's matched before any PASSED-prefixed line
+    let text = "3 passed, 1 failed in 0.42s\n";
+    let summary = squeez::commands::wrap::extract_test_summary(text);
+    assert!(!summary.is_empty(), "pytest format should match, got: {:?}", summary);
+    assert!(summary.contains("passed") || summary.contains("failed"), "got: {:?}", summary);
+}
+
+#[test]
+fn test_extract_test_summary_no_match_returns_empty() {
+    let text = "compiling src/main.rs\nfinished in 2.3s\n";
+    let summary = squeez::commands::wrap::extract_test_summary(text);
+    assert!(summary.is_empty(), "no test output should return empty, got: {:?}", summary);
+}
+
+#[test]
+fn test_extract_git_events_non_git_cmd_returns_empty() {
+    let text = "abc1234 some commit\n";
+    let events = squeez::commands::wrap::extract_git_events_pub("cargo build", text);
+    assert!(events.is_empty(), "non-git command should return empty, got: {:?}", events);
+}
+
+#[test]
+fn test_extract_git_events_six_hex_chars_rejected() {
+    // Six hex chars is not a valid short SHA — need at least 7
+    let text = "abc123 not enough\nabc1234 valid sha\n";
+    let events = squeez::commands::wrap::extract_git_events_pub("git log", text);
+    assert!(!events.iter().any(|e| e.starts_with("abc123 ")), "6-char hex should be rejected, got: {:?}", events);
+    assert!(events.iter().any(|e| e.starts_with("abc1234")), "7-char hex should be accepted, got: {:?}", events);
+}
+
+#[test]
+fn test_extract_git_events_non_ascii_safe() {
+    // Non-ASCII in commit message must not panic (this was a prior panic risk)
+    let text = "abc1234 feat: ✨ add emoji support\ndef5678 fix: résumé parsing\n";
+    // Must not panic — if it does the test fails
+    let events = squeez::commands::wrap::extract_git_events_pub("git log", text);
+    assert!(!events.is_empty(), "should extract git events with non-ASCII, got: {:?}", events);
+}
+
+// ── Sensitive-content guard must fail open (#226) ──────────────────────────
+
+#[test]
+fn refused_stash_ships_original_uncompressed_with_notice() {
+    // The reporter's repro: 400 lines carrying a credential-shaped header.
+    // The guard rightly refuses to persist it, and with no stash there is no
+    // recovery path — so compressing would silently destroy the output.
+    let dir = squeez_dir("sensitive_fail_open");
+    // A stash only exists in Ultra. Normal is lossless and never stashes.
+    std::fs::write(dir.join("config.ini"), "mode = ultra\n").unwrap();
+    // Distinct lines: Ultra would summarise and stash them; identical lines would
+    // dedup losslessly and never reach the stash this test is about.
+    let cmd = "for i in $(seq 1 400); do echo \"Authorization: Bearer TESTTOKEN012345678901234567890123456789 line $i\"; done";
+    let out = Command::new(bin())
+        .args(["wrap", cmd])
+        .env("SQUEEZ_DIR", &dir)
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let body_lines = stdout
+        .lines()
+        .filter(|l| l.starts_with("Authorization: Bearer TESTTOKEN"))
+        .count();
+    assert_eq!(body_lines, 400, "original must ship whole, got:\n{stdout}");
+    // Ship the original with no header and no notice: nothing squeez-authored.
+    assert!(!stdout.contains("[squeez"), "refusal notice is not tool output:\n{stdout}");
+    assert!(!stdout.contains("# squeez"), "no header on a refused stash:\n{stdout}");
+    assert!(!stdout.contains("squeez_retrieve"), "no key without a blob:\n{stdout}");
+    let blobs = dir.join("blobs");
+    let stored = std::fs::read_dir(&blobs).map(|d| d.count()).unwrap_or(0);
+    assert_eq!(stored, 0, "credential must never reach disk");
+    assert_eq!(out.status.code(), Some(0));
+
+    std::fs::remove_dir_all(&dir).ok();
+}
+
+// ── Timeout (issue #239) ────────────────────────────────────────────────────
+
+#[cfg(unix)]
+#[test]
+fn timeout_returns_124_even_when_a_descendant_keeps_the_pipes_open() {
+    // The shell ignores SIGTERM and `sleep` inherits that, so the polite kill
+    // does nothing; killing only the shell then leaves `sleep` holding the
+    // output pipes. wrap must still return at the timeout, not when the
+    // descendant finally exits. The trailing `echo` keeps the shell from
+    // exec-ing `sleep` in its own place.
+    let dir = squeez_dir("timeout_orphan");
+
+    let start = std::time::Instant::now();
+    let out = Command::new(bin())
+        .args(["wrap", "trap '' TERM; sleep 30; echo done"])
+        .env("SQUEEZ_DIR", &dir)
+        .env("SQUEEZ_WRAP_TIMEOUT_SECS", "1")
+        .output()
+        .unwrap();
+    let elapsed = start.elapsed();
+
+    assert_eq!(out.status.code(), Some(124));
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("timed out after 1s"), "got: {stderr}");
+    assert!(
+        elapsed < std::time::Duration::from_secs(10),
+        "wrap returned only after {elapsed:?}"
+    );
+
+    std::fs::remove_dir_all(&dir).ok();
+}

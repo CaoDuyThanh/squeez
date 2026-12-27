@@ -2,7 +2,6 @@ use crate::commands::compress_md::locales;
 
 #[derive(Copy, Clone, Debug)]
 pub struct Locale {
-    #[allow(dead_code)]
     pub code:         &'static str,
     pub fillers:      &'static [&'static str],
     pub articles:     &'static [&'static str],

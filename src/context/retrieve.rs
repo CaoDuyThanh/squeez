@@ -303,6 +303,7 @@ fn prune_in(dir: &Path, ttl_secs: u64) -> (usize, u64) {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
 
     #[test]
     fn first_retrieve_credits_origin_once() {
@@ -368,16 +369,6 @@ mod tests {
     use super::*;
 
     // Unique temp dir per test → fully parallel-safe, no global SQUEEZ_DIR.
-    fn tmp(tag: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!(
-            "sqret-{tag}-{}-{}",
-            std::process::id(),
-            tag.len()
-        ));
-        let _ = std::fs::remove_dir_all(&p);
-        p
-    }
-
     /// Unverified retrieve, matching `retrieve()`'s pre-#200 semantics — used
     /// by tests that only care about presence/absence, not integrity.
     fn retrieve_in(dir: &Path, id: &str) -> Option<String> {

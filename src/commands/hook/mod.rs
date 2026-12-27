@@ -501,6 +501,7 @@ fn text_len(c: &JsonValue) -> u64 {
 
 #[cfg(test)]
 mod tests {
+    use crate::tmp::tmp;
     use super::*;
 
     fn len_of(payload: &str) -> u64 {
@@ -568,21 +569,9 @@ mod tests {
         }
     }
 
-    fn tmp() -> std::path::PathBuf {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static N: AtomicU64 = AtomicU64::new(0);
-        let d = std::env::temp_dir().join(format!(
-            "squeez_hook_unit_{}_{}",
-            std::process::id(),
-            N.fetch_add(1, Ordering::Relaxed)
-        ));
-        std::fs::create_dir_all(&d).unwrap();
-        d
-    }
-
     #[test]
     fn bash_guards_and_no_squeez() {
-        let dir = tmp();
+        let dir = tmp("hook");
         let env = env_in(&dir, None);
         let cfg = Config::default();
         let pre = |p: &str| pre_tool_use(p, &env, &cfg);
@@ -607,7 +596,7 @@ mod tests {
 
     #[test]
     fn budget_never_overrides_an_explicit_value() {
-        let dir = tmp();
+        let dir = tmp("hook");
         let env = env_in(&dir, None);
         let cfg = Config {
             read_max_lines: 300,
@@ -636,7 +625,7 @@ mod tests {
 
     #[test]
     fn spawn_ceiling_denies_when_full_and_prunes_stale_stamps() {
-        let dir = tmp();
+        let dir = tmp("hook");
         let env = env_in(&dir, Some("2"));
         let cfg = Config::default();
         let agent = r#"{"tool_name":"Agent","tool_input":{"prompt":"x"}}"#;
